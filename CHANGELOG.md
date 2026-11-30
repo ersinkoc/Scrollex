@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Fixed
+- `VirtualList`, `VirtualGrid` and `VirtualMasonry`: an `onLoadMore` started by scrolling that rejects (or throws) is logged as `[Scrollex] Error in onLoadMore:` instead of becoming an unhandled promise rejection, the same as a load started for a list that does not fill its viewport.
+- `bidirectional` passed inline (`plugins={[bidirectional(...)]}`) keeps following the bottom when new items arrive: the instance that saw the new items was replaced in the same commit and its scroll to the bottom was dropped.
+- `scrollRestoration` no longer stops saving for good when the saved position is past the end of a list that stays shorter: once the reader scrolls, the wait for more data ends and the position is saved on unmount again.
+- `kernel.destroy()` (and the event bus's `clear` / `clearEvent`) called from inside an event handler stops the handlers it removed from running for the rest of that event, as `off()` already did.
+
+### Changed
+- `@oxog/scrollex` and `@oxog/scrollex/plugins` are built together with code splitting: the core plugins exported by both entry points are now the same functions and share their per-kernel state (each entry used to bundle its own copy).
+- `react-dom` is an optional peer dependency (`peerDependenciesMeta`): the package never imports it.
+- `exports` lists `./package.json`.
+- Releases are published by a manually started `Publish` workflow (npm trusted publishing with provenance) instead of on a pushed `v*` tag; `npm run prepublishOnly` runs lint, typecheck, tests with coverage, the build and a check of the packed archive.
+
+### Internal
+- ESLint 9 with `typescript-eslint` covers `src` and `tests` with no warnings allowed; `typecheck` also checks the tests (`tsconfig.test.json`).
+- `npm run test:package` packs the archive, installs it with React into a scratch project, imports both entry points through ESM and CommonJS, type-checks them under `NodeNext` and runs smoke tests (including server rendering in plain Node). CI runs it on Node 18, 20, 22 and 24; lint, typecheck, tests and build run on Node 22 and 24.
+- The documented-browser-versions test matched no version at all (its pattern lost its backslashes in a template literal) and a masonry gap test asserted nothing; both now check what they describe.
+
 ## [1.0.3] - 2026-11-27
 
 ### Changed
@@ -122,7 +141,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ersinkoc/Scrollex/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/ersinkoc/Scrollex/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/ersinkoc/Scrollex/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ersinkoc/Scrollex/compare/v1.0.0...v1.0.1

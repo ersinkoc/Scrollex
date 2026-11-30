@@ -31,3 +31,6 @@ npm-debug.log*
 .eslintcache
 
 .dfmt/
+
+# Browser-automation screenshots
+.playwright-mcp/

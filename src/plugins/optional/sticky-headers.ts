@@ -70,11 +70,10 @@ export interface StickyHeadersAPI {
  * ```
  */
 export function stickyHeaders(options: StickyHeadersOptions): Plugin {
+  // headerHeight and zIndex are accepted but unused: the plugin tracks the current header and draws nothing
   const {
-    headerHeight,
     isHeader,
     getGroupId,
-    zIndex = 10,
     stickyOffset = 0,
   } = options
 
@@ -82,13 +81,6 @@ export function stickyHeaders(options: StickyHeadersOptions): Plugin {
   let currentStickyHeader: number | null = null
   let headerIndices: number[] = []
   let groupIdMap: Map<string, number[]> = new Map()
-
-  /**
-   * Get header height for a group.
-   */
-  function getHeaderHeight(groupId: string): number {
-    return typeof headerHeight === 'function' ? headerHeight(groupId) : headerHeight
-  }
 
   /**
    * Build header index cache.

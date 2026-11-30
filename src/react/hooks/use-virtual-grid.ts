@@ -6,7 +6,6 @@ import type {
   Range,
   ScrollOptions,
   ScrollToIndexOptions,
-  GridGap,
   ScrollEvent,
 } from '../../types.js'
 import { createKernel } from '../../kernel/kernel.js'

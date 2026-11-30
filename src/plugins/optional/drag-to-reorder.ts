@@ -130,10 +130,7 @@ export function dragToReorder(options: DragToReorderOptions): Plugin {
   const {
     enabled: initialEnabled = true,
     axis = 'vertical',
-    handle = true,
     autoScroll = true,
-    autoScrollSpeed = 10,
-    dropIndicator = 'line',
     onDragStart,
     onDragEnd,
     onReorder,

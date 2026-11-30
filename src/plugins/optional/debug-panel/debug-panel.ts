@@ -359,7 +359,7 @@ export function debugPanel(options: DebugPanelOptions = {}): Plugin {
       ] as const
 
       eventUnsubscribers.forEach((unsubscribe) => unsubscribe())
-      eventUnsubscribers = eventTypes.map((type) => k.on(type as any, logEvent as any))
+      eventUnsubscribers = eventTypes.map((type) => k.on<KernelEvent>(type, logEvent))
 
       if (state.visible) {
         startMonitoring()

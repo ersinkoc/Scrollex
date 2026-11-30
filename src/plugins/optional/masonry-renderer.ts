@@ -1,4 +1,4 @@
-import type { Plugin, Kernel, VirtualItem, Viewport } from '../../types.js'
+import type { Plugin, Kernel, VirtualItem } from '../../types.js'
 import { autoColumnCount, normalizeColumnCount } from '../../utils/array.js'
 
 /**

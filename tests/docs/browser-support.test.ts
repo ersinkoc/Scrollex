@@ -23,16 +23,21 @@ describe('documented browser support', () => {
 
   it('should not promise a browser version older than what the package needs', () => {
     const pages = ['LLMS.md', 'README.md', 'CHANGELOG.md']
+    let checked = 0
     for (const page of pages) {
       const text = read(page)
       for (const browser of browsers) {
         const name = browser[0]!.toUpperCase() + browser.slice(1)
-        const claims = [...text.matchAll(new RegExp(`${name}[^0-9\n]*(\d+(?:\.\d+)?)\+`, 'g'))].map((m) => m[1]!)
+        // Backslashes are doubled: in a template literal `\d` is just "d", and the pattern matched no claim at all
+        const claims = [...text.matchAll(new RegExp(`${name}[^0-9\\n]*(\\d+(?:\\.\\d+)?)\\+`, 'g'))].map((m) => m[1]!)
         for (const claim of claims) {
+          checked++
           expect(`${page} ${browser} ${version(claim) >= version(required(browser))}`).toBe(`${page} ${browser} true`)
         }
       }
     }
+    // Every page states all four minimums: a pattern that finds none would make this test pass vacuously
+    expect(checked).toBeGreaterThanOrEqual(pages.length * browsers.length)
   })
 
   it('should state a browser minimum at all (harness control)', () => {

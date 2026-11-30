@@ -1,85 +1,83 @@
-name: Publish
+name: Publish to npm
 
-# A release is triggered by the tag, not by a branch push, so it is always cut
-# from the exact commit that carries the version in package.json.
+# Publishes with npm Trusted Publishing (OIDC): no NPM_TOKEN secret is used.
+# One-time setup on npmjs.com → package → Settings → Trusted Publisher:
+#   GitHub Actions · ersinkoc · Scrollex · publish.yml
+#
+# Release: bump "version" in package.json, commit, push, then run this workflow
+# with the version (tags are not used as triggers yet):
+#   git tag v1.1.0 && git push origin v1.1.0
+# or run this workflow manually with the version.
+
+# Releases are currently published from a maintainer machine; run this
+# manually once npm trusted publishing is configured for the package.
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish (must match package.json)
+        required: true
+        type: string
 
 permissions:
   contents: read
+  id-token: write # OIDC for npm trusted publishing and provenance
 
 concurrency:
-  group: publish-${{ github.ref }}
+  group: npm-publish
   cancel-in-progress: false
 
 jobs:
   publish:
-    name: Build, test and publish to npm
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
-      # Required for npm provenance: the OIDC token is exchanged for a signed
-      # attestation that links the tarball to this workflow run.
-      id-token: write
     steps:
       - uses: actions/checkout@v4
-
-      # Both guards run before the install, typecheck, tests and build, so a
-      # mistyped tag or a version that is already on npm costs one API call
-      # instead of the whole suite. `npm view` fails open: a network error looks
-      # like a missing version, and the publish step then reports the real one.
-      - name: Check the tag and the version
-        run: |
-          version="$(node -p "require('./package.json').version")"
-          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}."
-            exit 1
-          fi
-          if npm view "@oxog/scrollex@${version}" version >/dev/null 2>&1; then
-            echo "::error::@oxog/scrollex@${version} is already published on npm. Bump the version and tag the new commit instead of re-running this tag."
-            exit 1
-          fi
-          echo "${GITHUB_REF_NAME} matches package.json and ${version} is not on npm yet."
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-          cache: npm
-          registry-url: 'https://registry.npmjs.org'
+          # Trusted publishing needs npm >= 11.5.1, bundled with Node 24.
+          node-version: '24.x'
+          registry-url: https://registry.npmjs.org
 
-      - name: Install
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Test with coverage
-        run: npm run test:coverage
-
-      - name: Build
-        run: npm run build
-
-      # dist/ is never committed, so the build above is what gets packed; the
-      # build and tests already ran as their own steps, so lifecycle scripts are
-      # off here. A prerelease publishes under the identifier it carries
-      # (1.0.4-beta.0 -> beta) and anything else goes to latest, which a
-      # prerelease must never be able to move.
-      - name: Publish
-        run: |
-          version="$(node -p "require('./package.json').version")"
-          dist_tag=latest
-          if [ "$version" != "${version%%-*}" ]; then
-            prerelease="${version#*-}"
-            dist_tag="${prerelease%%.*}"
-            if ! printf '%s' "$dist_tag" | grep -Eq '^[a-z][a-z0-9-]*$'; then
-              echo "::error::Prerelease ${version} needs a named dist-tag: tag a version like 1.0.4-beta.0."
-              exit 1
-            fi
-          fi
-          echo "Publishing ${version} to dist-tag ${dist_tag}."
-          npm publish --provenance --access public --ignore-scripts --tag "$dist_tag"
+      - name: Check the release version
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          node -e '
+            const { version } = require("./package.json");
+            const requested = process.env.RELEASE_VERSION.replace(/^v/, "");
+            if (requested !== version) {
+              console.error(`Requested ${requested}, but package.json is ${version}.`);
+              process.exit(1);
+            }
+          '
+
+      - run: npm ci
+
+      - run: npm run prepublishOnly
+
+      - name: Pack the verified build
+        id: pack
+        shell: bash
+        run: |
+          pack_dir="$(mktemp -d)"
+          npm pack --ignore-scripts --pack-destination "$pack_dir"
+          shopt -s nullglob
+          archives=("$pack_dir"/*.tgz)
+          if (( ${#archives[@]} != 1 )); then
+            printf '%s\n' 'Expected one npm archive.' >&2
+            exit 1
+          fi
+          printf 'path=%s\n' "${archives[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the archive
+        env:
+          RELEASE_ARCHIVE: ${{ steps.pack.outputs.path }}
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          tag=latest
+          case "$version" in *-*) tag=next ;; esac
+          npm publish "$RELEASE_ARCHIVE" --ignore-scripts --access public --provenance --tag "$tag"

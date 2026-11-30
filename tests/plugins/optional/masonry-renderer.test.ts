@@ -147,8 +147,8 @@ describe('masonryRenderer', () => {
 
       const columnHeights = plugin.api?.getColumnHeights()
 
-      // With uniform heights and 3 items per column (9 total visible)
-      // Each column: 3 items * 100 + 2 gaps * 10 = 320 (approx, depends on distribution)
+      // 20 items of 100px in 3 columns: 7, 7 and 6 items, with a 10px gap between neighbours in a column
+      expect(columnHeights).toEqual([7 * 100 + 6 * 10, 7 * 100 + 6 * 10, 6 * 100 + 5 * 10])
     })
 
     it('should calculate total height', () => {

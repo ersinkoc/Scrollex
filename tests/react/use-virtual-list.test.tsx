@@ -1,6 +1,5 @@
 import { vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useRef } from 'react'
 import { useVirtualList } from '../../src/react/hooks/use-virtual-list.js'
 
 describe('useVirtualList', () => {

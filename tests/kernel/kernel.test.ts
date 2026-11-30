@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 import { createKernel, createPlugin } from '../../src/kernel/kernel.js'
-import type { Plugin, Kernel } from '../../src/types.js'
+import type { Plugin } from '../../src/types.js'
 
 function createMockContainer(options: {
   clientWidth?: number

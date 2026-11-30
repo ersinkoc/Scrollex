@@ -14,6 +14,23 @@ export interface LoadMoreWhenShortOptions {
 }
 
 /**
+ * Calls `onLoadMore` and observes the promise it may return: a rejected (or throwing) load is reported on the
+ * console instead of becoming an unhandled rejection.
+ */
+export function callLoadMore(onLoadMore: () => void | Promise<void>): void {
+  try {
+    const pending: unknown = onLoadMore()
+    if (pending && typeof (pending as PromiseLike<void>).then === 'function') {
+      Promise.resolve(pending as PromiseLike<void>).catch((error: unknown) => {
+        console.error('[Scrollex] Error in onLoadMore:', error)
+      })
+    }
+  } catch (error) {
+    console.error('[Scrollex] Error in onLoadMore:', error)
+  }
+}
+
+/**
  * Requests more data when the content does not overflow the container.
  * Such a container can't scroll, so the scroll handler would never ask for the next page.
  * Asks at most once per item count; a growing list that is still short asks again.
@@ -37,17 +54,7 @@ export function useLoadMoreWhenShort(
       : element.scrollHeight - element.scrollTop - element.clientHeight
     if (distanceToEnd < threshold) {
       requestedCount.current = count
-      // Observe the returned promise: a rejected load must not surface as an unhandled rejection
-      try {
-        const pending: unknown = onLoadMore()
-        if (pending && typeof (pending as PromiseLike<void>).then === 'function') {
-          Promise.resolve(pending as PromiseLike<void>).catch((error: unknown) => {
-            console.error('[Scrollex] Error in onLoadMore:', error)
-          })
-        }
-      } catch (error) {
-        console.error('[Scrollex] Error in onLoadMore:', error)
-      }
+      callLoadMore(onLoadMore)
     }
   }, [count, totalSize, hasMore, isLoading, threshold, horizontal, !!onLoadMore])
 }

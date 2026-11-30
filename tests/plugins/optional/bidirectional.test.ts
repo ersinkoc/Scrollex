@@ -477,12 +477,11 @@ describe('bidirectional sticking with a real kernel', () => {
 
   function setup() {
     let top = 0
-    let kernel!: ReturnType<typeof createKernel>
+    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50 })
     const el = document.createElement('div')
     Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = Math.max(0, Math.min(Math.max(0, kernel.getTotalSize() - 200), v)) }, configurable: true })
     Object.defineProperty(el, 'clientHeight', { get: () => 200, configurable: true })
     Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
-    kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50 })
     kernel.attach(el)
     return { kernel, scrollTop: () => top, scrollTo: (v: number) => { top = v; el.dispatchEvent(new Event('scroll')); flush() } }
   }

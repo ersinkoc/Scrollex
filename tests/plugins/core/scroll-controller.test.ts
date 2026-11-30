@@ -456,7 +456,7 @@ describe('scrollControllerPlugin', () => {
     it('should end the animation when a programmatic scroll reports the stop from inside the frame', async () => {
       const writes: number[] = []
       let top = 0
-      let plugin!: Plugin
+      const plugin: Plugin = scrollControllerPlugin()
       const reportingKernel = {
         getScrollPosition: () => ({ scrollTop: top, scrollLeft: 0 }),
         setScrollPosition: (position: { scrollTop?: number }) => {
@@ -475,7 +475,6 @@ describe('scrollControllerPlugin', () => {
         getItemOffset: (index: number) => index * 100,
         isScrolling: () => false,
       } as unknown as Kernel
-      plugin = scrollControllerPlugin()
       plugin.install?.(reportingKernel)
 
       plugin.api?.scrollTo(1000, { behavior: 'smooth', duration: 100 })

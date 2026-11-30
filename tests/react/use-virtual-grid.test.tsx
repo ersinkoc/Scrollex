@@ -1,6 +1,5 @@
 import { vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useRef } from 'react'
 import { useVirtualGrid } from '../../src/react/hooks/use-virtual-grid.js'
 
 describe('useVirtualGrid', () => {

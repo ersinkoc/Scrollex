@@ -1,4 +1,4 @@
-import type { Kernel, VirtualItem, Range, ScrollPosition } from '../../../types.js'
+import type { Kernel, Range, ScrollPosition } from '../../../types.js'
 
 /**
  * Debug panel position.

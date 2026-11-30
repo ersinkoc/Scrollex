@@ -1,4 +1,4 @@
-import type { Plugin, Kernel, ScrollPosition, ScrollEvent } from '../../types.js'
+import type { Plugin, Kernel, ScrollEvent } from '../../types.js'
 import { debounce } from '../../utils/debounce.js'
 
 /**
@@ -250,6 +250,13 @@ export function scrollRestoration(options: ScrollRestorationOptions): Plugin {
    * Handle scroll event for saving.
    */
   function handleScroll(_event: ScrollEvent): void {
+    // The reader scrolled while the restore waited for data that would make the saved position reachable: they
+    // moved on, so stop waiting (otherwise a list that stays shorter never saves the reader's position again)
+    if (awaitingContent && kernel) {
+      awaitingContent = false
+      restoredKernels.set(kernel, key)
+    }
+
     if (saveOnScroll && debouncedSave) {
       debouncedSave()
     }

@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 import { PluginRegistry } from '../../src/kernel/plugin-registry.js'
 import { createKernel } from '../../src/kernel/kernel.js'
-import type { Plugin, Kernel, PluginHooks } from '../../src/types.js'
+import type { Plugin, Kernel } from '../../src/types.js'
 
 // Create mock kernel
 function createMockKernel(): Kernel {

@@ -1,4 +1,4 @@
-import type { Plugin, Kernel, ScrollEvent, ScrollPosition } from '../../types.js'
+import type { Plugin, Kernel, ScrollEvent } from '../../types.js'
 
 /**
  * Bidirectional scroll plugin options.
@@ -87,7 +87,6 @@ export function bidirectional(options: BidirectionalOptions = {}): Plugin {
   let kernel: Kernel | null = null
   let stickToBottom = initialStickToBottom
   let isSticking = initialStickToBottom
-  let previousItemCount = 0
   let previousTotalSize = 0
   let isInitialized = false
   let initialFrame: number | null = null
@@ -196,14 +195,16 @@ export function bidirectional(options: BidirectionalOptions = {}): Plugin {
       }
 
       // If sticking to bottom, scroll to bottom after new items
+      // (the kernel is captured: a plugin passed inline is replaced in the same commit that changed the data, and
+      // the instance that takes over never sees this change)
       if (isSticking && stickToBottom) {
+        const k = kernel
         requestAnimationFrame(() => {
-          kernel?.scrollTo(kernel?.getTotalSize() ?? 0)
+          k.scrollTo(k.getTotalSize())
         })
       }
     }
 
-    previousItemCount = count
     previousTotalSize = newTotalSize
   }
 
@@ -257,7 +258,6 @@ export function bidirectional(options: BidirectionalOptions = {}): Plugin {
 
     install(k: Kernel): void {
       kernel = k
-      previousItemCount = k.getItemCount()
       previousTotalSize = k.getTotalSize()
 
       // Sticking follows where the reader is: a list that is about to be scrolled to the bottom sticks, anything

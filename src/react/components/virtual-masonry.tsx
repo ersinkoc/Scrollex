@@ -14,7 +14,7 @@ import type {
 } from '../../types.js'
 import { useVirtualMasonry } from '../hooks/use-virtual-masonry.js'
 import { useKernelPlugins } from '../hooks/use-kernel-plugins.js'
-import { useLoadMoreWhenShort } from '../hooks/use-load-more-when-short.js'
+import { useLoadMoreWhenShort, callLoadMore } from '../hooks/use-load-more-when-short.js'
 import { ScrollexContext } from '../context.js'
 
 /**
@@ -91,7 +91,6 @@ function VirtualMasonryInner<T>(
     range,
     columnCount,
     columnWidth,
-    columnHeights,
     invalidateAllMeasurements,
     kernel,
   } = useVirtualMasonry({
@@ -152,7 +151,7 @@ function VirtualMasonryInner<T>(
     const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight
 
     if (scrollBottom < threshold) {
-      onLoadMore()
+      callLoadMore(onLoadMore)
     }
   }, [onLoadMore, hasMore, isLoading, threshold])
 

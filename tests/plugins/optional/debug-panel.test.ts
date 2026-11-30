@@ -581,8 +581,6 @@ describe('debugPanel', () => {
     it('should include memory usage when available', async () => {
       // Mock performance.memory (Chrome-only API)
       const mockMemory = { usedJSHeapSize: 50 * 1024 * 1024 } // 50 MB
-      const originalPerformance = globalThis.performance
-
       Object.defineProperty(globalThis.performance, 'memory', {
         value: mockMemory,
         configurable: true,
@@ -603,8 +601,6 @@ describe('debugPanel', () => {
 
     it('should handle memory being undefined', async () => {
       // Ensure performance.memory is defined but returns undefined
-      const originalPerformance = globalThis.performance
-
       Object.defineProperty(globalThis.performance, 'memory', {
         value: undefined,
         configurable: true,

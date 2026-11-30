@@ -422,8 +422,6 @@ export function createPlugin(config: {
   hooks?: Plugin['hooks']
   api?: Plugin['api']
 }): Plugin {
-  let installedKernel: Kernel | null = null
-
   return {
     name: config.name,
     version: config.version,
@@ -432,13 +430,11 @@ export function createPlugin(config: {
     api: config.api,
 
     install(kernel: Kernel): void {
-      installedKernel = kernel
       config.install(kernel)
     },
 
     uninstall(): void {
       config.uninstall?.()
-      installedKernel = null
     },
   }
 }

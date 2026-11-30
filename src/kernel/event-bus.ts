@@ -189,6 +189,9 @@ export class EventBus {
    * Remove all handlers.
    */
   clear(): void {
+    // Empty the sets as well: an event being dispatched checks its own set, and a handler removed here
+    // (for instance by kernel.destroy() from inside a handler) must not run for the rest of that event
+    for (const handlers of this.handlers.values()) handlers.clear()
     this.handlers.clear()
     this.onceHandlers.clear()
     this.pendingEvents = []
@@ -201,6 +204,7 @@ export class EventBus {
    * @param eventType - Type of event to clear handlers for
    */
   clearEvent(eventType: EventType): void {
+    this.handlers.get(eventType)?.clear()
     this.handlers.delete(eventType)
     this.onceHandlers.delete(eventType)
   }

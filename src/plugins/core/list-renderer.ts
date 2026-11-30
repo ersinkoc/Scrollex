@@ -53,8 +53,6 @@ export function listRendererPlugin(options: ListRendererOptions = {}): Plugin {
 
     // Build fresh items: arrays already returned by getVirtualItems() may still be held by callers
     const items: VirtualItem[] = []
-    const visibleStart = range.startIndex
-    const visibleEnd = range.endIndex
 
     // Never build items past the real item count (an empty list has none; the range may be stale)
     const lastIndex = Math.min(range.overscanEndIndex, kernel.getItemCount() - 1)

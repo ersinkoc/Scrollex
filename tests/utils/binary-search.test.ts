@@ -134,7 +134,6 @@ describe('binarySearchIndex', () => {
 
 describe('findStartIndex', () => {
   it('should find first visible item', () => {
-    const heights = [100, 100, 100, 100, 100]
     const getOffset = (index: number) => index * 100
     const getSize = () => 100
 
@@ -167,7 +166,6 @@ describe('findStartIndex', () => {
   })
 
   it('should find last item when scrolled to end', () => {
-    const heights = [100, 100, 100]
     const result = findStartIndex(
       200,
       (i) => i * 100,

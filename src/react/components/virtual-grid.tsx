@@ -14,7 +14,7 @@ import type {
 } from '../../types.js'
 import { useVirtualGrid } from '../hooks/use-virtual-grid.js'
 import { useKernelPlugins } from '../hooks/use-kernel-plugins.js'
-import { useLoadMoreWhenShort } from '../hooks/use-load-more-when-short.js'
+import { useLoadMoreWhenShort, callLoadMore } from '../hooks/use-load-more-when-short.js'
 import { ScrollexContext } from '../context.js'
 
 /**
@@ -158,7 +158,7 @@ function VirtualGridInner<T>(
     const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight
 
     if (scrollBottom < threshold) {
-      onLoadMore()
+      callLoadMore(onLoadMore)
     }
   }, [onLoadMore, hasMore, isLoading, threshold])
 

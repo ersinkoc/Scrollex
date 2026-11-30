@@ -1,4 +1,4 @@
-import type { Plugin, Kernel, VirtualItem, Range, GridGap } from '../../types.js'
+import type { Plugin, Kernel, VirtualItem, GridGap } from '../../types.js'
 import { autoColumnCount, normalizeColumnCount } from '../../utils/array.js'
 
 /**
@@ -60,8 +60,8 @@ export function gridRendererPlugin(options: GridRendererOptions): Plugin {
   let virtualItems: VirtualItem[] = []
   let columnCount = typeof columns === 'number' ? normalizeColumnCount(columns) : 1
   let columnWidth = 0
-  let gapX = typeof gap === 'number' ? gap : gap.x
-  let gapY = typeof gap === 'number' ? gap : gap.y
+  const gapX = typeof gap === 'number' ? gap : gap.x
+  const gapY = typeof gap === 'number' ? gap : gap.y
 
   /**
    * Calculate column count and width based on container width.
@@ -76,20 +76,6 @@ export function gridRendererPlugin(options: GridRendererOptions): Plugin {
 
     // Calculate column width
     columnWidth = (containerWidth - (columnCount - 1) * gapX) / columnCount
-  }
-
-  /**
-   * Get row index for an item index.
-   */
-  function getRowIndex(itemIndex: number): number {
-    return Math.floor(itemIndex / columnCount)
-  }
-
-  /**
-   * Get column index for an item index.
-   */
-  function getColumnIndex(itemIndex: number): number {
-    return itemIndex % columnCount
   }
 
   /**
@@ -129,7 +115,6 @@ export function gridRendererPlugin(options: GridRendererOptions): Plugin {
         if (index >= itemCount) break
 
         const top = row * effectiveRowHeight
-        const left = col * (columnWidth + gapX)
 
         items.push({
           index,

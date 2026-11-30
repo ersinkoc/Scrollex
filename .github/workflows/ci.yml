@@ -1,8 +1,7 @@
 name: CI
 
-# Releases are tagged, and publish.yml runs the suite for a tag, so this
-# workflow only covers branch pushes and pull requests. Without the branches
-# filter a tag push would run the full suite twice.
+# Covers branch pushes and pull requests; releases are published manually by
+# publish.yml, which runs the whole suite again before packing.
 on:
   push:
     branches:
@@ -19,30 +18,58 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck, test and build
+    name: Lint, typecheck, test and build (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The test and build toolchain (vitest 5, tsup 9) needs Node ^22.18 || ^24.11
+        # (see devEngines); older runtimes are covered by the `package` job below.
+        node-version: ['22.x', '24.x']
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node-version }}
           cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: npm run test:package
 
-      - name: Install
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Test with coverage
-        run: npm run test:coverage
-
-      - name: Build
-        run: npm run build
+  package:
+    # The published package supports Node >= 18 (engines): build once with the
+    # development toolchain, then install and import the packed archive on each
+    # supported runtime.
+    name: Packed package on Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['18.x', '20.x', '22.x', '24.x']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: node scripts/check-package.mjs
 
   website:
+    # deploy-website.yml waits for this job by name.
     name: Website install, audit and build
     runs-on: ubuntu-latest
     timeout-minutes: 20

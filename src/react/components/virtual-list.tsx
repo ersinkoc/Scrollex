@@ -11,11 +11,10 @@ import type {
   VirtualListProps,
   VirtualListHandle,
   RenderItemProps,
-  Plugin,
 } from '../../types.js'
 import { useVirtualList } from '../hooks/use-virtual-list.js'
 import { useKernelPlugins } from '../hooks/use-kernel-plugins.js'
-import { useLoadMoreWhenShort } from '../hooks/use-load-more-when-short.js'
+import { useLoadMoreWhenShort, callLoadMore } from '../hooks/use-load-more-when-short.js'
 import { ScrollexContext } from '../context.js'
 
 /**
@@ -148,7 +147,7 @@ function VirtualListInner<T>(
       : target.scrollHeight - target.scrollTop - target.clientHeight
 
     if (distanceToEnd < threshold) {
-      onLoadMore()
+      callLoadMore(onLoadMore)
     }
   }, [onLoadMore, hasMore, isLoading, threshold, direction])
 
