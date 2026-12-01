@@ -1,11 +1,12 @@
-import React, {
+import type React from 'react'
+import {
   forwardRef,
   useRef,
   useEffect,
   useImperativeHandle,
   useMemo,
   useCallback,
-  CSSProperties,
+  type CSSProperties,
 } from 'react'
 import type {
   VirtualMasonryProps,
@@ -123,7 +124,7 @@ function VirtualMasonryInner<T>(
       visibleStartIndex: range.startIndex,
       visibleEndIndex: range.endIndex,
     })
-  }, [range.startIndex, range.endIndex, range.overscanStartIndex, range.overscanEndIndex])
+  }, [range.startIndex, range.endIndex, range.overscanStartIndex, range.overscanEndIndex]) // eslint-disable-line react-hooks/exhaustive-deps -- reports when the range changes, with the callbacks of that render
 
   // Imperative handle
   useImperativeHandle(ref, () => ({

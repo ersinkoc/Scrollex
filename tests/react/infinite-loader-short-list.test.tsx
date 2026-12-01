@@ -1,5 +1,5 @@
 // A list whose rows all fit its viewport gets no scroll event: the infinite loader plugin looks at the list when it is installed.
-import React from 'react'
+import type React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 import { infiniteLoaderPlugin } from '../../src/plugins/core/infinite-loader.js'

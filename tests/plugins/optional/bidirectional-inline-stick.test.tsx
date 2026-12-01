@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { render, act } from '@testing-library/react'
 import { createKernel } from '../../../src/kernel/kernel.js'
 import { bidirectional } from '../../../src/plugins/optional/bidirectional.js'
@@ -14,8 +14,8 @@ const realRaf = globalThis.requestAnimationFrame
 const realCancel = globalThis.cancelAnimationFrame
 beforeEach(() => {
   queue = []
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
 })
 afterEach(() => {
   globalThis.requestAnimationFrame = realRaf

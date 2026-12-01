@@ -1,5 +1,4 @@
 // A horizontal list scrolls sideways: a listbox is vertical unless aria-orientation says otherwise.
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 

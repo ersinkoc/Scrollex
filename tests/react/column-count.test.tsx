@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualGrid } from '../../src/react/components/virtual-grid.js'
 import { VirtualMasonry } from '../../src/react/components/virtual-masonry.js'

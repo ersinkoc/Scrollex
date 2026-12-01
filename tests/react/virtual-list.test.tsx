@@ -1,4 +1,4 @@
-import React, { StrictMode } from 'react'
+import { StrictMode } from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 import type { Plugin } from '../../src/types.js'
@@ -104,7 +104,7 @@ describe('VirtualList changing inputs', () => {
       itemHeight={50}
       height={400}
       getItemKey={(index, items) => (items[index] as Row).id}
-      renderItem={({ item, style }) => <div data-testid="row" style={style}>{(item as Row).id}</div>}
+      renderItem={({ item, style }) => <div data-testid="row" style={style}>{(item).id}</div>}
     />
   )
 
@@ -144,7 +144,7 @@ describe('VirtualList changing inputs', () => {
   it('should move following items when a measurement keeps the visible range', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       const height = Number(this.dataset['virtualIndex']) === 2 ? 60 : 50
-      return { width: 300, height, top: 0, left: 0, right: 300, bottom: height, x: 0, y: 0, toJSON: () => ({}) } as DOMRect
+      return { width: 300, height, top: 0, left: 0, right: 300, bottom: height, x: 0, y: 0, toJSON: () => ({}) }
     })
     let view!: ReturnType<typeof render>
     act(() => {
@@ -206,7 +206,7 @@ describe('VirtualList changing inputs', () => {
         itemHeight={50}
         height={400}
         getItemKey={(index, items) => (items[index] as Row).id}
-        renderItem={({ item, style }) => <div data-testid={(item as Row).id} style={style}>{(item as Row).id}</div>}
+        renderItem={({ item, style }) => <div data-testid={(item).id} style={style}>{(item).id}</div>}
       />
     )
     let view!: ReturnType<typeof render>

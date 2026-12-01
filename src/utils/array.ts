@@ -124,7 +124,7 @@ export function average(arr: number[]): number {
  * @returns Cumulative sum array
  */
 export function cumulativeSum(arr: number[]): number[] {
-  const result: number[] = new Array(arr.length)
+  const result: number[] = new Array<number>(arr.length)
   let total = 0
 
   for (let i = 0; i < arr.length; i++) {
@@ -265,7 +265,7 @@ export function normalizeOverscan(overscan: number): number {
  * @returns Filled array
  */
 export function fill<T>(length: number, factory: (index: number) => T): T[] {
-  const result: T[] = new Array(length)
+  const result: T[] = new Array<T>(length)
   for (let i = 0; i < length; i++) {
     result[i] = factory(i)
   }

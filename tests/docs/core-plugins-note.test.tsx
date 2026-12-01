@@ -1,6 +1,6 @@
 // README / LLMS list the core renderers next to the plugins you pass in `plugins`, but the components register them
 // themselves: passing one again throws. The docs must say so.
-import React from 'react'
+import type React from 'react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { render, act } from '@testing-library/react'

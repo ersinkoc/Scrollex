@@ -1,4 +1,4 @@
-import React, { StrictMode } from 'react'
+import { StrictMode } from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 import { VirtualGrid } from '../../src/react/components/virtual-grid.js'
@@ -12,7 +12,7 @@ beforeEach(() => {
   Object.assign(dims, { clientWidth: 400, clientHeight: 600, scrollWidth: 400, scrollHeight: 600 })
   for (const k of names) { saved[k] = Object.getOwnPropertyDescriptor(proto, k); Object.defineProperty(proto, k, { get: () => dims[k], configurable: true }) }
 })
-afterEach(() => { for (const k of names) { if (saved[k]) Object.defineProperty(proto, k, saved[k]!); else delete (proto as any)[k] } })
+afterEach(() => { for (const k of names) { if (saved[k]) Object.defineProperty(proto, k, saved[k]); else delete (proto as any)[k] } })
 
 const items = (n: number) => Array.from({ length: n }, (_, i) => i)
 type Extra = Record<string, unknown>

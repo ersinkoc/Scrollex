@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualMasonry } from '../../src/react/components/virtual-masonry.js'
 
@@ -12,8 +11,8 @@ beforeEach(() => {
   Object.defineProperty(proto, 'clientWidth', { get: () => 300, configurable: true })
   Object.defineProperty(proto, 'scrollTop', { get() { return tops.get(this) ?? 0 }, set(v: number) { tops.set(this, v) }, configurable: true })
   queue = []
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
 })
 afterEach(() => { globalThis.requestAnimationFrame = realRaf; globalThis.cancelAnimationFrame = realCancel })
 const flush = () => { for (let i = 0; i < 4; i++) { const q = queue; queue = []; q.forEach((cb) => cb?.(performance.now())) } }
@@ -23,10 +22,10 @@ const data = Array.from({ length: 100 }, (_, i) => i)
 async function mount(columns: number, heightOf: (i: number) => number, seen: Map<number, { visible: boolean; top: number; height: number }>) {
   let r!: ReturnType<typeof render>
   await act(async () => {
-    r = render(<VirtualMasonry data={data} columns={columns} getItemHeight={(item) => heightOf(item as number)} height={400} overscan={3}
+    r = render(<VirtualMasonry data={data} columns={columns} getItemHeight={(item) => heightOf(item)} height={400} overscan={3}
       renderItem={({ item, style, isVisible }) => {
         const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(String(style.transform))
-        seen.set(item as number, { visible: isVisible, top: Number(m?.[2]), height: Number(style.height) })
+        seen.set(item, { visible: isVisible, top: Number(m?.[2]), height: Number(style.height) })
         return <div style={style}>{item}</div>
       }} />)
   })

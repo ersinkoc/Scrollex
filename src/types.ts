@@ -295,7 +295,7 @@ export interface Plugin {
   /** Plugin hooks */
   hooks?: PluginHooks
   /** Public API exposed by the plugin */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public type: each plugin exposes its own API shape
   api?: any
 }
 

@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualMasonry } from '../../src/react/components/virtual-masonry.js'
 import { VirtualGrid } from '../../src/react/components/virtual-grid.js'
@@ -14,7 +13,7 @@ describe('columns in a container with padding', () => {
     observe(target: Element) {
       const el = target as HTMLElement
       const pad = (parseFloat(el.style.paddingLeft) || 0) + (parseFloat(el.style.paddingRight) || 0)
-      this.cb([{ target, contentRect: { width: 332 - pad, height: 400 } as DOMRectReadOnly } as ResizeObserverEntry], this as unknown as ResizeObserver)
+      this.cb([{ target, contentRect: { width: 332 - pad, height: 400 } as DOMRectReadOnly } as ResizeObserverEntry], this)
     }
     unobserve() {}
     disconnect() {}
@@ -22,7 +21,7 @@ describe('columns in a container with padding', () => {
   beforeEach(() => {
     Object.defineProperty(Element.prototype, 'clientHeight', { get: () => 400, configurable: true })
     Object.defineProperty(Element.prototype, 'clientWidth', { get: () => 332, configurable: true })
-    globalThis.ResizeObserver = DeliveringObserver as unknown as typeof ResizeObserver
+    globalThis.ResizeObserver = DeliveringObserver
   })
   afterEach(() => { globalThis.ResizeObserver = realRO })
 

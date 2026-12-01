@@ -6,8 +6,6 @@ import type {
   Range,
   ScrollOptions,
   ScrollToIndexOptions,
-  ScrollEvent,
-  VisibleRangeChangeEvent,
 } from '../../types.js'
 import { createKernel } from '../../kernel/kernel.js'
 import { listRendererPlugin } from '../../plugins/core/list-renderer.js'
@@ -138,7 +136,7 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
 
     // Subscribe to events
     const unsubScroll = kernel.on('scroll', (event) => {
-      const e = event as ScrollEvent
+      const e = event
       setScrollOffset(kernel.getOptions().direction === 'horizontal' ? e.scrollLeft : e.scrollTop)
     })
 
@@ -151,7 +149,7 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
     })
 
     const unsubRangeChange = kernel.on('visible-range-change', (event) => {
-      const e = event as VisibleRangeChangeEvent
+      const e = event
       setRange(e.range)
       setVirtualItems(listRendererRef.current?.getVirtualItems() ?? [])
       setKernelTotalSize(kernel.getTotalSize())
@@ -176,7 +174,7 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
       unsubItemMeasured()
       kernel.destroy()
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- subscribes once per mounted kernel
 
   // The initial offset belongs to the first mount: a later change of the value must not move the reader
   const initialOffsetAppliedRef = useRef(false)
@@ -191,7 +189,7 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
     return () => {
       kernel.detach()
     }
-  }, [containerRef, kernel]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [containerRef, kernel])
 
   // The initial offset is applied once, as soon as there are rows to scroll over (a browser clamps scrollTop to the
   // scrollable range, so applying it to a list that has no content yet would lose it). An offset that only becomes

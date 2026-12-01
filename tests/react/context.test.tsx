@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import React from 'react'
+import type React from 'react'
 import { ScrollexContext, useScrollex, useScrollexRequired } from '../../src/react/context.js'
 import type { Kernel } from '../../src/types.js'
 

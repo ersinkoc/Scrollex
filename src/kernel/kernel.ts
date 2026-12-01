@@ -441,7 +441,7 @@ export function createPlugin(config: {
     version: config.version,
     type: config.type,
     hooks: config.hooks,
-    api: config.api,
+    api: config.api as unknown,
 
     install(kernel: Kernel): void {
       config.install(kernel)

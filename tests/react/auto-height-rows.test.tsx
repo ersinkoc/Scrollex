@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 import type { Plugin } from '../../src/types.js'
@@ -19,7 +19,7 @@ describe('rows with itemHeight="auto"', () => {
     Element.prototype.getBoundingClientRect = function (this: HTMLElement) {
       const h = lengthOf(this) ?? Number(this.getAttribute('data-border') ?? this.getAttribute('data-content') ?? 0)
       const w = Number(this.getAttribute('data-border-width') ?? 300)
-      return { width: w, height: h, top: 0, left: 0, right: w, bottom: h, x: 0, y: 0, toJSON() {} } as DOMRect
+      return { width: w, height: h, top: 0, left: 0, right: w, bottom: h, x: 0, y: 0, toJSON() {} }
     }
     globalThis.ResizeObserver = class {
       entry: { cb: ResizeObserverCallback; targets: Set<Element> }
@@ -27,7 +27,7 @@ describe('rows with itemHeight="auto"', () => {
       observe(t: Element) { this.entry.targets.add(t) }
       unobserve(t: Element) { this.entry.targets.delete(t) }
       disconnect() { this.entry.targets.clear() }
-    } as unknown as typeof ResizeObserver
+    }
   })
 
   afterEach(() => {

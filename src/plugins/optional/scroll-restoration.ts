@@ -144,8 +144,10 @@ export function scrollRestoration(options: ScrollRestorationOptions): Plugin {
     // Include focused index if requested
     if (includeIndex) {
       const keyboardNav = kernel.getPlugin<Plugin & { api: { getFocusedIndex(): number | null } }>('keyboard-nav')
-      if (keyboardNav?.api?.getFocusedIndex) {
-        const focusedIndex = keyboardNav.api.getFocusedIndex()
+      // Plugin['api'] is `any`; name the method this plugin needs
+      const navApi = keyboardNav?.api as { getFocusedIndex?(): number | null } | undefined
+      if (navApi?.getFocusedIndex) {
+        const focusedIndex = navApi.getFocusedIndex()
         if (focusedIndex !== null) {
           state.focusedIndex = focusedIndex
         }
@@ -199,8 +201,9 @@ export function scrollRestoration(options: ScrollRestorationOptions): Plugin {
     // Restore focused index if available
     if (includeIndex && state.focusedIndex !== undefined) {
       const keyboardNav = kernel.getPlugin<Plugin & { api: { setFocusedIndex(index: number | null): void } }>('keyboard-nav')
-      if (keyboardNav?.api?.setFocusedIndex) {
-        keyboardNav.api.setFocusedIndex(state.focusedIndex)
+      const navApi = keyboardNav?.api as { setFocusedIndex?(index: number | null): void } | undefined
+      if (navApi?.setFocusedIndex) {
+        navApi.setFocusedIndex(state.focusedIndex)
       }
     }
 

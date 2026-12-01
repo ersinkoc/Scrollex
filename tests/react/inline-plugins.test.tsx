@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { render, act, fireEvent } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 import { infiniteLoaderPlugin } from '../../src/plugins/core/infinite-loader.js'
@@ -23,8 +23,8 @@ describe('plugins created inline', () => {
     queue = []
     clock = 1000
     vi.spyOn(performance, 'now').mockImplementation(() => clock)
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
   })
 
   afterEach(() => {
@@ -129,7 +129,7 @@ describe('plugins created inline', () => {
         onDragStart: () => setDragging(true),
         onDragEnd: () => setDragging(false),
       }
-      const stable = useMemo(() => dragToReorder(options), []) // eslint-disable-line react-hooks/exhaustive-deps
+      const stable = useMemo(() => dragToReorder(options), []) // eslint-disable-line react-hooks/exhaustive-deps -- one plugin instance for the test
       const dnd = inline ? dragToReorder(options) : stable
       return (
         <VirtualList

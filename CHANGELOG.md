@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `typesVersions` for TypeScript projects with `moduleResolution: "node"`
+  (node10), which ignores `exports`: `@oxog/scrollex/plugins` now resolves to
+  its type declarations there.
+
+### Changed
+
+- `@types/react` (`>=17.0.0`) is declared as an optional peer dependency: the
+  type declarations import `react`, so TypeScript users need it. npm does not
+  install optional peers; the runtime is unchanged.
+- `engines.node` is written as `>=18` (was `>=18.0.0`; same range).
+- Tooling: adopted oxog-standard (ESLint 10 with typescript-eslint type-checked
+  rules and the React hooks rules, TypeScript 5.9, publint and Are The Types
+  Wrong in `test:package`, managed CI and tag-triggered npm Trusted
+  Publishing). Lint fixes in the sources do not change behaviour: the infinite
+  loader's fire-and-forget loads are marked with `void`, the scroll listener no
+  longer returns the throttled call's (unused) result, scroll restoration reads
+  the keyboard-nav plugin's `api` once, and redundant type assertions and unused
+  type imports were removed. The type declarations are unchanged.
+
 ## [1.1.1] - 2026-12-01
 
 ### Fixed

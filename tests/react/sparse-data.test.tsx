@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 import { VirtualGrid } from '../../src/react/components/virtual-grid.js'

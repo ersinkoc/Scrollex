@@ -257,7 +257,7 @@ describe('debugPanel', () => {
       const plugin = debugPanel({ showViewportOverlay: false })
       plugin.install?.(kernel)
 
-      const api = plugin.api as any
+      const api = plugin.api
       const initialState = api.getState().showViewportOverlay
 
       plugin.api?.toggleViewportOverlay()
@@ -269,7 +269,7 @@ describe('debugPanel', () => {
       const plugin = debugPanel({ showItemBoundaries: false })
       plugin.install?.(kernel)
 
-      const api = plugin.api as any
+      const api = plugin.api
       const initialState = api.getState().showItemBoundaries
 
       plugin.api?.toggleItemBoundaries()
@@ -287,7 +287,7 @@ describe('debugPanel', () => {
 
       expect(exported).toBeDefined()
 
-      const parsed = JSON.parse(exported!)
+      const parsed = JSON.parse(exported)
 
       expect(parsed).toHaveProperty('timestamp')
       expect(parsed).toHaveProperty('stats')
@@ -302,7 +302,7 @@ describe('debugPanel', () => {
       plugin.install?.(kernel)
 
       const listener = vi.fn()
-      const api = plugin.api as any
+      const api = plugin.api
 
       const unsubscribe = api.subscribe(listener)
 
@@ -324,7 +324,7 @@ describe('debugPanel', () => {
       const plugin = debugPanel({ collapsed: true })
       plugin.install?.(kernel)
 
-      const api = plugin.api as any
+      const api = plugin.api
       const state = api.getState()
 
       expect(state).toHaveProperty('visible')
@@ -338,7 +338,7 @@ describe('debugPanel', () => {
       const plugin = debugPanel({ showFps: false })
       plugin.install?.(kernel)
 
-      const api = plugin.api as any
+      const api = plugin.api
       const options = api.getOptions()
 
       expect(options).toHaveProperty('showFps')
@@ -351,7 +351,7 @@ describe('debugPanel', () => {
       const plugin = debugPanel()
       plugin.install?.(kernel)
 
-      const api = plugin.api as any
+      const api = plugin.api
       expect(api.getKernel()).toBe(kernel)
     })
 
@@ -360,7 +360,7 @@ describe('debugPanel', () => {
       plugin.install?.(kernel)
       plugin.uninstall?.()
 
-      const api = plugin.api as any
+      const api = plugin.api
       expect(api.getKernel()).toBeNull()
     })
   })

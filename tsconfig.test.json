@@ -1,7 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": ".",
     "types": ["vitest/globals"]
   },
   "include": ["src/**/*", "tests/**/*", "vitest.config.ts", "tsup.config.ts"],

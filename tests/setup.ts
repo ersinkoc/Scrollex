@@ -37,14 +37,14 @@ class ResizeObserverMock {
     if (entry) {
       const updatedEntry: ResizeObserverEntry = {
         ...entry,
-        contentRect: { ...entry.contentRect, ...contentRect } as DOMRectReadOnly,
+        contentRect: { ...entry.contentRect, ...contentRect },
       }
       this.callback([updatedEntry], this)
     }
   }
 }
 
-global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver
+global.ResizeObserver = ResizeObserverMock
 
 // Mock requestAnimationFrame
 let rafId = 0

@@ -81,7 +81,9 @@ export class ScrollEngine {
 
     // Create throttled scroll handler
     this.throttledHandleScroll = throttleRAF(this.processScroll.bind(this))
-    this.boundHandleScroll = () => this.throttledHandleScroll?.()
+    this.boundHandleScroll = () => {
+      this.throttledHandleScroll?.()
+    }
 
     // Add scroll listener
     container.addEventListener('scroll', this.boundHandleScroll, { passive: true })

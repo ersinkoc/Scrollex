@@ -56,5 +56,5 @@ export function useLoadMoreWhenShort(
       requestedCount.current = count
       callLoadMore(onLoadMore)
     }
-  }, [count, totalSize, hasMore, isLoading, threshold, horizontal, !!onLoadMore])
+  }, [count, totalSize, hasMore, isLoading, threshold, horizontal, !!onLoadMore]) // eslint-disable-line react-hooks/exhaustive-deps -- a new onLoadMore identity alone must not trigger another load
 }

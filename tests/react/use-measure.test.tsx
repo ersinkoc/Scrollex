@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import React, { StrictMode, useMemo, useState } from 'react'
+import { StrictMode, useMemo, useState } from 'react'
 import { renderHook, render, act } from '@testing-library/react'
 import { useMeasure, useMeasureMany } from '../../src/react/hooks/use-measure.js'
 
@@ -51,7 +51,7 @@ describe('useMeasure', () => {
     globalThis.ResizeObserver = vi.fn(function (callback) {
       mockResizeObserverInstance = new MockResizeObserver(callback)
       return mockResizeObserverInstance
-    }) as unknown as typeof ResizeObserver
+    })
   })
 
   afterEach(() => {
@@ -351,7 +351,7 @@ describe('useMeasureMany', () => {
     globalThis.ResizeObserver = vi.fn(function (callback) {
       mockResizeObserverInstance = new MockResizeObserver(callback)
       return mockResizeObserverInstance
-    }) as unknown as typeof ResizeObserver
+    })
   })
 
   afterEach(() => {
@@ -615,7 +615,7 @@ describe('useMeasure rendering', () => {
       }
       mockResizeObserverInstance = observer
       return observer
-    }) as unknown as typeof ResizeObserver
+    })
   })
 
   afterEach(() => {
@@ -671,7 +671,7 @@ describe('useMeasureMany first commit', () => {
       const observer = new MockResizeObserver(callback)
       observers.push(observer)
       return observer
-    }) as unknown as typeof ResizeObserver
+    })
   })
 
   afterEach(() => {
@@ -732,8 +732,8 @@ describe('useMeasure first commit without an observer report', () => {
     savedObserver = globalThis.ResizeObserver
     savedRect = Element.prototype.getBoundingClientRect
     // an observer that never reports
-    globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver
-    Element.prototype.getBoundingClientRect = () => ({ width: 100, height: 50, top: 0, left: 0, right: 100, bottom: 50, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+    globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }
+    Element.prototype.getBoundingClientRect = () => ({ width: 100, height: 50, top: 0, left: 0, right: 100, bottom: 50, x: 0, y: 0, toJSON: () => ({}) })
   })
 
   afterEach(() => {
@@ -795,10 +795,10 @@ describe('useMeasure border box vs content box', () => {
       observe(target: Element) { targets.add(target) }
       unobserve(target: Element) { targets.delete(target) }
       disconnect() { targets.clear() }
-    } as unknown as typeof ResizeObserver
+    }
     Element.prototype.getBoundingClientRect = function (this: HTMLElement) {
       const height = Number(this.getAttribute('data-border') ?? 0)
-      return { width: 100, height, top: 0, left: 0, right: 100, bottom: height, x: 0, y: 0, toJSON: () => ({}) } as DOMRect
+      return { width: 100, height, top: 0, left: 0, right: 100, bottom: height, x: 0, y: 0, toJSON: () => ({}) }
     }
   })
 

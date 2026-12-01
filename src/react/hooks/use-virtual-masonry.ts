@@ -142,8 +142,8 @@ export function useVirtualMasonry(options: UseVirtualMasonryOptions): UseVirtual
     setColumnWidth(newColumnWidth)
 
     // Reset column heights
-    const heights = new Array(columnTotal).fill(0)
-    const itemsInColumn: number[] = new Array(columnTotal).fill(0)
+    const heights = new Array<number>(columnTotal).fill(0)
+    const itemsInColumn: number[] = new Array<number>(columnTotal).fill(0)
     const cache = new Map<number, { top: number; lane: number; height: number }>()
 
     // Place each item in the shortest column

@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { render, act, fireEvent } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 import { VirtualGrid } from '../../src/react/components/virtual-grid.js'
@@ -20,7 +20,7 @@ beforeEach(() => {
     Object.defineProperty(proto, k, { get: () => dims[k], set: (v: number) => { dims[k] = v }, configurable: true })
   }
 })
-afterEach(() => { for (const k of names) { if (saved[k]) Object.defineProperty(proto, k, saved[k]!); else delete (proto as any)[k] } })
+afterEach(() => { for (const k of names) { if (saved[k]) Object.defineProperty(proto, k, saved[k]); else delete (proto as any)[k] } })
 
 const data = Array.from({ length: 200 }, (_, i) => i)
 const row = ({ item, style }: { item: number; style: React.CSSProperties }) => <div style={style}>{item}</div>

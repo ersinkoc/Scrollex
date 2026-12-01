@@ -6,7 +6,6 @@ import type {
   Range,
   ScrollOptions,
   ScrollToIndexOptions,
-  ScrollEvent,
 } from '../../types.js'
 import { createKernel } from '../../kernel/kernel.js'
 import { normalizeColumnCount } from '../../utils/array.js'
@@ -154,12 +153,12 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
       kernel.unregister(plugin.name)
       gridRendererRef.current = null
     }
-  }, [kernel, columns, minColumnWidth, rowHeight, gapX, gapY]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kernel, columns, minColumnWidth, rowHeight, gapX, gapY]) // eslint-disable-line react-hooks/exhaustive-deps -- the container is read through its ref
 
   // Subscribe to kernel events
   useEffect(() => {
     const unsubScroll = kernel.on('scroll', (event) => {
-      const e = event as ScrollEvent
+      const e = event
       setScrollOffset(e.scrollTop)
       const api = gridRendererRef.current
       if (api) {
@@ -194,7 +193,7 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
       unsubResize()
       kernel.destroy()
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- subscribes once per mounted kernel
 
   const initialOffsetAppliedRef = useRef(false)
 
@@ -217,7 +216,7 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
     return () => {
       kernel.detach()
     }
-  }, [containerRef, kernel]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [containerRef, kernel]) // eslint-disable-line react-hooks/exhaustive-deps -- re-attaches only when the ref object or kernel changes
 
   // Update item count
   useEffect(() => {
@@ -237,7 +236,7 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
       api.recalculate()
       publishItems(api.getVirtualItems())
     }
-  }, [overscan, kernel, publishItems]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [overscan, kernel, publishItems]) // eslint-disable-line react-hooks/exhaustive-deps -- the container is read through its ref
 
   // Scroll methods
   const scrollTo = useCallback(
@@ -317,7 +316,7 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
   // Calculate total size
   const totalSize = useMemo(() => {
     return gridRendererRef.current?.getTotalHeight() ?? 0
-  }, [virtualItems]) // virtualItems triggers recalc
+  }, [virtualItems]) // eslint-disable-line react-hooks/exhaustive-deps -- virtualItems triggers the recalculation
 
   // The initial offset is applied once, as soon as the content has a height (a browser clamps scrollTop to the
   // scrollable range, so applying it before the layout ran would lose it). The first mount only: a later change

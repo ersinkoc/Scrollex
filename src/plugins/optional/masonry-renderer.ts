@@ -108,8 +108,8 @@ export function masonryRenderer(options: MasonryRendererOptions): Plugin {
     const itemCount = kernel.getItemCount()
 
     // Reset column heights
-    columnHeights = new Array(columnCount).fill(0)
-    const itemsInColumn: number[] = new Array(columnCount).fill(0)
+    columnHeights = new Array<number>(columnCount).fill(0)
+    const itemsInColumn: number[] = new Array<number>(columnCount).fill(0)
     layoutCache.clear()
 
     // Place each item in the shortest column

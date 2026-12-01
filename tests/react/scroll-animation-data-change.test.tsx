@@ -20,8 +20,8 @@ describe('smooth scroll while the inputs change', () => {
     queue = []
     clock = 0
     vi.spyOn(performance, 'now').mockImplementation(() => clock)
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
   })
 
   afterEach(() => {

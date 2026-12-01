@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 import { VirtualGrid } from '../../src/react/components/virtual-grid.js'
@@ -53,8 +53,8 @@ describe('kernel seen by plugins', () => {
     const realRaf = globalThis.requestAnimationFrame
     const realCancel = globalThis.cancelAnimationFrame
     Object.defineProperty(Element.prototype, 'scrollTop', { get() { return tops.get(this) ?? 0 }, set(v: number) { tops.set(this, v) }, configurable: true })
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
     const flush = () => { for (let i = 0; i < 4; i++) { const q = queue; queue = []; q.forEach((cb) => cb?.(performance.now())) } }
 
     try {

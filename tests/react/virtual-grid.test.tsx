@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualGrid } from '../../src/react/components/virtual-grid.js'
 
@@ -72,7 +71,7 @@ describe('VirtualGrid', () => {
         itemHeight={50}
         height={400}
         getItemKey={(index, items) => (items[index] as Row).id}
-        renderItem={({ item, style }) => <div data-testid="cell" style={style}>{(item as Row).id}</div>}
+        renderItem={({ item, style }) => <div data-testid="cell" style={style}>{(item).id}</div>}
       />
     )
 
@@ -99,7 +98,7 @@ describe('VirtualGrid', () => {
         itemHeight={50}
         height={400}
         getItemKey={(index, items) => (items[index] as Row).id}
-        renderItem={({ item, style }) => <div data-testid={(item as Row).id} style={style}>{(item as Row).id}</div>}
+        renderItem={({ item, style }) => <div data-testid={(item).id} style={style}>{(item).id}</div>}
       />
     )
     let result!: ReturnType<typeof render>

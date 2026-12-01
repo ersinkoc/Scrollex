@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import { useRef } from 'react'
 import { render, act } from '@testing-library/react'
 import { useVirtualList } from '../../src/react/hooks/use-virtual-list.js'
 import { useVirtualGrid } from '../../src/react/hooks/use-virtual-grid.js'

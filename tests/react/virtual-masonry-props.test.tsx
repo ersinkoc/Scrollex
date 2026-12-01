@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualMasonry } from '../../src/react/components/virtual-masonry.js'
 
@@ -79,7 +78,7 @@ describe('VirtualMasonry props', () => {
         getItemHeight={() => 50}
         height={400}
         getItemKey={(index, items) => (items[index] as Row).id}
-        renderItem={({ item, style }) => <div data-testid={(item as Row).id} style={style}>{(item as Row).id}</div>}
+        renderItem={({ item, style }) => <div data-testid={(item).id} style={style}>{(item).id}</div>}
       />
     )
     let view!: ReturnType<typeof render>

@@ -333,7 +333,7 @@ describe('ViewportManager', () => {
         observe() {}
         unobserve() {}
         disconnect() {}
-      } as unknown as typeof ResizeObserver
+      }
     })
 
     afterEach(() => {

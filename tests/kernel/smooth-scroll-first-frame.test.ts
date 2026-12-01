@@ -13,7 +13,7 @@ const realRaf = globalThis.requestAnimationFrame
 beforeEach(() => {
   frames = []
   vi.spyOn(performance, 'now').mockImplementation(() => 1000)
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { frames.push(cb); return frames.length }) as typeof requestAnimationFrame
+  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
 })
 afterEach(() => { vi.restoreAllMocks(); globalThis.requestAnimationFrame = realRaf })
 

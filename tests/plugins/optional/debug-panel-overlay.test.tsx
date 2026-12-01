@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { render, act } from '@testing-library/react'
 import { debugPanel } from '../../../src/plugins/optional/debug-panel/debug-panel.js'
 import { DebugPanelOverlay } from '../../../src/plugins/optional/debug-panel/components.js'

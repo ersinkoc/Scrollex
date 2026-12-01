@@ -24,7 +24,7 @@ function misattachedDocs(fileName: string, text: string): string[] {
     if (!exported || jsDocOf(statement).length > 0) return
     const previous = file.statements[i - 1]
     if (previous && jsDocOf(previous).some((doc) => /@param|@returns|@example/.test(doc.getText()))) {
-      found.push((statement as ts.FunctionDeclaration).name!.text)
+      found.push((statement).name!.text)
     }
   })
   return found

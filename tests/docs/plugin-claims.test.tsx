@@ -1,4 +1,3 @@
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -21,8 +20,8 @@ describe('stickyHeaders', () => {
     Object.defineProperty(Element.prototype, 'clientWidth', { get: () => 300, configurable: true })
     Object.defineProperty(Element.prototype, 'scrollTop', { get() { return tops.get(this) ?? 0 }, set(v: number) { tops.set(this, v) }, configurable: true })
     queue = []
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
   })
 
   afterEach(() => {

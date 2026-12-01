@@ -13,8 +13,8 @@ beforeEach(() => {
   clock = 0
   queue = []
   vi.spyOn(performance, 'now').mockImplementation(() => clock)
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
 })
 afterEach(() => { vi.restoreAllMocks(); globalThis.requestAnimationFrame = realRaf; globalThis.cancelAnimationFrame = realCancel })
 const frame = () => { clock += 17; const q = queue; queue = []; q.forEach((cb) => cb?.(clock)) }

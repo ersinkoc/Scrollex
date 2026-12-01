@@ -552,8 +552,8 @@ describe('scrollRestoration when the data arrives after mount', () => {
   const realCancel = globalThis.cancelAnimationFrame
   beforeEach(() => {
     frames = []
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { frames.push(cb); return frames.length }) as typeof requestAnimationFrame
-    globalThis.cancelAnimationFrame = ((id: number) => { frames[id - 1] = (() => {}) as FrameRequestCallback }) as typeof cancelAnimationFrame
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
+    globalThis.cancelAnimationFrame = ((id: number) => { frames[id - 1] = (() => {}) })
   })
   afterEach(() => { globalThis.requestAnimationFrame = realRaf; globalThis.cancelAnimationFrame = realCancel })
   const flush = () => { const f = frames.splice(0); f.forEach((cb) => cb(0)) }

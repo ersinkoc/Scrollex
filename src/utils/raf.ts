@@ -10,6 +10,7 @@ export function raf(callback: FrameRequestCallback): number {
     return requestAnimationFrame(callback)
   }
   // (same time base as requestAnimationFrame's timestamp and performance.now(), which animations compare it with)
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- needed where Node types make setTimeout return a Timeout (tests)
   return setTimeout(() => callback(performance.now()), 16) as unknown as number
 }
 
@@ -45,6 +46,7 @@ export function idle(
   const timeout = options?.timeout ?? 50
   const start = Date.now()
 
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- needed where Node types make setTimeout return a Timeout (tests)
   return setTimeout(() => {
     callback({
       didTimeout: false,

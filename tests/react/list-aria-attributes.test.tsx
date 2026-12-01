@@ -1,6 +1,5 @@
 // VirtualList's listbox/options used aria-rowcount / aria-rowindex, which those roles do not support: a virtualized listbox
 // announces its position with aria-setsize (total) and aria-posinset.
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
 

@@ -464,8 +464,8 @@ describe('bidirectional sticking with a real kernel', () => {
 
   beforeEach(() => {
     queue = []
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
   })
 
   afterEach(() => {
@@ -538,7 +538,7 @@ describe('bidirectional on a horizontal list', () => {
     Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })
     const loads: string[] = []
     const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 100, overscan: 0, direction: horizontal ? 'horizontal' : 'vertical' })
-    const plugin = bidirectional({ loadMoreThreshold: 200, onLoadMore: (d: string) => { loads.push(d) } } as never)
+    const plugin = bidirectional({ loadMoreThreshold: 200, onLoadMore: (d: string) => { loads.push(d) } })
     kernel.register(plugin)
     kernel.attach(el)
     return { kernel, el, tops, loads, api: plugin.api as BidirectionalAPI }

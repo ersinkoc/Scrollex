@@ -1,4 +1,4 @@
-import React, { Profiler, useRef } from 'react'
+import { Profiler, useRef } from 'react'
 import { render, renderHook, act } from '@testing-library/react'
 import { VirtualMasonry } from '../../src/react/components/virtual-masonry.js'
 import { useVirtualMasonry } from '../../src/react/hooks/use-virtual-masonry.js'

@@ -1,6 +1,5 @@
 // keyboardNav in a grid reveals the focused item's row: the kernel only knows the grid's cells (averaged size), so
 // kernel.scrollToIndex placed items of lower rows by cell position and left their row mostly outside the viewport.
-import React from 'react'
 import { render, act } from '@testing-library/react'
 import { VirtualGrid } from '../../src/react/components/virtual-grid.js'
 import { VirtualList } from '../../src/react/components/virtual-list.js'
@@ -17,8 +16,8 @@ beforeEach(() => {
   Object.defineProperty(proto, 'scrollTop', { get() { return tops.get(this) ?? 0 }, set(v: number) { tops.set(this, v) }, configurable: true })
   queue = []
   vi.spyOn(performance, 'now').mockImplementation(() => clock)
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length }) as typeof requestAnimationFrame
-  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null }) as typeof cancelAnimationFrame
+  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
+  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
 })
 afterEach(() => { vi.restoreAllMocks(); globalThis.requestAnimationFrame = realRaf; globalThis.cancelAnimationFrame = realCancel })
 const flush = () => { for (let i = 0; i < 5; i++) { clock += 1000; const q = queue; queue = []; q.forEach((cb) => cb?.(clock)) } }

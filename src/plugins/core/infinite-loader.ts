@@ -129,7 +129,7 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
     ) {
       const distanceFromBottom = totalSize - scrollTop - viewportSize
       if (distanceFromBottom < threshold) {
-        triggerLoad('forward')
+        void triggerLoad('forward')
         return
       }
     }
@@ -140,7 +140,7 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
       state.hasMoreBackward
     ) {
       if (scrollTop < threshold) {
-        triggerLoad('backward')
+        void triggerLoad('backward')
         return
       }
     }
@@ -161,7 +161,7 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
     ) {
       const itemsFromEnd = itemCount - 1 - range.endIndex
       if (itemsFromEnd <= thresholdItems) {
-        triggerLoad('forward')
+        void triggerLoad('forward')
         return
       }
     }
@@ -173,7 +173,7 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
       state.hasMoreBackward
     ) {
       if (range.startIndex <= thresholdItems) {
-        triggerLoad('backward')
+        void triggerLoad('backward')
         return
       }
     }
@@ -259,7 +259,7 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
     },
 
     triggerLoad(loadDirection: LoadDirection): void {
-      triggerLoad(loadDirection)
+      void triggerLoad(loadDirection)
     },
   }
 

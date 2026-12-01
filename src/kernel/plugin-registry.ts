@@ -4,15 +4,6 @@ import type {
   PluginHooks,
   Kernel,
   KernelEvent,
-  EventHandler,
-  ScrollEvent,
-  ScrollStartEvent,
-  ScrollEndEvent,
-  VisibleRangeChangeEvent,
-  ItemMeasuredEvent,
-  ResizeEvent,
-  LoadMoreEvent,
-  ItemsChangeEvent,
 } from '../types.js'
 
 /**
@@ -171,24 +162,24 @@ export class PluginRegistry {
     if (hooks.onScroll) {
       const handler = hooks.onScroll
       const unsub = k.on('scroll', ((event: KernelEvent) => {
-        if (event.type === 'scroll') handler(event as ScrollEvent)
-      }) as EventHandler)
+        if (event.type === 'scroll') handler(event)
+      }))
       subscriptions.push(unsub)
     }
 
     if (hooks.onScrollStart) {
       const handler = hooks.onScrollStart
       const unsub = k.on('scroll-start', ((event: KernelEvent) => {
-        if (event.type === 'scroll-start') handler(event as ScrollStartEvent)
-      }) as EventHandler)
+        if (event.type === 'scroll-start') handler(event)
+      }))
       subscriptions.push(unsub)
     }
 
     if (hooks.onScrollEnd) {
       const handler = hooks.onScrollEnd
       const unsub = k.on('scroll-end', ((event: KernelEvent) => {
-        if (event.type === 'scroll-end') handler(event as ScrollEndEvent)
-      }) as EventHandler)
+        if (event.type === 'scroll-end') handler(event)
+      }))
       subscriptions.push(unsub)
     }
 
@@ -196,10 +187,10 @@ export class PluginRegistry {
       const handler = hooks.onVisibleRangeChange
       const unsub = k.on('visible-range-change', ((event: KernelEvent) => {
         if (event.type === 'visible-range-change') {
-          const e = event as VisibleRangeChangeEvent
+          const e = event
           handler(e.range, e.previousRange)
         }
-      }) as EventHandler)
+      }))
       subscriptions.push(unsub)
     }
 
@@ -207,10 +198,10 @@ export class PluginRegistry {
       const handler = hooks.onItemMeasured
       const unsub = k.on('item-measured', ((event: KernelEvent) => {
         if (event.type === 'item-measured') {
-          const e = event as ItemMeasuredEvent
+          const e = event
           handler(e.index, e.height)
         }
-      }) as EventHandler)
+      }))
       subscriptions.push(unsub)
     }
 
@@ -218,10 +209,10 @@ export class PluginRegistry {
       const handler = hooks.onResize
       const unsub = k.on('resize', ((event: KernelEvent) => {
         if (event.type === 'resize') {
-          const e = event as ResizeEvent
+          const e = event
           handler(e.viewport)
         }
-      }) as EventHandler)
+      }))
       subscriptions.push(unsub)
     }
 
@@ -229,10 +220,10 @@ export class PluginRegistry {
       const handler = hooks.onLoadMore
       const unsub = k.on('load-more', ((event: KernelEvent) => {
         if (event.type === 'load-more') {
-          const e = event as LoadMoreEvent
+          const e = event
           handler(e.direction)
         }
-      }) as EventHandler)
+      }))
       subscriptions.push(unsub)
     }
 
@@ -240,10 +231,10 @@ export class PluginRegistry {
       const handler = hooks.onItemsChange
       const unsub = k.on('items-change', ((event: KernelEvent) => {
         if (event.type === 'items-change') {
-          const e = event as ItemsChangeEvent
+          const e = event
           handler(e.count, e.previousCount)
         }
-      }) as EventHandler)
+      }))
       subscriptions.push(unsub)
     }
 

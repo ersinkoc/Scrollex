@@ -1,11 +1,12 @@
-import React, {
+import type React from 'react'
+import {
   forwardRef,
   useRef,
   useEffect,
   useImperativeHandle,
   useMemo,
   useCallback,
-  CSSProperties,
+  type CSSProperties,
 } from 'react'
 import type {
   VirtualListProps,
@@ -98,8 +99,8 @@ function VirtualListInner<T>(
     kernel,
   } = useVirtualList({
     count: data.length,
-    getItemHeight: itemHeight === 'auto' ? undefined : () => itemHeight as number,
-    estimatedItemHeight: itemHeight === 'auto' ? estimatedItemHeight : (itemHeight as number),
+    getItemHeight: itemHeight === 'auto' ? undefined : () => itemHeight,
+    estimatedItemHeight: itemHeight === 'auto' ? estimatedItemHeight : itemHeight,
     overscan,
     initialOffset: initialScrollOffset,
     getItemKey: getItemKey ? (index) => getItemKey(index, data) : undefined,
@@ -117,7 +118,7 @@ function VirtualListInner<T>(
       visibleStartIndex: range.startIndex,
       visibleEndIndex: range.endIndex,
     })
-  }, [range.startIndex, range.endIndex, range.overscanStartIndex, range.overscanEndIndex])
+  }, [range.startIndex, range.endIndex, range.overscanStartIndex, range.overscanEndIndex]) // eslint-disable-line react-hooks/exhaustive-deps -- reports when the range changes, with the callbacks of that render
 
   // Imperative handle
   useImperativeHandle(ref, () => ({

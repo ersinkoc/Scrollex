@@ -707,7 +707,7 @@ describe('infiniteLoaderPlugin on a horizontal list', () => {
     kernel.register(infiniteLoaderPlugin({ direction: 'both', threshold: 200, thresholdItems: -1, onLoadMore: (d) => { calls.push(d) } }))
     kernel.attach(container)
     vi.advanceTimersByTime(1000)
-    kernel.emit({ type: 'scroll', scrollTop: horizontal ? 0 : offset, scrollLeft: horizontal ? offset : 0, deltaY: 0, deltaX: 0, direction: 'none', timestamp: 0 } as ScrollEvent)
+    kernel.emit({ type: 'scroll', scrollTop: horizontal ? 0 : offset, scrollLeft: horizontal ? offset : 0, deltaY: 0, deltaX: 0, direction: 'none', timestamp: 0 })
     kernel.destroy()
     vi.useRealTimers()
     return calls
