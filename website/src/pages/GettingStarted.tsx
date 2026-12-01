@@ -208,13 +208,14 @@ function MyList() {
                     ['count', 'number', 'Required', 'Total number of items to virtualize'],
                     ['containerRef', 'RefObject', 'Required', 'Ref to the scrollable container'],
                     ['estimatedItemHeight', 'number', '50', 'Estimated height for unmeasured items'],
-                    ['getItemHeight', '(index) => number', '-', 'Size recorded for an item when measureElement attaches it, instead of reading the DOM'],
+                    ['getItemHeight', '(index) => number', '-', 'Known item height: totalSize, offsets and scrollToIndex use it for every item up front, with or without measureElement'],
                     ['overscan', 'number', '5', 'Extra items to render outside viewport'],
                     ['horizontal', 'boolean', 'false', 'Enable horizontal scrolling'],
                     ['getItemKey', '(index) => key', 'index', 'Function to generate unique keys'],
                     ['paddingStart', 'number', '0', 'Padding at the start of the list'],
                     ['paddingEnd', 'number', '0', 'Padding at the end of the list (added to totalSize)'],
                     ['initialOffset', 'number', '0', 'Scroll offset applied once on mount'],
+                    ['scrollMargin', 'number', '0', 'Space above the list inside the same scroll container (a header, say); item starts and totalSize stay relative to the list'],
                   ].map(([option, type, def, desc]) => (
                     <tr key={option} className="hover:bg-secondary/30 transition-colors">
                       <td className="px-4 py-3 font-mono text-violet-400">{option}</td>

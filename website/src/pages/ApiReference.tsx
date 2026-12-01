@@ -61,7 +61,7 @@ export default function ApiReference() {
               API <span className="text-gradient">Reference</span>
             </h1>
             <p className="text-lg text-muted-foreground">
-              The hooks, components, kernel and plugin API exported by <code className="px-2 py-1 rounded bg-secondary text-sm">@oxog/scrollex</code> 1.1.0.
+              The hooks, components, kernel and plugin API exported by <code className="px-2 py-1 rounded bg-secondary text-sm">@oxog/scrollex</code> 1.1.1.
             </p>
           </div>
 
@@ -83,11 +83,11 @@ export default function ApiReference() {
   count: number                    // Total number of items
   containerRef: RefObject<HTMLElement>     // Ref to scroll container
   estimatedItemHeight?: number     // Estimated item height (default: 50)
-  getItemHeight?: (index: number) => number  // Size recorded when measureElement attaches an item
+  getItemHeight?: (index: number) => number  // Known item height: lays out every item up front
   overscan?: number                // Extra items to render (default: 5)
   paddingStart?: number            // Padding at start (default: 0)
   paddingEnd?: number              // Padding at end (default: 0)
-  scrollMargin?: number            // Declared, not used yet (has no effect)
+  scrollMargin?: number            // Space above the list in the scroll container (default: 0)
   initialOffset?: number           // Initial scroll offset (default: 0)
   getItemKey?: (index: number) => string | number  // Key generator
   horizontal?: boolean             // Horizontal mode (default: false)

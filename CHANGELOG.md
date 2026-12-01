@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-01
+
+### Fixed
+- `useVirtualList({ getItemHeight })` lays out every item at its height up front: `totalSize`, item offsets, the visible range and `scrollToIndex` use it from the first render, with or without `measureElement` (it used to be read only when `measureElement` attached a row, so a list of 100 rows of 100px reported a `totalSize` of 5000 with the default estimate). A new `getItemHeight` function re-lays out the items it sizes; the layout is only re-announced when a height actually changed, so an inline function is fine. `VirtualList` with a numeric `itemHeight` gets the same treatment.
+- `useVirtualList({ scrollMargin })` is no longer ignored: it is the space above the list inside the same scroll container (a header, say). The visible range, `scrollToIndex`, the scroll controller, the infinite loader and scroll restoration account for it; `virtualItems[i].start` and `totalSize` stay relative to the list element, so rows are positioned exactly as before. The kernel accepts it as `scrollMargin` too (`getItemOffset` then includes it).
+- README and LLMS.md: the bundle size is the measured ~11.7 KB min+gzip for any single import of `@oxog/scrollex` (the entries share one chunk), not "~5KB core"; the unmeasured "60fps" claims are gone.
+
+### Added
+- `KernelOptions.getItemSize` (the kernel side of `getItemHeight`) and `KernelOptions.scrollMargin`.
+
 ## [1.1.0] - 2026-11-30
 
 ### Fixed
@@ -141,7 +151,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/ersinkoc/Scrollex/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ersinkoc/Scrollex/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/ersinkoc/Scrollex/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/ersinkoc/Scrollex/compare/v1.0.1...v1.0.2
