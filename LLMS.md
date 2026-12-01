@@ -52,12 +52,12 @@ function App() {
 
 ### Purpose
 
-Scrollex is a high-performance React virtualization library designed to efficiently render large datasets (100,000+ items) at 60fps. It uses a micro-kernel architecture with a plugin system, allowing developers to include only the features they need while maintaining a minimal core bundle size (~5KB).
+Scrollex is a high-performance React virtualization library designed to efficiently render large datasets (100,000+ items) by mounting only the rows in view. It uses a micro-kernel architecture with a plugin system; the core is ~12KB min+gzip (see Bundle Size).
 
 ### Key Features
 
 - **Zero Dependencies** - No runtime dependencies; React is a peer dependency
-- **High Performance** - 100k+ items at 60fps with RAF-based rendering
+- **High Performance** - 100k+ items, RAF-throttled scroll handling
 - **Micro-Kernel Architecture** - Small core with tree-shakeable plugins
 - **Variable Heights** - Auto-measurement for dynamic content using ResizeObserver
 - **Infinite Scroll** - Built-in bidirectional infinite loading
@@ -71,7 +71,7 @@ The library is built around a micro-kernel that handles:
 - Event-driven communication via typed event bus
 - Plugin registry with dependency resolution
 - Binary search for O(log n) visible range calculation
-- RAF-throttled scroll handling for smooth 60fps rendering
+- RAF-throttled scroll handling
 - Configurable viewport management
 - Measurement caching for variable heights
 
@@ -356,12 +356,12 @@ Low-level hook for building custom virtualized lists.
 interface UseVirtualListOptions {
   count: number                              // Total number of items
   containerRef: RefObject<HTMLElement>       // Container element ref
-  getItemHeight?: (index: number) => number  // Get item height
+  getItemHeight?: (index: number) => number  // Known height: lays out every item up front
   estimatedItemHeight?: number               // Default: 50
   overscan?: number                          // Default: 5
   paddingStart?: number                      // Default: 0 (space before the first item)
   paddingEnd?: number                        // Default: 0
-  scrollMargin?: number                      // Declared, not used yet
+  scrollMargin?: number                      // Space above the list in the scroll container (default 0)
   initialOffset?: number                     // Default: 0
   getItemKey?: (index: number) => string | number
   horizontal?: boolean                       // Default: false
@@ -726,6 +726,8 @@ interface KernelOptions {
   direction: 'vertical' | 'horizontal'
   getItemKey?: (index: number) => string | number
   paddingStart?: number     // Space before the first item (px), default 0
+  scrollMargin?: number     // Space before the list in the scroll container (px), default 0
+  getItemSize?: (index: number) => number  // Known item size: unmeasured items take it up front
 }
 ```
 
@@ -1817,10 +1819,8 @@ renderItem={({ item, style, measureRef }) => (
 
 ### Bundle Size
 
-- **Core package:** ~19KB minified
-- **Gzipped:** ~5KB
-- **Measured** (esbuild, minified, tree-shaken, `react` external): `createKernel` alone ~19KB / ~5KB gzipped; `VirtualList` ~27KB / ~8KB gzipped; the whole main entry ~47KB / ~14KB gzipped; the plugins entry ~28KB / ~9.5KB gzipped
-- **Tree-shakeable:** Yes - only import what you use
+- **Measured for 1.1.1** (esbuild, minified, `react` external): any single export of the main entry (`createKernel`, `useVirtualList`, `VirtualList`) ~41KB / ~11.7KB gzipped; the whole main entry ~50KB / ~14.2KB gzipped; the plugins entry ~30KB / ~10KB gzipped
+- **Tree-shaking:** the entries share one chunk, so a single export costs about as much as the core
 
 ### Optimization Tips
 
@@ -2148,7 +2148,7 @@ const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
 
 **Features:**
 - Zero runtime dependencies
-- Tree-shakeable exports (~5KB core)
+- ~12KB min+gzip core
 - Full TypeScript support
 - 71%+ test coverage
 

@@ -57,8 +57,11 @@ export function listRendererPlugin(options: ListRendererOptions = {}): Plugin {
     // Never build items past the real item count (an empty list has none; the range may be stale)
     const lastIndex = Math.min(range.overscanEndIndex, kernel.getItemCount() - 1)
 
+    // Item positions are relative to the list: the kernel's offsets are in the scroll container
+    const margin = kernel.getOptions().scrollMargin ?? 0
+
     for (let i = range.overscanStartIndex; i <= lastIndex; i++) {
-      const offset = kernel.getItemOffset(i)
+      const offset = kernel.getItemOffset(i) - margin
       const size = kernel.getCachedHeight(i) ?? kernel.getEstimatedHeight()
 
       items.push({

@@ -232,7 +232,7 @@ export function scrollControllerPlugin(
       }
 
       // Clamp to valid range
-      const maxScroll = Math.max(0, kernel.getTotalSize() - viewportSize)
+      const maxScroll = Math.max(0, kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0) - viewportSize)
       targetOffset = Math.max(0, Math.min(targetOffset + additionalOffset, maxScroll))
 
       api.scrollTo(targetOffset, scrollOptions)
@@ -245,7 +245,7 @@ export function scrollControllerPlugin(
     scrollToBottom(options: ScrollOptions = {}): void {
       if (!kernel) return
 
-      const totalSize = kernel.getTotalSize()
+      const totalSize = kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0)
       const maxScroll = Math.max(0, totalSize - getViewportSize(kernel))
 
       api.scrollTo(maxScroll, options)

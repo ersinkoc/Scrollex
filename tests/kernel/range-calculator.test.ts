@@ -678,3 +678,44 @@ describe('RangeCalculator measurement cost and consistency', () => {
     }
   })
 })
+
+describe('RangeCalculator known item sizes', () => {
+  it('should size unmeasured items with getItemSize up front', () => {
+    const calc = new RangeCalculator({ itemCount: 100, estimatedItemHeight: 50, overscan: 0, getItemSize: () => 100 })
+    expect(calc.getTotalSize()).toBe(10000)
+    expect(calc.getItemOffset(3)).toBe(300)
+    expect(calc.getItemSize(7)).toBe(100)
+    expect(calc.getCachedHeight(99)).toBe(100)
+  })
+
+  it('should ignore sizes that are not finite non-negative numbers', () => {
+    const calc = new RangeCalculator({ itemCount: 4, estimatedItemHeight: 50, overscan: 0, getItemSize: (i) => (i === 1 ? NaN : i === 2 ? -5 : 10) })
+    expect(calc.getTotalSize()).toBe(10 + 10 + 10 + 10) // unmeasured items take the average of the known ones
+    expect(calc.getCachedHeight(1)).toBeUndefined()
+  })
+
+  it('should re-size items from a new getter, keep measurements, and report whether anything moved', () => {
+    const calc = new RangeCalculator({ itemCount: 10, estimatedItemHeight: 50, overscan: 0, getItemSize: () => 20 })
+    expect(calc.getTotalSize()).toBe(200)
+    calc.setItemHeight(0, 70)
+
+    expect(calc.setSizeGetter(() => 20)).toBe(false)
+    expect(calc.setSizeGetter(() => 30)).toBe(true)
+    expect(calc.getTotalSize()).toBe(70 + 9 * 30)
+
+    expect(calc.setSizeGetter(undefined)).toBe(true)
+    expect(calc.getTotalSize()).toBe(70 + 9 * 70)
+  })
+
+  it('should size new items and items whose measurement is invalidated', () => {
+    const calc = new RangeCalculator({ itemCount: 2, estimatedItemHeight: 50, overscan: 0, getItemSize: () => 25 })
+    calc.setItemHeight(1, 80)
+    calc.setItemCount(4)
+    expect(calc.getTotalSize()).toBe(25 + 80 + 25 + 25)
+    calc.invalidate(1)
+    expect(calc.getTotalSize()).toBe(100)
+    calc.setItemHeight(2, 5)
+    calc.invalidateAll()
+    expect(calc.getTotalSize()).toBe(100)
+  })
+})

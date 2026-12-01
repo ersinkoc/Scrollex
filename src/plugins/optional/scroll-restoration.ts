@@ -223,7 +223,7 @@ export function scrollRestoration(options: ScrollRestorationOptions): Plugin {
       const horizontal = kernel.getOptions().direction === 'horizontal'
       const viewport = kernel.getViewport()
       const target = horizontal ? state.scrollLeft : state.scrollTop
-      const maxScroll = kernel.getTotalSize() - (horizontal ? viewport.width : viewport.height)
+      const maxScroll = kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0) - (horizontal ? viewport.width : viewport.height)
       if (target > maxScroll + 1) {
         awaitingContent = true
         return

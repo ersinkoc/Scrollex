@@ -10,6 +10,8 @@ export interface RangeCalculatorOptions {
   itemCount: number
   estimatedItemHeight: number
   overscan: number
+  /** Known size of an item: unmeasured items take it instead of the estimate */
+  getItemSize?: ((index: number) => number) | undefined
 }
 
 /**
@@ -33,6 +35,11 @@ export class RangeCalculator {
   private sumTree: Float64Array = new Float64Array(1)
   private treesValid = false
 
+  // Known item sizes: applied to every unmeasured item when the trees are (re)built
+  private sizeGetter: ((index: number) => number) | undefined
+  // Items whose size came from sizeGetter (not from a measurement): a new getter sizes them again
+  private sized = new Set<number>()
+
   /**
    * Create a new range calculator.
    *
@@ -42,6 +49,59 @@ export class RangeCalculator {
     this.itemCount = options.itemCount
     this.overscan = options.overscan
     this.measurementCache = new MeasurementCache(options.estimatedItemHeight)
+    this.sizeGetter = options.getItemSize
+  }
+
+  /**
+   * Set (or clear) the function that gives the known size of an item. Unmeasured items take that size
+   * up front; measurements already taken are kept, and the items sized by the previous function are sized
+   * again by the new one.
+   *
+   * @param getItemSize - Size of an item, or undefined to size unmeasured items with the estimate
+   * @returns Whether any item size (or the total size) changed
+   */
+  setSizeGetter(getItemSize: ((index: number) => number) | undefined): boolean {
+    if (getItemSize === this.sizeGetter) return false
+    const hadGetter = this.sizeGetter !== undefined
+    this.sizeGetter = getItemSize
+
+    let changed = hadGetter !== (getItemSize !== undefined)
+    for (let index = 0; index < this.itemCount; index++) {
+      // Measured items keep their measurement
+      if (this.measurementCache.has(index) && !this.sized.has(index)) continue
+      const size = getItemSize ? getItemSize(index) : NaN
+      const previous = this.measurementCache.get(index)
+      if (Number.isFinite(size) && size >= 0) {
+        if (size !== previous) {
+          this.measurementCache.set(index, size)
+          this.sized.add(index)
+          changed = true
+        }
+      } else if (previous !== undefined) {
+        this.measurementCache.delete(index)
+        this.sized.delete(index)
+        changed = true
+      }
+    }
+
+    if (changed) this.treesValid = false
+    return changed
+  }
+
+  /**
+   * Size the unmeasured items with the known-size function.
+   */
+  private applyKnownSizes(): void {
+    const getItemSize = this.sizeGetter
+    if (!getItemSize) return
+    for (let index = 0; index < this.itemCount; index++) {
+      if (this.measurementCache.has(index)) continue
+      const size = getItemSize(index)
+      if (Number.isFinite(size) && size >= 0) {
+        this.measurementCache.set(index, size)
+        this.sized.add(index)
+      }
+    }
   }
 
   /**
@@ -140,6 +200,7 @@ export class RangeCalculator {
    * @returns Item size
    */
   getItemSize(index: number): number {
+    if (this.sizeGetter) this.ensureTrees()
     return this.measurementCache.getOrEstimate(index)
   }
 
@@ -160,6 +221,8 @@ export class RangeCalculator {
    * @returns Previous height, or undefined if not measured
    */
   setItemHeight(index: number, height: number): number | undefined {
+    // A measurement replaces a known size: a new known-size function no longer applies to this item
+    this.sized.delete(index)
     const previousHeight = this.measurementCache.set(index, height)
     this.track(index, previousHeight === undefined ? 1 : 0, height - (previousHeight ?? 0))
 
@@ -173,6 +236,7 @@ export class RangeCalculator {
    * @returns Cached height, or undefined if not measured
    */
   getCachedHeight(index: number): number | undefined {
+    if (this.sizeGetter) this.ensureTrees()
     return this.measurementCache.get(index)
   }
 
@@ -183,8 +247,17 @@ export class RangeCalculator {
    */
   invalidate(index: number): void {
     const previousHeight = this.measurementCache.get(index)
+    this.sized.delete(index)
     if (this.measurementCache.delete(index)) {
       this.track(index, -1, -(previousHeight ?? 0))
+    }
+    // An item with a known size goes back to that size (read again, so a changed size is picked up)
+    if (this.sizeGetter && Number.isInteger(index) && index >= 0 && index < this.itemCount) {
+      const size = this.sizeGetter(index)
+      if (Number.isFinite(size) && size >= 0) {
+        this.setItemHeight(index, size)
+        this.sized.add(index)
+      }
     }
   }
 
@@ -193,6 +266,7 @@ export class RangeCalculator {
    */
   invalidateAll(): void {
     this.measurementCache.clear()
+    this.sized.clear()
     this.treesValid = false
   }
 
@@ -212,6 +286,9 @@ export class RangeCalculator {
       // average that sizes unmeasured items, and come back for other items if the list grows again)
       for (const measured of this.measurementCache.getMeasuredIndices()) {
         if (measured >= count) this.measurementCache.delete(measured)
+      }
+      for (const index of this.sized) {
+        if (index >= count) this.sized.delete(index)
       }
     }
 
@@ -243,6 +320,7 @@ export class RangeCalculator {
    * @returns Estimated height
    */
   getEstimatedHeight(): number {
+    if (this.sizeGetter) this.ensureTrees()
     return this.measurementCache.getEstimatedHeight()
   }
 
@@ -315,6 +393,10 @@ export class RangeCalculator {
     if (this.treesValid) return
 
     const size = this.itemCount
+
+    // Items with a known size that have not been measured take it now (new items, after invalidateAll, ...)
+    this.applyKnownSizes()
+
     this.countTree = new Float64Array(size + 1)
     this.sumTree = new Float64Array(size + 1)
 

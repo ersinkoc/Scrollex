@@ -81,6 +81,7 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
     overscan = 5,
     paddingStart = 0,
     paddingEnd = 0,
+    scrollMargin = 0,
     initialOffset = 0,
     getItemKey = (index) => index,
     horizontal = false,
@@ -100,6 +101,9 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
       direction: horizontal ? 'horizontal' : 'vertical',
       getItemKey,
       paddingStart,
+      scrollMargin,
+      // Known heights lay out every item up front, not only the rows attached with measureElement
+      getItemSize: getItemHeight,
     })
   )
 
@@ -220,6 +224,16 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
     kernel.configure({ paddingStart })
   }, [paddingStart, kernel])
 
+  // Update the space before the list in the scroll container
+  useEffect(() => {
+    kernel.configure({ scrollMargin })
+  }, [scrollMargin, kernel])
+
+  // Known item heights: a new function sizes the items again (the layout is only re-announced if a size moved)
+  useEffect(() => {
+    kernel.configure({ getItemSize: getItemHeight })
+  }, [getItemHeight, kernel])
+
   // Update scroll direction
   useEffect(() => {
     kernel.configure({ direction: horizontal ? 'horizontal' : 'vertical' })
@@ -278,8 +292,9 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
 
         // Initial measurement
         if (getItemHeight) {
+          // The kernel already lays the item out at its known height: only a different value is recorded
           const size = getItemHeight(index)
-          kernel.measureItem(index, size)
+          if (kernel.getCachedHeight(index) !== size) kernel.measureItem(index, size)
         } else {
           const rect = element.getBoundingClientRect()
           const size = horizontal ? rect.width : rect.height

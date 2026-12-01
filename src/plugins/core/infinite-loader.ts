@@ -115,7 +115,8 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
     lastCheckTime = performance.now()
 
     const viewport = kernel.getViewport()
-    const totalSize = kernel.getTotalSize()
+    // The list ends after the space before it in the scroll container (scrollMargin)
+    const totalSize = kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0)
     // The list's own axis: a horizontal list scrolls (and is measured) along x
     const horizontal = kernel.getOptions().direction === 'horizontal'
     const scrollTop = horizontal ? event.scrollLeft : event.scrollTop

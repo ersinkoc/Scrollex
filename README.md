@@ -18,8 +18,8 @@
 ## Features
 
 - **Zero Dependencies** - No runtime dependencies, React is a peer dependency
-- **High Performance** - 100k+ items at 60fps with RAF-based rendering
-- **Micro-Kernel Architecture** - Small core (~5KB) with tree-shakeable plugins
+- **High Performance** - Renders only the visible rows of 100k+ item lists, with RAF-throttled scroll handling
+- **Micro-Kernel Architecture** - Plugin-based kernel, ~12KB min+gzip for the core (see [Bundle size](#bundle-size))
 - **Variable Heights** - Auto-measurement for dynamic content
 - **Infinite Scroll** - Built-in bidirectional infinite loading
 - **Multiple Layouts** - List, Grid, and Masonry components
@@ -185,6 +185,12 @@ function MyList({ items }) {
 }
 ```
 
+- `getItemHeight: (index) => number` gives known row heights: every row is laid out at its height up front
+  (`totalSize`, offsets, `scrollToIndex`), with or without `measureElement`. Unknown heights use
+  `estimatedItemHeight` until rows are measured.
+- `scrollMargin` is the space above the list inside the same scroll container (a header, say). The visible range
+  and `scrollToIndex` account for it; `virtualItem.start` and `totalSize` stay relative to the list element.
+
 ## Plugins
 
 Extend functionality with optional plugins:
@@ -281,11 +287,22 @@ Scrollex is designed for maximum performance:
 
 - **Binary Search** - O(log n) visible range calculation
 - **Measurement Caching** - Efficient variable height handling
-- **RAF Batching** - Smooth 60fps rendering
+- **RAF Batching** - Scroll handling is throttled to animation frames
 - **CSS Containment** - Optimized paint and layout
-- **Tree Shaking** - Import only what you need
 
-Tested with **100,000+ items** at consistent 60fps.
+The kernel is tested with lists of 100,000+ items; only the rows in view (plus `overscan`) are mounted.
+
+### Bundle size
+
+Measured for 1.1.1 with esbuild (minified, `react` external):
+
+| Import | min | min+gzip |
+|--------|-----|----------|
+| any single export of `@oxog/scrollex` (`useVirtualList`, `VirtualList`, `createKernel`) | ~41KB | ~11.7KB |
+| everything from `@oxog/scrollex` | ~50KB | ~14.2KB |
+| everything from `@oxog/scrollex/plugins` | ~30KB | ~10.0KB |
+
+The entries share one chunk, so importing a single export costs about as much as the core.
 
 ## Browser Support
 

@@ -332,6 +332,17 @@ export interface KernelOptions {
   getItemKey?: (index: number) => string | number
   /** Space before the first item (px): item offsets, the total size and scrollToIndex include it (default 0) */
   paddingStart?: number
+  /**
+   * Distance (px) from the start of the scroll container's content to the start of the list, for a list that
+   * shares its scroll container with other content above it (default 0). The visible range, `getItemOffset`
+   * and `scrollToIndex` account for it; the total size does not include it.
+   */
+  scrollMargin?: number
+  /**
+   * Known size of an item (px). Items that have not been measured take this size up front instead of the
+   * estimate; a later `measureItem` overrides it. A result that is not a finite non-negative number is ignored.
+   */
+  getItemSize?: (index: number) => number
 }
 
 /**
@@ -377,7 +388,7 @@ export interface Kernel {
   invalidateAllMeasurements(): void
   /** Get estimated item height */
   getEstimatedHeight(): number
-  /** Get item offset */
+  /** Get an item's offset in the scroll container (includes `paddingStart` and `scrollMargin`) */
   getItemOffset(index: number): number
 
   // Events
@@ -595,7 +606,12 @@ export interface VirtualMasonryProps<T> extends Omit<VirtualGridProps<T>, 'itemH
 export interface UseVirtualListOptions {
   /** Total number of items */
   count: number
-  /** Function to get item height */
+  /**
+   * Known height of an item (px). Used for the layout of every item up front (offsets, `totalSize`,
+   * `scrollToIndex`), before and without `measureElement`; a row attached with `measureElement` and observed
+   * at a different size takes its measured size. The function is read through a ref: when heights change for
+   * items that are already laid out, call `invalidateAllMeasurements()` (or `invalidateMeasurement(index)`).
+   */
   getItemHeight?: (index: number) => number
   /** Estimated height for unmeasured items */
   estimatedItemHeight?: number
@@ -605,7 +621,12 @@ export interface UseVirtualListOptions {
   paddingStart?: number
   /** Padding at the end of the list */
   paddingEnd?: number
-  /** Scroll margin */
+  /**
+   * Distance (px) from the start of the scroll container's content to the start of the list: the space taken
+   * by content above the list in the same scroll container (default 0). The visible range and `scrollToIndex`
+   * account for it. `virtualItems[i].start` and `totalSize` stay relative to the list element, so items are
+   * positioned inside the list exactly as without a margin.
+   */
   scrollMargin?: number
   /** Initial scroll offset */
   initialOffset?: number
