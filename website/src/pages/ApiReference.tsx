@@ -1,10 +1,11 @@
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { Code2, Box, Cpu, Puzzle, FileType } from 'lucide-react'
+import { Code2, Box, LayoutGrid, Cpu, Puzzle, FileType } from 'lucide-react'
 
 const sidebarItems = [
   { id: 'useVirtualList', label: 'useVirtualList', icon: Code2 },
   { id: 'VirtualList', label: 'VirtualList', icon: Box },
+  { id: 'grid-masonry', label: 'Grid & Masonry', icon: LayoutGrid },
   { id: 'createKernel', label: 'createKernel', icon: Cpu },
   { id: 'plugin-api', label: 'Plugin API', icon: Puzzle },
   { id: 'types', label: 'Types', icon: FileType },
@@ -60,7 +61,7 @@ export default function ApiReference() {
               API <span className="text-gradient">Reference</span>
             </h1>
             <p className="text-lg text-muted-foreground">
-              Complete API documentation for all Scrollex exports.
+              The hooks, components, kernel and plugin API exported by <code className="px-2 py-1 rounded bg-secondary text-sm">@oxog/scrollex</code> 1.1.0.
             </p>
           </div>
 
@@ -82,11 +83,11 @@ export default function ApiReference() {
   count: number                    // Total number of items
   containerRef: RefObject<HTMLElement>     // Ref to scroll container
   estimatedItemHeight?: number     // Estimated item height (default: 50)
-  getItemHeight?: (index: number) => number  // Known item heights
+  getItemHeight?: (index: number) => number  // Size recorded when measureElement attaches an item
   overscan?: number                // Extra items to render (default: 5)
   paddingStart?: number            // Padding at start (default: 0)
   paddingEnd?: number              // Padding at end (default: 0)
-  scrollMargin?: number            // Declared, not used yet
+  scrollMargin?: number            // Declared, not used yet (has no effect)
   initialOffset?: number           // Initial scroll offset (default: 0)
   getItemKey?: (index: number) => string | number  // Key generator
   horizontal?: boolean             // Horizontal mode (default: false)
@@ -124,7 +125,7 @@ export default function ApiReference() {
             <CodeBlock
               code={`import { VirtualList } from '@oxog/scrollex'
 
-function MyList({ data }) {
+function MyList({ data }: { data: { name: string }[] }) {
   return (
     <VirtualList
       data={data}
@@ -171,6 +172,58 @@ function MyList({ data }) {
   role?: string                    // Default: 'listbox'
   ariaLabel?: string
   tabIndex?: number
+}`}
+            />
+          </section>
+
+          <section id="grid-masonry" className="mb-12 scroll-mt-24">
+            <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+                <LayoutGrid className="w-4 h-4 text-cyan-400" />
+              </div>
+              VirtualGrid &amp; VirtualMasonry
+            </h2>
+            <p className="text-muted-foreground mb-4">
+              Vertical grids with a fixed row height, and masonry layouts whose item heights you compute
+              from the column width. Both take the list&apos;s data, overscan, infinite-loading, event, plugin and
+              styling props (but not <code className="px-2 py-1 rounded bg-secondary text-sm">direction</code> or{' '}
+              <code className="px-2 py-1 rounded bg-secondary text-sm">estimatedItemHeight</code>). The matching
+              hooks are <code className="px-2 py-1 rounded bg-secondary text-sm">useVirtualGrid</code> and{' '}
+              <code className="px-2 py-1 rounded bg-secondary text-sm">useVirtualMasonry</code>.
+            </p>
+
+            <CodeBlock
+              code={`import { VirtualGrid, VirtualMasonry } from '@oxog/scrollex'
+
+type Photo = { url: string; width: number; height: number }
+
+function Gallery({ photos }: { photos: Photo[] }) {
+  return (
+    <>
+      <VirtualGrid
+        data={photos}
+        columns="auto"          // or a fixed number of columns
+        minColumnWidth={200}    // used by columns="auto"
+        itemHeight={240}        // fixed row height
+        gap={16}                // or { x: 16, y: 8 }
+        height={600}
+        renderItem={({ item, style, columnWidth }) => (
+          <img src={item.url} style={style} width={columnWidth} alt="" />
+        )}
+      />
+
+      <VirtualMasonry
+        data={photos}
+        columns={3}
+        gap={8}
+        height={600}
+        getItemHeight={(item, columnWidth) => (item.height / item.width) * columnWidth}
+        renderItem={({ item, style, width }) => (
+          <img src={item.url} style={style} width={width} alt="" />
+        )}
+      />
+    </>
+  )
 }`}
             />
           </section>
@@ -242,11 +295,11 @@ kernel.destroy()`}
   onScroll?: (event: ScrollEvent) => void
   onScrollStart?: (event: ScrollStartEvent) => void
   onScrollEnd?: (event: ScrollEndEvent) => void
-  onVisibleRangeChange?: (event: VisibleRangeChangeEvent) => void
-  onItemMeasured?: (event: ItemMeasuredEvent) => void
-  onResize?: (event: ResizeEvent) => void
-  onLoadMore?: (event: LoadMoreEvent) => void
-  onItemsChange?: (event: ItemsChangeEvent) => void
+  onVisibleRangeChange?: (range: Range, previousRange: Range | null) => void
+  onItemMeasured?: (index: number, height: number) => void
+  onResize?: (viewport: Viewport) => void
+  onLoadMore?: (direction: 'forward' | 'backward') => void
+  onItemsChange?: (count: number, previousCount: number) => void
 }`}
             />
 

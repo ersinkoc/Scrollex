@@ -46,6 +46,21 @@ const plugin = infiniteLoaderPlugin({
 })`,
   },
   {
+    name: 'Dynamic Heights',
+    icon: Ruler,
+    gradient: 'from-emerald-500 to-teal-500',
+    description: 'Measure rendered elements and keep their sizes in the kernel (VirtualList with itemHeight="auto" already measures through measureRef).',
+    code: `import { autoMeasurerPlugin } from '@oxog/scrollex/plugins'
+
+const plugin = autoMeasurerPlugin({
+  estimatedItemHeight: 100,
+  measureOnResize: true
+})`,
+  },
+]
+
+const optionalPlugins = [
+  {
     name: 'Sticky Headers',
     icon: Layers,
     gradient: 'from-blue-500 to-cyan-500',
@@ -59,21 +74,6 @@ const plugin = stickyHeaders({
 })`,
   },
   {
-    name: 'Dynamic Heights',
-    icon: Ruler,
-    gradient: 'from-emerald-500 to-teal-500',
-    description: 'Support variable item heights with automatic measurement.',
-    code: `import { autoMeasurerPlugin } from '@oxog/scrollex/plugins'
-
-const plugin = autoMeasurerPlugin({
-  estimatedItemHeight: 100,
-  measureOnResize: true
-})`,
-  },
-]
-
-const optionalPlugins = [
-  {
     name: 'Scroll Restoration',
     icon: RotateCcw,
     gradient: 'from-amber-500 to-orange-500',
@@ -82,7 +82,7 @@ const optionalPlugins = [
 
 const plugin = scrollRestoration({
   key: 'my-list',
-  storage: sessionStorage
+  storage: 'sessionStorage' // or 'localStorage', or { getItem, setItem, removeItem }
 })`,
   },
   {
@@ -116,8 +116,8 @@ const plugin = debugPanel({
 
 const hooks = [
   { hook: 'onScroll', args: 'ScrollEvent', desc: 'Called on every scroll frame (RAF throttled)' },
-  { hook: 'onScrollStart', args: '-', desc: 'Called when scrolling begins' },
-  { hook: 'onScrollEnd', args: '-', desc: 'Called when scrolling stops (debounced)' },
+  { hook: 'onScrollStart', args: 'ScrollStartEvent', desc: 'Called when scrolling begins' },
+  { hook: 'onScrollEnd', args: 'ScrollEndEvent', desc: 'Called when scrolling stops (debounced)' },
   { hook: 'onVisibleRangeChange', args: 'range, previousRange', desc: 'Called when visible items change' },
   { hook: 'onItemMeasured', args: 'index, size', desc: 'Called when an item is measured' },
   { hook: 'onResize', args: 'Viewport', desc: 'Called when container is resized' },
@@ -192,7 +192,10 @@ function MyList() {
 
           <section id="core-plugins" className="mb-12 scroll-mt-24">
             <h2 className="text-2xl font-bold mb-6">Core Plugins</h2>
-            <p className="text-muted-foreground mb-6">Essential plugins included in the main bundle:</p>
+            <p className="text-muted-foreground mb-6">
+              Exported by both <code className="px-2 py-1 rounded bg-secondary text-sm">@oxog/scrollex</code> and{' '}
+              <code className="px-2 py-1 rounded bg-secondary text-sm">@oxog/scrollex/plugins</code>:
+            </p>
 
             <div className="space-y-6">
               {corePlugins.map((plugin) => (
@@ -214,7 +217,12 @@ function MyList() {
 
           <section id="optional-plugins" className="mb-12 scroll-mt-24">
             <h2 className="text-2xl font-bold mb-6">Optional Plugins</h2>
-            <p className="text-muted-foreground mb-6">Additional plugins that can be imported separately:</p>
+            <p className="text-muted-foreground mb-6">
+              Exported only by <code className="px-2 py-1 rounded bg-secondary text-sm">@oxog/scrollex/plugins</code>.
+              Besides the ones below, it also has <code className="px-2 py-1 rounded bg-secondary text-sm">keyboardNav</code>,{' '}
+              <code className="px-2 py-1 rounded bg-secondary text-sm">dragToReorder</code> and{' '}
+              <code className="px-2 py-1 rounded bg-secondary text-sm">masonryRenderer</code>.
+            </p>
 
             <div className="space-y-6">
               {optionalPlugins.map((plugin) => (

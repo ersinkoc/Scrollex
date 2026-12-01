@@ -152,21 +152,20 @@ function MyList() {
             </p>
             <CodeBlock
               code={`const {
-  virtualItems,      // Array of visible virtual items
-  totalSize,         // Total height of all items
-  scrollOffset,      // Current scroll position
-  isScrolling,       // Whether currently scrolling
-  scrollTo,          // Scroll to specific offset
-  scrollToIndex,     // Scroll to specific item index
-  measureElement,    // Callback to measure item
-  range,             // Visible range info
+  virtualItems,      // Items to render now (visible rows plus overscan)
+  totalSize,         // Total size of all items (px)
+  scrollOffset,      // Current scroll position (px)
+  isScrolling,       // Whether the container is scrolling
+  scrollTo,          // Scroll to an offset
+  scrollToIndex,     // Scroll to an item index
+  measureElement,    // Measure a rendered item: measureElement(index, element)
+  range,             // Visible range (startIndex, endIndex, overscan indexes)
 } = useVirtualList({
-  count,               // Total number of items
-  estimatedItemHeight, // Estimated height per item
-  containerRef,        // Ref to scrollable container
-  overscan,            // Extra items to render (default: 5)
-  getItemHeight,       // Optional: function for known heights
-  horizontal,          // Enable horizontal scrolling
+  count: items.length,       // Total number of items (required)
+  containerRef,              // Ref to the scrollable container (required)
+  estimatedItemHeight: 50,   // Size used until an item is measured (default: 50)
+  overscan: 5,               // Extra items rendered outside the viewport (default: 5)
+  horizontal: false,         // Scroll horizontally (default: false)
 })`}
             />
 
@@ -175,12 +174,13 @@ function MyList() {
               Each item in <code className="px-2 py-1 rounded bg-secondary text-sm">virtualItems</code> contains:
             </p>
             <CodeBlock
-              code={`{
-  index,  // Index in the original array
-  key,    // Unique key for React
-  start,  // Top position (px)
-  size,   // Item height (px)
-  end,    // Bottom position (px)
+              code={`interface VirtualItem {
+  index: number         // Index in the original array
+  key: string | number  // Unique key for React
+  start: number         // Offset from the start of the list (px)
+  size: number          // Item size (px): height, or width when horizontal
+  end: number           // start + size
+  lane: number          // Column for grid and masonry layouts (0 in a list)
 }`}
             />
           </section>
@@ -208,12 +208,13 @@ function MyList() {
                     ['count', 'number', 'Required', 'Total number of items to virtualize'],
                     ['containerRef', 'RefObject', 'Required', 'Ref to the scrollable container'],
                     ['estimatedItemHeight', 'number', '50', 'Estimated height for unmeasured items'],
-                    ['getItemHeight', '(index) => number', '-', 'Function returning known item heights'],
+                    ['getItemHeight', '(index) => number', '-', 'Size recorded for an item when measureElement attaches it, instead of reading the DOM'],
                     ['overscan', 'number', '5', 'Extra items to render outside viewport'],
                     ['horizontal', 'boolean', 'false', 'Enable horizontal scrolling'],
                     ['getItemKey', '(index) => key', 'index', 'Function to generate unique keys'],
                     ['paddingStart', 'number', '0', 'Padding at the start of the list'],
-                    ['paddingEnd', 'number', '0', 'Padding at the end of the list'],
+                    ['paddingEnd', 'number', '0', 'Padding at the end of the list (added to totalSize)'],
+                    ['initialOffset', 'number', '0', 'Scroll offset applied once on mount'],
                   ].map(([option, type, def, desc]) => (
                     <tr key={option} className="hover:bg-secondary/30 transition-colors">
                       <td className="px-4 py-3 font-mono text-violet-400">{option}</td>
