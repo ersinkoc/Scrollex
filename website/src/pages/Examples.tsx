@@ -1,67 +1,9 @@
-import { useState, useRef, useEffect } from 'react'
-import { List, LayoutGrid, CreditCard, Table, ChevronRight } from 'lucide-react'
+import { useState, useRef, useCallback } from 'react'
+import { List, LayoutGrid, CreditCard, Table, Infinity, ChevronRight, Loader2 } from 'lucide-react'
+import { VirtualList, VirtualGrid, useVirtualList } from '@oxog/scrollex'
 import { cn } from '../lib/utils'
 
-// Simple virtualization hook
-const OVERSCAN = 3
-
-function useSimpleVirtualList(
-  containerRef: React.RefObject<HTMLDivElement>,
-  itemCount: number,
-  getItemHeight: (index: number) => number
-) {
-  const [scrollTop, setScrollTop] = useState(0)
-  const [containerHeight, setContainerHeight] = useState(400)
-
-  useEffect(() => {
-    const container = containerRef.current
-    if (!container) return
-
-    const handleScroll = () => setScrollTop(container.scrollTop)
-    const handleResize = () => setContainerHeight(container.clientHeight)
-
-    container.addEventListener('scroll', handleScroll, { passive: true })
-    window.addEventListener('resize', handleResize)
-    handleResize()
-
-    return () => {
-      container.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleResize)
-    }
-  }, [containerRef])
-
-  const positions: number[] = []
-  let totalSize = 0
-  for (let i = 0; i < itemCount; i++) {
-    positions.push(totalSize)
-    totalSize += getItemHeight(i)
-  }
-
-  let startIndex = 0
-  for (let i = 0; i < itemCount; i++) {
-    if (positions[i] + getItemHeight(i) > scrollTop) {
-      startIndex = Math.max(0, i - OVERSCAN)
-      break
-    }
-  }
-
-  let endIndex = startIndex
-  for (let i = startIndex; i < itemCount; i++) {
-    if (positions[i] > scrollTop + containerHeight) {
-      endIndex = Math.min(itemCount - 1, i + OVERSCAN)
-      break
-    }
-    endIndex = i
-  }
-  endIndex = Math.min(itemCount - 1, endIndex + OVERSCAN)
-
-  const virtualItems = []
-  for (let i = startIndex; i <= endIndex; i++) {
-    virtualItems.push({ index: i, key: i, start: positions[i], size: getItemHeight(i) })
-  }
-
-  return { virtualItems, totalSize }
-}
+// Every demo on this page renders with @oxog/scrollex itself.
 
 // Static data
 const basicItems = Array.from({ length: 1000 }, (_, i) => ({ id: i, text: `Item ${i + 1}` }))
@@ -73,7 +15,7 @@ const dynamicItems = Array.from({ length: 500 }, (_, i) => ({
 const cardItems = Array.from({ length: 200 }, (_, i) => ({
   id: i,
   title: `Card ${i + 1}`,
-  description: `Description for card ${i + 1}. Demonstrating virtualized card layout.`,
+  description: `Description for card ${i + 1}. Demonstrating a virtualized card grid.`,
   image: `https://picsum.photos/seed/${i}/300/150`,
 }))
 const tableItems = Array.from({ length: 5000 }, (_, i) => ({
@@ -85,105 +27,99 @@ const tableItems = Array.from({ length: 5000 }, (_, i) => ({
 }))
 
 function BasicListExample() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const { virtualItems, totalSize } = useSimpleVirtualList(containerRef, basicItems.length, () => 56)
-
   return (
-    <div ref={containerRef} className="h-[400px] overflow-auto rounded-xl bg-card/50 border border-border/50">
-      <div style={{ height: totalSize, position: 'relative' }}>
-        {virtualItems.map((vItem) => {
-          const item = basicItems[vItem.index]
-          return (
-            <div
-              key={vItem.key}
-              style={{ position: 'absolute', top: vItem.start, height: vItem.size, width: '100%' }}
-              className="flex items-center gap-4 px-4 border-b border-border/30 hover:bg-secondary/30 transition-colors"
-            >
-              <div className="w-8 h-8 rounded-lg bg-violet-500/20 flex items-center justify-center text-sm font-medium text-violet-400">
-                {vItem.index + 1}
-              </div>
-              <span className="font-medium">{item.text}</span>
-              <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
-            </div>
-          )
-        })}
-      </div>
-    </div>
+    <VirtualList
+      data={basicItems}
+      itemHeight={56}
+      height={400}
+      ariaLabel="Basic list"
+      className="rounded-xl bg-card/50 border border-border/50"
+      renderItem={({ item, index, style }) => (
+        <div
+          style={style}
+          className="flex items-center gap-4 px-4 border-b border-border/30 hover:bg-secondary/30 transition-colors"
+        >
+          <div className="w-8 h-8 rounded-lg bg-violet-500/20 flex items-center justify-center text-sm font-medium text-violet-400">
+            {index + 1}
+          </div>
+          <span className="font-medium">{item.text}</span>
+          <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
+        </div>
+      )}
+    />
   )
 }
 
 function DynamicHeightsExample() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const { virtualItems, totalSize } = useSimpleVirtualList(containerRef, dynamicItems.length, (i) => dynamicItems[i].height)
-
   return (
-    <div ref={containerRef} className="h-[400px] overflow-auto rounded-xl bg-card/50 border border-border/50">
-      <div style={{ height: totalSize, position: 'relative' }}>
-        {virtualItems.map((vItem) => {
-          const item = dynamicItems[vItem.index]
-          return (
-            <div
-              key={vItem.key}
-              style={{ position: 'absolute', top: vItem.start, height: item.height, width: '100%' }}
-              className="flex items-center gap-4 px-4 border-b border-border/30 hover:bg-secondary/30 transition-colors"
-            >
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-sm font-medium text-emerald-400">
-                {vItem.index + 1}
-              </div>
-              <div className="flex-1">
-                <span className="font-medium">{item.text}</span>
-                <span className="text-sm text-muted-foreground ml-2">({item.height}px)</span>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+    <VirtualList
+      data={dynamicItems}
+      itemHeight="auto"
+      estimatedItemHeight={80}
+      height={400}
+      ariaLabel="List with measured row heights"
+      className="rounded-xl bg-card/50 border border-border/50"
+      renderItem={({ item, index, style, measureRef }) => (
+        <div
+          ref={measureRef}
+          style={{ ...style, minHeight: item.height }}
+          className="flex items-center gap-4 px-4 border-b border-border/30 hover:bg-secondary/30 transition-colors"
+        >
+          <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-sm font-medium text-emerald-400">
+            {index + 1}
+          </div>
+          <div className="flex-1">
+            <span className="font-medium">{item.text}</span>
+            <span className="text-sm text-muted-foreground ml-2">({item.height}px)</span>
+          </div>
+        </div>
+      )}
+    />
   )
 }
 
 function CardsExample() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const { virtualItems, totalSize } = useSimpleVirtualList(containerRef, cardItems.length, () => 180)
-
   return (
-    <div ref={containerRef} className="h-[400px] overflow-auto rounded-xl bg-card/50 border border-border/50 p-4">
-      <div style={{ height: totalSize, position: 'relative' }}>
-        {virtualItems.map((vItem) => {
-          const item = cardItems[vItem.index]
-          return (
+    <VirtualGrid
+      data={cardItems}
+      columns="auto"
+      minColumnWidth={280}
+      itemHeight={164}
+      gap={16}
+      height={400}
+      ariaLabel="Card grid"
+      className="rounded-xl bg-card/50 border border-border/50"
+      renderItem={({ item, style }) => (
+        <div style={style}>
+          <div className="h-full rounded-xl border border-border/50 bg-secondary/30 overflow-hidden flex hover:border-violet-500/30 transition-colors">
             <div
-              key={vItem.key}
-              style={{ position: 'absolute', top: vItem.start, height: vItem.size - 16, width: 'calc(100% - 0px)' }}
-              className="mb-4"
-            >
-              <div className="h-full rounded-xl border border-border/50 bg-secondary/30 overflow-hidden flex hover:border-violet-500/30 transition-colors">
-                <div
-                  className="w-32 h-full bg-cover bg-center"
-                  style={{ backgroundImage: `url(${item.image})` }}
-                />
-                <div className="flex-1 p-4">
-                  <h4 className="font-semibold mb-2">{item.title}</h4>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
-                </div>
-              </div>
+              className="w-28 h-full bg-cover bg-center shrink-0"
+              style={{ backgroundImage: `url(${item.image})` }}
+            />
+            <div className="flex-1 p-4 min-w-0">
+              <h4 className="font-semibold mb-2">{item.title}</h4>
+              <p className="text-sm text-muted-foreground">{item.description}</p>
             </div>
-          )
-        })}
-      </div>
-    </div>
+          </div>
+        </div>
+      )}
+    />
   )
+}
+
+const statusColors = {
+  Active: 'bg-emerald-500/10 text-emerald-400',
+  Inactive: 'bg-red-500/10 text-red-400',
+  Pending: 'bg-amber-500/10 text-amber-400',
 }
 
 function TableExample() {
   const containerRef = useRef<HTMLDivElement>(null)
-  const { virtualItems, totalSize } = useSimpleVirtualList(containerRef, tableItems.length, () => 48)
-
-  const statusColors = {
-    Active: 'bg-emerald-500/10 text-emerald-400',
-    Inactive: 'bg-red-500/10 text-red-400',
-    Pending: 'bg-amber-500/10 text-amber-400',
-  }
+  const { virtualItems, totalSize } = useVirtualList({
+    count: tableItems.length,
+    estimatedItemHeight: 48,
+    containerRef,
+  })
 
   return (
     <div className="rounded-xl border border-border/50 overflow-hidden">
@@ -222,18 +158,68 @@ function TableExample() {
   )
 }
 
+const PAGE_SIZE = 50
+const MAX_ITEMS = 500
+
+function InfiniteExample() {
+  const [items, setItems] = useState(() => Array.from({ length: PAGE_SIZE }, (_, i) => i + 1))
+  const [isLoading, setIsLoading] = useState(false)
+
+  // Simulated network request: appends the next page after a short delay
+  const loadMore = useCallback(async () => {
+    setIsLoading(true)
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    setItems((prev) => [...prev, ...Array.from({ length: PAGE_SIZE }, (_, i) => prev.length + i + 1)])
+    setIsLoading(false)
+  }, [])
+
+  return (
+    <VirtualList
+      data={items}
+      itemHeight={56}
+      height={400}
+      onLoadMore={loadMore}
+      hasMore={items.length < MAX_ITEMS}
+      isLoading={isLoading}
+      loadingIndicator={
+        <div className="sticky bottom-0 flex items-center justify-center gap-2 py-2 text-sm text-muted-foreground bg-card/90">
+          <Loader2 className="w-4 h-4 animate-spin" /> Loading more…
+        </div>
+      }
+      ariaLabel="Infinitely loading list"
+      className="rounded-xl bg-card/50 border border-border/50"
+      renderItem={({ item, style }) => (
+        <div
+          style={style}
+          className="flex items-center gap-4 px-4 border-b border-border/30 hover:bg-secondary/30 transition-colors"
+        >
+          <div className="w-8 h-8 rounded-lg bg-fuchsia-500/20 flex items-center justify-center text-sm font-medium text-fuchsia-400">
+            {item}
+          </div>
+          <span className="font-medium">Item {item}</span>
+          <span className="text-sm text-muted-foreground ml-auto">
+            {items.length} of {MAX_ITEMS} loaded
+          </span>
+        </div>
+      )}
+    />
+  )
+}
+
 const examples = [
   { id: 'basic', name: 'Basic List', icon: List, count: '1,000', component: BasicListExample },
   { id: 'dynamic', name: 'Dynamic Heights', icon: LayoutGrid, count: '500', component: DynamicHeightsExample },
   { id: 'cards', name: 'Card Layout', icon: CreditCard, count: '200', component: CardsExample },
   { id: 'table', name: 'Data Table', icon: Table, count: '5,000', component: TableExample },
+  { id: 'infinite', name: 'Infinite Scroll', icon: Infinity, count: '500', component: InfiniteExample },
 ]
 
 const descriptions = {
-  basic: 'A simple virtualized list with 1,000 items. Each item has a fixed height of 56px. Only visible items are rendered.',
-  dynamic: 'Demonstrates variable height items. Each item has a random height between 40-120px.',
-  cards: 'A card-based layout with images and content. Shows how to handle complex item layouts.',
-  table: 'A virtualized data table with 5,000 rows. Includes a sticky header for better UX.',
+  basic: 'VirtualList with 1,000 items and a fixed itemHeight of 56px. Only the visible rows plus overscan are rendered.',
+  dynamic: 'VirtualList with itemHeight="auto": each row is between 40 and 120px tall and is measured through measureRef after it renders.',
+  cards: 'VirtualGrid with columns="auto": as many 280px-wide columns as fit, fixed 164px rows and a 16px gap.',
+  table: 'useVirtualList driving a 5,000-row table body under a fixed header row.',
+  infinite: 'VirtualList with onLoadMore, hasMore and isLoading: a new page of 50 items is requested near the end of the list, up to 500.',
 }
 
 export default function Examples() {

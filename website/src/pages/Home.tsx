@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -22,6 +22,7 @@ import {
   Terminal,
   Star,
 } from 'lucide-react'
+import { VirtualList } from '@oxog/scrollex'
 import { cn } from '../lib/utils'
 
 // Features data
@@ -29,7 +30,7 @@ const features = [
   {
     icon: Zap,
     title: 'Zero Dependencies',
-    description: 'Lightweight and blazing fast. No external dependencies, just pure React.',
+    description: 'No runtime dependencies: React is the only peer dependency.',
     gradient: 'from-amber-500 to-orange-500',
   },
   {
@@ -41,13 +42,13 @@ const features = [
   {
     icon: Gauge,
     title: 'High Performance',
-    description: 'RAF-based scroll handling with optimized DOM updates for buttery smooth 60fps.',
+    description: 'Scroll events are batched per animation frame and only the rows in view (plus overscan) are rendered.',
     gradient: 'from-emerald-500 to-teal-500',
   },
   {
     icon: Package,
-    title: 'Tree-Shakeable',
-    description: 'Import only what you need. Minimal bundle impact with ~5KB core size.',
+    title: 'Small Footprint',
+    description: 'VirtualList adds about 11.5 KB min+gzip (React excluded). Optional plugins live in @oxog/scrollex/plugins.',
     gradient: 'from-blue-500 to-cyan-500',
   },
   {
@@ -74,85 +75,45 @@ const plugins = [
   { icon: RotateCcw, name: 'Scroll Restoration', desc: 'Remember scroll position' },
 ]
 
-// Demo virtualization
+// Demo: the real VirtualList from @oxog/scrollex
 const TOTAL_ITEMS = 10000
 const ITEM_HEIGHT = 64
-
-function useSimpleVirtualList(
-  containerRef: React.RefObject<HTMLDivElement>,
-  itemCount: number,
-  itemHeight: number
-) {
-  const [scrollTop, setScrollTop] = useState(0)
-  const [containerHeight, setContainerHeight] = useState(400)
-
-  useEffect(() => {
-    const container = containerRef.current
-    if (!container) return
-
-    const handleScroll = () => setScrollTop(container.scrollTop)
-    const handleResize = () => setContainerHeight(container.clientHeight)
-
-    container.addEventListener('scroll', handleScroll, { passive: true })
-    window.addEventListener('resize', handleResize)
-    handleResize()
-
-    return () => {
-      container.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleResize)
-    }
-  }, [containerRef])
-
-  const totalSize = itemCount * itemHeight
-  const overscan = 3
-  const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan)
-  const endIndex = Math.min(itemCount - 1, Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan)
-
-  const virtualItems = []
-  for (let i = startIndex; i <= endIndex; i++) {
-    virtualItems.push({ index: i, key: i, start: i * itemHeight, size: itemHeight })
-  }
-
-  return { virtualItems, totalSize }
-}
+const demoItems = Array.from({ length: TOTAL_ITEMS }, (_, i) => i + 1)
 
 function VirtualListDemo() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const { virtualItems, totalSize } = useSimpleVirtualList(containerRef, TOTAL_ITEMS, ITEM_HEIGHT)
-
   return (
-    <div
-      ref={containerRef}
-      className="h-[400px] overflow-auto rounded-xl bg-card/50 border border-border/50"
-    >
-      <div style={{ height: totalSize, position: 'relative' }}>
-        {virtualItems.map((item) => (
-          <div
-            key={item.key}
-            style={{ position: 'absolute', top: item.start, height: item.size, width: '100%' }}
-            className="flex items-center gap-4 px-4 border-b border-border/30 hover:bg-secondary/30 transition-colors"
-          >
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20 flex items-center justify-center text-sm font-medium text-violet-400">
-              {item.index + 1}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="font-medium text-foreground">Item {item.index + 1}</div>
-              <div className="text-sm text-muted-foreground truncate">
-                Virtualized row rendering at 60fps with 10,000 items
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+    <VirtualList
+      data={demoItems}
+      itemHeight={ITEM_HEIGHT}
+      height={400}
+      ariaLabel="Demo list with 10,000 items"
+      className="rounded-xl bg-card/50 border border-border/50"
+      renderItem={({ item, style }) => (
+        <div
+          style={style}
+          className="flex items-center gap-4 px-4 border-b border-border/30 hover:bg-secondary/30 transition-colors"
+        >
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20 flex items-center justify-center text-sm font-medium text-violet-400">
+            {item}
           </div>
-        ))}
-      </div>
-    </div>
+          <div className="flex-1 min-w-0">
+            <div className="font-medium text-foreground">Item {item}</div>
+            <div className="text-sm text-muted-foreground truncate">
+              Rendered by VirtualList: only the rows in view (plus overscan) are in the DOM
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </div>
+      )}
+    />
   )
 }
 
-const exampleCode = `import { useVirtualList } from '@oxog/scrollex'
+const exampleCode = `import { useRef } from 'react'
+import { useVirtualList } from '@oxog/scrollex'
 
-function MyList({ items }) {
-  const containerRef = useRef(null)
+function MyList({ items }: { items: { name: string }[] }) {
+  const containerRef = useRef<HTMLDivElement>(null)
 
   const { virtualItems, totalSize } = useVirtualList({
     count: items.length,
@@ -170,6 +131,7 @@ function MyList({ items }) {
               position: 'absolute',
               top: row.start,
               height: row.size,
+              width: '100%',
             }}
           >
             {items[row.index].name}
@@ -204,7 +166,7 @@ export default function Home() {
             {/* Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-8 animate-fade-in">
               <Sparkles className="w-4 h-4 text-violet-400" />
-              <span className="text-sm font-medium">v1.0.0 — Zero Dependencies</span>
+              <span className="text-sm font-medium">v1.1.0 — Zero Dependencies</span>
             </div>
 
             {/* Headline */}
@@ -216,7 +178,7 @@ export default function Home() {
             {/* Subtitle */}
             <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-fade-in" style={{ animationDelay: '0.2s' }}>
               A lightweight, plugin-based virtualization library with micro-kernel architecture.
-              Render millions of items with buttery smooth 60fps performance.
+              Render lists, grids and masonry layouts with thousands of items while only the visible rows are in the DOM.
             </p>
 
             {/* CTAs */}
@@ -267,7 +229,7 @@ export default function Home() {
                 Live Demo — <span className="text-gradient">10,000 Items</span>
               </h2>
               <p className="text-muted-foreground">
-                Scroll through thousands of items at buttery smooth 60fps
+                The real VirtualList component from @oxog/scrollex rendering 10,000 rows
               </p>
             </div>
 
