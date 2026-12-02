@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `VirtualList` with a numeric `itemHeight` no longer re-sizes every item on each render: it handed the kernel a new size function every time, and the kernel compared all items against it, so each scroll frame did work proportional to the length of the list (about 0.4 s per frame for a million rows). The items are sized again only when `itemHeight` changes.
+- `scrollRestoration({ saveOnScroll: true })` no longer drops the save that is still waiting out `debounceMs` when the plugin is uninstalled: a plugin passed inline (replaced on every parent render) or a list that unmounts right after the reader scrolled now writes that last position instead of keeping an older one.
+- `useVirtualMasonry` keys follow the current `getItemKey` after a reorder that keeps the item count, as `useVirtualList` and `useVirtualGrid` already did: the keys used to stay those of the previous order, so React kept a row's state with the wrong item.
+
 ## [1.2.0] - 2026-12-02
 
 ### Added

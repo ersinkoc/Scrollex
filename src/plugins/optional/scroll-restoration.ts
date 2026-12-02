@@ -312,12 +312,19 @@ export function scrollRestoration(options: ScrollRestorationOptions): Plugin {
       }
 
       // Save on unmount
-      if (saveOnUnmount && !restorePending && !awaitingContent) {
+      const maySave = !restorePending && !awaitingContent
+      if (saveOnUnmount && maySave) {
         save()
       }
 
       if (debouncedSave) {
-        debouncedSave.cancel()
+        // A save still waiting out its debounce holds the reader's last position: write it now (an inline plugin is
+        // replaced on every parent render, and the instance that takes over sees no scroll until the reader scrolls)
+        if (maySave && !saveOnUnmount) {
+          debouncedSave.flush()
+        } else {
+          debouncedSave.cancel()
+        }
         debouncedSave = null
       }
 

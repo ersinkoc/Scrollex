@@ -10,7 +10,7 @@ import type {
 import { createKernel } from '../../kernel/kernel.js'
 import { autoColumnCount, normalizeColumnCount, normalizeOverscan } from '../../utils/array.js'
 import { getContentWidth } from '../../utils/rect.js'
-import { getItemsRange } from './items-range.js'
+import { getItemsRange, rekeyItems } from './items-range.js'
 
 /**
  * Hook for virtualizing a masonry layout.
@@ -383,10 +383,11 @@ export function useVirtualMasonry(options: UseVirtualMasonryOptions): UseVirtual
     }
   }, [containerRef, calculateLayout, updateVisibleItems])
 
-  // The state is refreshed in an effect after the count changed: never hand out items beyond the data
+  // The state is refreshed in an effect after the count changed: never hand out items beyond the data. Keys follow
+  // the caller's current getItemKey (a same-length reorder does not lay the items out again)
   const currentItems = useMemo(
-    () => (virtualItems.some((item) => item.index >= count) ? virtualItems.filter((item) => item.index < count) : virtualItems),
-    [virtualItems, count]
+    () => rekeyItems(virtualItems, count, getItemKey),
+    [virtualItems, count, getItemKey]
   )
 
   return {

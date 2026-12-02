@@ -87,6 +87,9 @@ function VirtualListInner<T>(
 
   const containerRef = useRef<HTMLDivElement>(null)
 
+  // One function per itemHeight value: the kernel compares every item's size again when it gets a new one
+  const getItemHeight = useMemo(() => (itemHeight === 'auto' ? undefined : () => itemHeight), [itemHeight])
+
   // Use virtual list hook
   const {
     virtualItems,
@@ -99,7 +102,7 @@ function VirtualListInner<T>(
     kernel,
   } = useVirtualList({
     count: data.length,
-    getItemHeight: itemHeight === 'auto' ? undefined : () => itemHeight,
+    getItemHeight,
     estimatedItemHeight: itemHeight === 'auto' ? estimatedItemHeight : itemHeight,
     overscan,
     initialOffset: initialScrollOffset,
