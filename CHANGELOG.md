@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Scroll anchoring, on by default (`scrollAnchoring` kernel option, `useVirtualList` option and `VirtualList` prop; `false` opts out): when items above the viewport are measured at a size other than their estimate, the scroll position moves by the change so the first visible item stays where it is on screen.
+
 ### Fixed
+- `scrollToIndex` with measured (`itemHeight="auto"` / `measureElement`) rows ends at the requested row. The target was computed once from estimated sizes, and the rows measured as the scroll landed (or as a smooth scroll passed them) moved the row away, by thousands of pixels when their real size differed from the estimate. The kernel and `scrollControllerPlugin` now re-target the scroll on the following frames until the row stays at its alignment (at most 10 times; a newer scroll request or the reader scrolling stops it).
 - `scrollControllerPlugin`: a scroll requested through the kernel while the plugin's smooth scroll is running (`scrollTo` / `scrollToIndex` from a component ref or a hook, `keyboardNav`'s Home/End, `kernel.setScrollPosition`) now stops that animation. The animation used to keep going and override the newer request, and cancelled a newer smooth kernel scroll on its next frame.
 - `debugPanel`: `show()` or `toggle()` while the plugin is not installed (its list not mounted) no longer starts the FPS animation-frame loop and the stats timer, which ran until the panel was hidden. A visible panel starts monitoring when it is installed.
 

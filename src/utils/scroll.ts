@@ -1,4 +1,4 @@
-import type { ScrollPosition, ScrollDirection } from '../types.js'
+import type { ScrollPosition, ScrollDirection, ScrollAlignment } from '../types.js'
 
 /**
  * Get the scroll position of an element.
@@ -188,4 +188,65 @@ export function isAtLeft(element: HTMLElement, threshold = 0): boolean {
 export function isAtRight(element: HTMLElement, threshold = 0): boolean {
   const maxScroll = element.scrollWidth - element.clientWidth
   return element.scrollLeft >= maxScroll - threshold
+}
+
+/**
+ * An alignment that names an edge: what `'auto'` resolves to.
+ */
+export type ResolvedAlignment = Exclude<ScrollAlignment, 'auto'>
+
+/**
+ * Resolve `'auto'` for an item: the edge of the viewport the item is beyond (`'start'` above it, `'end'` below
+ * it), or null when the item is fully visible and no scroll is needed. Other alignments are returned as is.
+ *
+ * @param align - Requested alignment
+ * @param itemStart - Item offset in the scroll container
+ * @param itemSize - Item size
+ * @param viewportStart - Current scroll offset
+ * @param viewportSize - Viewport size
+ */
+export function resolveAlignment(
+  align: ScrollAlignment,
+  itemStart: number,
+  itemSize: number,
+  viewportStart: number,
+  viewportSize: number
+): ResolvedAlignment | null {
+  if (align !== 'auto') return align
+  if (itemStart < viewportStart) return 'start'
+  if (itemStart + itemSize > viewportStart + viewportSize) return 'end'
+  return null
+}
+
+/**
+ * Scroll offset that shows an item at an alignment, plus an extra offset, clamped to the scroll range.
+ * Shared by the kernel, the scroll controller plugin and the grid / masonry hooks.
+ *
+ * @param align - Resolved alignment
+ * @param itemStart - Item offset in the scroll container
+ * @param itemSize - Item size
+ * @param viewportSize - Viewport size
+ * @param additionalOffset - Added before clamping
+ * @param maxScroll - Largest scroll offset
+ */
+export function getAlignedOffset(
+  align: ResolvedAlignment,
+  itemStart: number,
+  itemSize: number,
+  viewportSize: number,
+  additionalOffset: number,
+  maxScroll: number
+): number {
+  let target: number
+  switch (align) {
+    case 'center':
+      target = itemStart - viewportSize / 2 + itemSize / 2
+      break
+    case 'end':
+      target = itemStart + itemSize - viewportSize
+      break
+    default:
+      target = itemStart
+  }
+  return Math.max(0, Math.min(target + additionalOffset, Math.max(0, maxScroll)))
 }

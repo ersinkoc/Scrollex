@@ -18,12 +18,35 @@ import { ViewportManager } from './viewport.js'
 import { RangeCalculator } from './range-calculator.js'
 import { PluginRegistry } from './plugin-registry.js'
 import { normalizeOverscan } from '../utils/array.js'
+import { getAlignedOffset, resolveAlignment } from '../utils/scroll.js'
+import type { ResolvedAlignment } from '../utils/scroll.js'
+import { raf, cancelRaf } from '../utils/raf.js'
 
 /**
- * Scroll requests made through each kernel (setScrollPosition, scrollTo, scrollToIndex). Package-internal: a newer
- * request supersedes the scroll controller plugin's animation, as it already supersedes the kernel's own.
+ * Package-internal kernel state the core plugins use (not part of the Kernel interface).
+ *
+ * @internal
  */
-const scrollRequestCounts = new WeakMap<Kernel, () => number>()
+export interface KernelInternals {
+  /**
+   * Scroll requests made through the kernel (setScrollPosition, scrollTo, scrollToIndex): a newer request
+   * supersedes the scroll controller plugin's animation, as it already supersedes the kernel's own.
+   */
+  scrollRequestCount(): number
+  /** After an index scroll: re-target it until the item stays at its alignment (see scrollToIndex) */
+  correctIndexScroll(index: number, align: ResolvedAlignment, additionalOffset: number): void
+}
+
+const kernelInternals = new WeakMap<Kernel, KernelInternals>()
+
+/**
+ * Internals of a kernel made by createKernel, or undefined for any other object.
+ *
+ * @internal
+ */
+export function getKernelInternals(kernel: Kernel): KernelInternals | undefined {
+  return kernelInternals.get(kernel)
+}
 
 /**
  * Number of scroll requests made through a kernel, or undefined for an object that createKernel did not create.
@@ -31,8 +54,13 @@ const scrollRequestCounts = new WeakMap<Kernel, () => number>()
  * @internal
  */
 export function getScrollRequestCount(kernel: Kernel): number | undefined {
-  return scrollRequestCounts.get(kernel)?.()
+  return kernelInternals.get(kernel)?.scrollRequestCount()
 }
+
+/** Re-targeting passes after an index scroll at most (each one a frame that found the item moved) */
+const MAX_INDEX_CORRECTIONS = 10
+/** Frames in a row the item must stay at its alignment before the re-targeting stops */
+const STABLE_FRAMES = 2
 
 /**
  * Default kernel options.
@@ -73,6 +101,88 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
   const startPadding = (): number => config.paddingStart ?? 0
   /** Space before the list in the scroll container: offsets in the container include it, the total size does not */
   const listStart = (): number => (config.scrollMargin ?? 0) + startPadding()
+
+  const isHorizontal = (): boolean => config.direction === 'horizontal'
+  /** Scroll offset along the list's axis */
+  const axisOffset = (): number => {
+    const position = scrollEngine.getScrollPosition()
+    return isHorizontal() ? position.scrollLeft : position.scrollTop
+  }
+  const viewportSize = (): number => {
+    const viewport = viewportManager.getViewport()
+    return isHorizontal() ? viewport.width : viewport.height
+  }
+  /** Scroll offset that shows an item at an alignment, from the current layout */
+  const indexTarget = (index: number, align: ResolvedAlignment, additionalOffset: number): number =>
+    getAlignedOffset(
+      align,
+      rangeCalculator.getItemOffset(index) + listStart(),
+      rangeCalculator.getItemSize(index),
+      viewportSize(),
+      additionalOffset,
+      rangeCalculator.getTotalSize() + listStart() - viewportSize()
+    )
+
+  // Index scroll re-targeting (see correctIndexScroll)
+  let correctionFrame: number | null = null
+  // The offset the re-targeting left the container at (NaN: not known, during an animation); a different offset
+  // on the next frame means the reader scrolled, and the re-targeting leaves it alone
+  let correctionExpected = NaN
+
+  function stopIndexCorrection(): void {
+    if (correctionFrame !== null) {
+      cancelRaf(correctionFrame)
+      correctionFrame = null
+    }
+  }
+
+  /**
+   * After a scroll to an index: items measured at their real size (the ones the scroll lands on, the ones a smooth
+   * scroll passes) move the item away from where the scroll put it. Check on each frame and scroll to the item's
+   * current target again until it stays there, a newer scroll request is made, or the reader scrolls; at most
+   * MAX_INDEX_CORRECTIONS times. A running smooth scroll is waited for.
+   */
+  function correctIndexScroll(
+    index: number,
+    align: ResolvedAlignment,
+    additionalOffset: number
+  ): void {
+    stopIndexCorrection()
+    const request = scrollRequests
+    let passes = 0
+    let stable = 0
+    correctionExpected = scrollEngine.isAnimating() ? NaN : axisOffset()
+
+    const check = (): void => {
+      correctionFrame = null
+      if (!attached || scrollRequests !== request) return
+      if (scrollEngine.isAnimating()) {
+        correctionExpected = NaN
+        correctionFrame = raf(check)
+        return
+      }
+
+      const current = axisOffset()
+      if (!Number.isNaN(correctionExpected) && Math.abs(current - correctionExpected) > 1) return
+
+      const target = indexTarget(index, align, additionalOffset)
+      if (Math.abs(target - current) <= 1) {
+        stable++
+        if (stable >= STABLE_FRAMES) return
+      } else {
+        if (passes >= MAX_INDEX_CORRECTIONS) return
+        passes++
+        stable = 0
+        scrollEngine.setScrollPosition(
+          isHorizontal() ? { scrollLeft: target } : { scrollTop: target }
+        )
+      }
+      correctionExpected = axisOffset()
+      correctionFrame = raf(check)
+    }
+
+    correctionFrame = raf(check)
+  }
 
   // The first range is announced even when it equals the empty range the kernel starts with (a single item,
   // or items taller than the viewport with no overscan): listeners build their items from the event
@@ -134,51 +244,19 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
     scrollToIndex(index: number, options: ScrollToIndexOptions = {}): void {
       const { align = 'auto', offset: additionalOffset = 0, ...scrollOptions } = options
 
-      const itemOffset = rangeCalculator.getItemOffset(index) + listStart()
-      const itemSize = rangeCalculator.getItemSize(index)
-      const viewport = viewportManager.getViewport()
-      const horizontal = config.direction === 'horizontal'
-      const viewportSize = horizontal ? viewport.width : viewport.height
-
-      let targetOffset: number
-
-      switch (align) {
-        case 'start':
-          targetOffset = itemOffset
-          break
-        case 'center':
-          targetOffset = itemOffset - viewportSize / 2 + itemSize / 2
-          break
-        case 'end':
-          targetOffset = itemOffset - viewportSize + itemSize
-          break
-        case 'auto':
-        default: {
-          const scrollPosition = scrollEngine.getScrollPosition()
-          const visibleStart = horizontal ? scrollPosition.scrollLeft : scrollPosition.scrollTop
-          const visibleEnd = visibleStart + viewportSize
-          const itemEnd = itemOffset + itemSize
-
-          if (itemOffset < visibleStart) {
-            // Item is above viewport
-            targetOffset = itemOffset
-          } else if (itemEnd > visibleEnd) {
-            // Item is below viewport
-            targetOffset = itemEnd - viewportSize
-          } else {
-            // Item is already visible, no scroll needed
-            return
-          }
-          break
-        }
-      }
-
-      // Clamp to valid range
-      const maxScroll = Math.max(0, rangeCalculator.getTotalSize() + listStart() - viewportSize)
-      targetOffset = Math.max(0, Math.min(targetOffset + additionalOffset, maxScroll))
+      const resolved = resolveAlignment(
+        align,
+        rangeCalculator.getItemOffset(index) + listStart(),
+        rangeCalculator.getItemSize(index),
+        axisOffset(),
+        viewportSize()
+      )
+      // Item is already visible, no scroll needed
+      if (resolved === null) return
 
       scrollRequests++
-      scrollEngine.scrollTo(targetOffset, scrollOptions)
+      scrollEngine.scrollTo(indexTarget(index, resolved, additionalOffset), scrollOptions)
+      correctIndexScroll(index, resolved, additionalOffset)
     },
 
     // Viewport
@@ -208,7 +286,28 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
       if (!Number.isFinite(size) || size < 0) return
       if (!Number.isInteger(index) || index < 0 || index >= rangeCalculator.getItemCount()) return
 
+      // Scroll anchoring: the first visible item keeps its place on screen when the items above it change size
+      // (including unmeasured ones, whose estimate follows the measured average). A smooth scroll in progress
+      // writes absolute offsets; an index scroll is re-targeted after it (correctIndexScroll).
+      const scrollOffset = axisOffset() - listStart()
+      const anchor =
+        config.scrollAnchoring !== false &&
+        attached &&
+        scrollOffset > 0 &&
+        !scrollEngine.isAnimating()
+          ? rangeCalculator.getItemAtOffset(scrollOffset)
+          : -1
+      const anchorOffset = anchor >= 0 ? rangeCalculator.getItemOffset(anchor) : 0
+
       const previousHeight = rangeCalculator.setItemHeight(index, size)
+
+      if (anchor >= 0) {
+        const delta = rangeCalculator.getItemOffset(anchor) - anchorOffset
+        if (delta !== 0) {
+          scrollEngine.adjustScrollPosition(delta)
+          correctionExpected += delta
+        }
+      }
 
       eventBus.emit({
         type: 'item-measured',
@@ -313,6 +412,10 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
         config.getItemKey = newOptions.getItemKey
       }
 
+      if (newOptions.scrollAnchoring !== undefined) {
+        config.scrollAnchoring = newOptions.scrollAnchoring
+      }
+
       // A new estimate moves the offsets of unmeasured items and the total size even if the visible indices stay
       updateVisibleRange(layoutChanged)
     },
@@ -381,6 +484,7 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
     },
 
     detach(): void {
+      stopIndexCorrection()
       scrollEngine.detach()
       viewportManager.detach()
       attached = false
@@ -395,7 +499,10 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
 
   // Set kernel reference in plugin registry
   pluginRegistry.setKernel(kernel)
-  scrollRequestCounts.set(kernel, () => scrollRequests)
+  kernelInternals.set(kernel, {
+    scrollRequestCount: () => scrollRequests,
+    correctIndexScroll,
+  })
 
   /**
    * Update the visible range and emit event if changed.

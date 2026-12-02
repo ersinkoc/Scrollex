@@ -86,6 +86,7 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
     paddingStart = 0,
     paddingEnd = 0,
     scrollMargin = 0,
+    scrollAnchoring = true,
     initialOffset = 0,
     getItemKey = (index) => index,
     horizontal = false,
@@ -106,6 +107,7 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
       getItemKey,
       paddingStart,
       scrollMargin,
+      scrollAnchoring,
       // Known heights lay out every item up front, not only the rows attached with measureElement
       getItemSize: getItemHeight,
     })
@@ -232,6 +234,10 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
   useEffect(() => {
     kernel.configure({ scrollMargin })
   }, [scrollMargin, kernel])
+
+  useEffect(() => {
+    kernel.configure({ scrollAnchoring })
+  }, [scrollAnchoring, kernel])
 
   // Known item heights: a new function sizes the items again (the layout is only re-announced if a size moved)
   useEffect(() => {

@@ -7,7 +7,8 @@ import type {
   EasingFunction,
 } from '../../types.js'
 import { raf, cancelRaf } from '../../utils/raf.js'
-import { getScrollRequestCount } from '../../kernel/kernel.js'
+import { getKernelInternals, getScrollRequestCount } from '../../kernel/kernel.js'
+import { getAlignedOffset, resolveAlignment } from '../../utils/scroll.js'
 
 /**
  * Built-in easing functions.
@@ -98,7 +99,12 @@ export function scrollControllerPlugin(options: ScrollControllerOptions = {}): P
   /**
    * Animate scroll to a target offset.
    */
-  function animateScroll(targetOffset: number, duration: number, easing: EasingFunction): void {
+  function animateScroll(
+    targetOffset: number,
+    duration: number,
+    easing: EasingFunction,
+    onDone?: () => void
+  ): void {
     if (!kernel) return
 
     // Stop any existing animation
@@ -112,6 +118,7 @@ export function scrollControllerPlugin(options: ScrollControllerOptions = {}): P
     // If distance is 0 or the duration is zero, negative or NaN (it can't be animated), just set directly
     if (distance === 0 || !(duration > 0)) {
       setOffset(kernel, targetOffset)
+      onDone?.()
       return
     }
 
@@ -152,6 +159,7 @@ export function scrollControllerPlugin(options: ScrollControllerOptions = {}): P
       } else {
         animationId = null
         animating = false
+        onDone?.()
       }
     }
 
@@ -186,53 +194,43 @@ export function scrollControllerPlugin(options: ScrollControllerOptions = {}): P
 
     scrollToIndex(index: number, options: ScrollToIndexOptions = {}): void {
       if (!kernel) return
+      const k = kernel
 
       const { align = 'auto', offset: additionalOffset = 0, ...scrollOptions } = options
 
-      const itemOffset = kernel.getItemOffset(index)
-      const itemSize = kernel.getCachedHeight(index) ?? kernel.getEstimatedHeight()
-      const viewportSize = getViewportSize(kernel)
+      const itemOffset = k.getItemOffset(index)
+      const itemSize = k.getCachedHeight(index) ?? k.getEstimatedHeight()
+      const viewportSize = getViewportSize(k)
 
-      let targetOffset: number
+      const resolved = resolveAlignment(align, itemOffset, itemSize, getOffset(k), viewportSize)
+      // Item is already visible
+      if (resolved === null) return
 
-      switch (align) {
-        case 'start':
-          targetOffset = itemOffset
-          break
-        case 'center':
-          targetOffset = itemOffset - viewportSize / 2 + itemSize / 2
-          break
-        case 'end':
-          targetOffset = itemOffset - viewportSize + itemSize
-          break
-        case 'auto':
-        default: {
-          const visibleStart = getOffset(kernel)
-          const visibleEnd = visibleStart + viewportSize
-          const itemEnd = itemOffset + itemSize
+      const targetOffset = getAlignedOffset(
+        resolved,
+        itemOffset,
+        itemSize,
+        viewportSize,
+        additionalOffset,
+        k.getTotalSize() + (k.getOptions().scrollMargin ?? 0) - viewportSize
+      )
 
-          if (itemOffset < visibleStart) {
-            // Item is above viewport - scroll to start
-            targetOffset = itemOffset
-          } else if (itemEnd > visibleEnd) {
-            // Item is below viewport - scroll to show end
-            targetOffset = itemEnd - viewportSize
-          } else {
-            // Item is already visible
-            return
-          }
-          break
-        }
+      // Once the scroll is done, the kernel re-targets it while the items around it are measured
+      const correct = (): void => {
+        getKernelInternals(k)?.correctIndexScroll(index, resolved, additionalOffset)
       }
 
-      // Clamp to valid range
-      const maxScroll = Math.max(
-        0,
-        kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0) - viewportSize
-      )
-      targetOffset = Math.max(0, Math.min(targetOffset + additionalOffset, maxScroll))
-
-      api.scrollTo(targetOffset, scrollOptions)
+      const {
+        behavior = 'auto',
+        duration = defaultDuration,
+        easing = defaultEasing,
+      } = scrollOptions
+      if (behavior === 'auto') {
+        api.scrollTo(targetOffset, scrollOptions)
+        correct()
+      } else {
+        animateScroll(targetOffset, duration, easing, correct)
+      }
     },
 
     scrollToTop(options: ScrollOptions = {}): void {

@@ -190,6 +190,11 @@ function MyList({ items }) {
   `estimatedItemHeight` until rows are measured.
 - `scrollMargin` is the space above the list inside the same scroll container (a header, say). The visible range
   and `scrollToIndex` account for it; `virtualItem.start` and `totalSize` stay relative to the list element.
+- Scroll anchoring is on by default: when rows above the viewport are measured at a size other than their
+  estimate, the scroll position moves by the difference so the rows on screen stay where they are. Pass
+  `scrollAnchoring: false` (or `scrollAnchoring={false}` on `VirtualList`) to opt out. `scrollToIndex` also keeps
+  re-targeting for a few frames after it lands (or after a smooth scroll ends) while the rows around the target are
+  measured.
 
 ## Plugins
 

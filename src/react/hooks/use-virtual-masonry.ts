@@ -11,6 +11,7 @@ import { createKernel } from '../../kernel/kernel.js'
 import { autoColumnCount, normalizeColumnCount, normalizeOverscan } from '../../utils/array.js'
 import { getContentWidth } from '../../utils/rect.js'
 import { getItemsRange, rekeyItems } from './items-range.js'
+import { getAlignedOffset, resolveAlignment } from '../../utils/scroll.js'
 
 /**
  * Hook for virtualizing a masonry layout.
@@ -340,35 +341,27 @@ export function useVirtualMasonry(options: UseVirtualMasonryOptions): UseVirtual
 
       const { align = 'auto', offset: additionalOffset = 0, ...options } = scrollOptions
       const viewportHeight = container.clientHeight
-      const itemEnd = layout.top + layout.height
-      let targetOffset: number
+      // The kernel's alignment math, on this layout's own positions
+      const resolved = resolveAlignment(
+        align,
+        layout.top,
+        layout.height,
+        container.scrollTop,
+        viewportHeight
+      )
+      if (resolved === null) return
 
-      switch (align) {
-        case 'start':
-          targetOffset = layout.top
-          break
-        case 'center':
-          targetOffset = layout.top - viewportHeight / 2 + layout.height / 2
-          break
-        case 'end':
-          targetOffset = itemEnd - viewportHeight
-          break
-        case 'auto':
-        default: {
-          const visibleStart = container.scrollTop
-          if (layout.top < visibleStart) {
-            targetOffset = layout.top
-          } else if (itemEnd > visibleStart + viewportHeight) {
-            targetOffset = itemEnd - viewportHeight
-          } else {
-            return
-          }
-          break
-        }
-      }
-
-      const maxScroll = Math.max(0, container.scrollHeight - viewportHeight)
-      kernel.scrollTo(Math.max(0, Math.min(targetOffset + additionalOffset, maxScroll)), options)
+      kernel.scrollTo(
+        getAlignedOffset(
+          resolved,
+          layout.top,
+          layout.height,
+          viewportHeight,
+          additionalOffset,
+          container.scrollHeight - viewportHeight
+        ),
+        options
+      )
     },
     [kernel, containerRef]
   )

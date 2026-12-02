@@ -227,6 +227,20 @@ export class ScrollEngine {
   }
 
   /**
+   * Move the scroll position along the scroll axis by `delta` (scroll anchoring: content above the viewport
+   * changed size). Unlike setScrollPosition this keeps a running animation, which writes absolute offsets.
+   *
+   * @param delta - Distance to move (px)
+   */
+  adjustScrollPosition(delta: number): void {
+    if (!this.container || delta === 0 || !Number.isFinite(delta)) return
+
+    const key = this.horizontal ? 'scrollLeft' : 'scrollTop'
+    setScrollPosition(this.container, { [key]: this.scrollPosition[key] + delta })
+    this.scrollPosition[key] = getScrollPosition(this.container)[key]
+  }
+
+  /**
    * Scroll to an offset with optional animation.
    *
    * @param offset - Target scroll offset

@@ -125,6 +125,7 @@ Efficiently renders large lists with fixed or variable heights.
 | `width` | `number \| string` | No | `'100%'` | Container width |
 | `direction` | `'vertical' \| 'horizontal'` | No | `'vertical'` | Scroll direction |
 | `overscan` | `number` | No | `5` | Extra items to render outside viewport |
+| `scrollAnchoring` | `boolean` | No | `true` | With `itemHeight="auto"`: rows above the viewport measured at a size other than their estimate move the scroll position by the change, so the rows on screen stay put; `false` opts out |
 | `initialScrollOffset` | `number` | No | `0` | Initial scroll position |
 | `getItemKey` | `(index: number, data: T[]) => string \| number` | No | - | Custom key generator |
 | `onLoadMore` | `() => void \| Promise<void>` | No | - | Infinite scroll callback |
@@ -362,6 +363,7 @@ interface UseVirtualListOptions {
   paddingStart?: number                      // Default: 0 (space before the first item)
   paddingEnd?: number                        // Default: 0
   scrollMargin?: number                      // Space above the list in the scroll container (default 0)
+  scrollAnchoring?: boolean                  // Default: true (rows on screen stay put when rows above are measured)
   initialOffset?: number                     // Default: 0
   getItemKey?: (index: number) => string | number
   horizontal?: boolean                       // Default: false
@@ -439,7 +441,7 @@ Hook for building custom virtualized grids.
 **Options (extends UseVirtualListOptions):**
 
 ```typescript
-interface UseVirtualGridOptions extends Omit<UseVirtualListOptions, 'getItemHeight' | 'estimatedItemHeight' | 'horizontal' | 'paddingStart' | 'paddingEnd' | 'scrollMargin'> {
+interface UseVirtualGridOptions extends Omit<UseVirtualListOptions, 'getItemHeight' | 'estimatedItemHeight' | 'horizontal' | 'paddingStart' | 'paddingEnd' | 'scrollMargin' | 'scrollAnchoring'> {
   columns: number | 'auto'    // 'auto' fits as many as minColumnWidth allows
   minColumnWidth?: number     // For 'auto' columns
   rowHeight: number
@@ -728,6 +730,7 @@ interface KernelOptions {
   paddingStart?: number     // Space before the first item (px), default 0
   scrollMargin?: number     // Space before the list in the scroll container (px), default 0
   getItemSize?: (index: number) => number  // Known item size: unmeasured items take it up front
+  scrollAnchoring?: boolean // Default true: measured rows above the viewport move the scroll position by their size change
 }
 ```
 

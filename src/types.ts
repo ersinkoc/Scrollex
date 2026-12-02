@@ -343,6 +343,12 @@ export interface KernelOptions {
    * estimate; a later `measureItem` overrides it. A result that is not a finite non-negative number is ignored.
    */
   getItemSize?: (index: number) => number
+  /**
+   * Scroll anchoring (default true): when items above the viewport change size (measured at a size other than
+   * their estimate, which also moves the estimate of every unmeasured item), the scroll position moves by the same
+   * amount, so the first visible item stays where it is on screen. Set false to leave the scroll position alone.
+   */
+  scrollAnchoring?: boolean
 }
 
 /**
@@ -497,6 +503,11 @@ export interface VirtualListProps<T> {
   itemHeight: number | 'auto'
   /** Estimated height for auto measurement (required when itemHeight='auto') */
   estimatedItemHeight?: number
+  /**
+   * Scroll anchoring for `itemHeight="auto"` (default true): rows above the viewport that are measured at a size
+   * other than their estimate move the scroll position by the same amount, so the rows on screen stay put
+   */
+  scrollAnchoring?: boolean
 
   // Container sizing
   /** Container height (number for px, string for CSS value) */
@@ -581,7 +592,7 @@ export interface GridGap {
  */
 export interface VirtualGridProps<T> extends Omit<
   VirtualListProps<T>,
-  'itemHeight' | 'renderItem' | 'direction' | 'estimatedItemHeight'
+  'itemHeight' | 'renderItem' | 'direction' | 'estimatedItemHeight' | 'scrollAnchoring'
 > {
   /** Render function for grid items */
   renderItem: (props: GridRenderItemProps<T>) => ReactNode
@@ -640,6 +651,12 @@ export interface UseVirtualListOptions {
    * positioned inside the list exactly as without a margin.
    */
   scrollMargin?: number
+  /**
+   * Scroll anchoring (default true): when rows above the viewport are measured at a size other than their
+   * estimate, the scroll position moves by the same amount so the rows on screen stay where they are. Set false
+   * to opt out.
+   */
+  scrollAnchoring?: boolean
   /** Initial scroll offset */
   initialOffset?: number
   /** Function to get item key */
@@ -682,8 +699,8 @@ export interface UseVirtualListReturn {
 
 /**
  * Options for useVirtualGrid hook.
- * (Not the list hook's `estimatedItemHeight`, `horizontal`, `paddingStart`, `paddingEnd`, `scrollMargin` or
- * `getItemHeight`: the grid hook reads none of them.)
+ * (Not the list hook's `estimatedItemHeight`, `horizontal`, `paddingStart`, `paddingEnd`, `scrollMargin`,
+ * `scrollAnchoring` or `getItemHeight`: the grid hook reads none of them.)
  */
 export interface UseVirtualGridOptions extends Omit<
   UseVirtualListOptions,
@@ -693,6 +710,7 @@ export interface UseVirtualGridOptions extends Omit<
   | 'paddingStart'
   | 'paddingEnd'
   | 'scrollMargin'
+  | 'scrollAnchoring'
 > {
   /** Number of columns, or 'auto' to fit as many columns of minColumnWidth as possible */
   columns: number | 'auto'

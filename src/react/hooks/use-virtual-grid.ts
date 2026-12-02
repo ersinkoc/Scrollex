@@ -13,6 +13,7 @@ import { getContentWidth } from '../../utils/rect.js'
 import { getItemsRange, rekeyItems } from './items-range.js'
 import { gridRendererPlugin } from '../../plugins/core/grid-renderer.js'
 import type { GridRendererAPI } from '../../plugins/core/grid-renderer.js'
+import { getAlignedOffset, resolveAlignment } from '../../utils/scroll.js'
 
 /**
  * Hook for virtualizing a grid.
@@ -265,35 +266,27 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
 
       const { align = 'auto', offset: additionalOffset = 0, ...options } = scrollOptions
       const viewportHeight = container.clientHeight
-      const rowEnd = rowOffset + rowHeight
-      let targetOffset: number
+      // The kernel's alignment math, on this layout's own positions
+      const resolved = resolveAlignment(
+        align,
+        rowOffset,
+        rowHeight,
+        container.scrollTop,
+        viewportHeight
+      )
+      if (resolved === null) return
 
-      switch (align) {
-        case 'start':
-          targetOffset = rowOffset
-          break
-        case 'center':
-          targetOffset = rowOffset - viewportHeight / 2 + rowHeight / 2
-          break
-        case 'end':
-          targetOffset = rowEnd - viewportHeight
-          break
-        case 'auto':
-        default: {
-          const visibleStart = container.scrollTop
-          if (rowOffset < visibleStart) {
-            targetOffset = rowOffset
-          } else if (rowEnd > visibleStart + viewportHeight) {
-            targetOffset = rowEnd - viewportHeight
-          } else {
-            return
-          }
-          break
-        }
-      }
-
-      const maxScroll = Math.max(0, container.scrollHeight - viewportHeight)
-      kernel.scrollTo(Math.max(0, Math.min(targetOffset + additionalOffset, maxScroll)), options)
+      kernel.scrollTo(
+        getAlignedOffset(
+          resolved,
+          rowOffset,
+          rowHeight,
+          viewportHeight,
+          additionalOffset,
+          container.scrollHeight - viewportHeight
+        ),
+        options
+      )
     },
     [kernel, containerRef, columnCount, rowHeight, gapY]
   )
