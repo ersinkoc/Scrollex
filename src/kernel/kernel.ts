@@ -97,7 +97,10 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
       const horizontal = config.direction === 'horizontal'
       const offset = horizontal ? position.scrollLeft : position.scrollTop
       const viewport = viewportManager.getViewport()
-      const maxScroll = rangeCalculator.getTotalSize() + listStart() - (horizontal ? viewport.width : viewport.height)
+      const maxScroll =
+        rangeCalculator.getTotalSize() +
+        listStart() -
+        (horizontal ? viewport.width : viewport.height)
       const percentage = maxScroll > 0 ? Math.min(1, Math.max(0, offset / maxScroll)) : 0
       return { ...position, offset, percentage }
     },
@@ -228,17 +231,11 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
       eventBus.emit(event)
     },
 
-    on<T extends KernelEvent>(
-      eventType: T['type'],
-      handler: EventHandler<T>
-    ): Unsubscribe {
+    on<T extends KernelEvent>(eventType: T['type'], handler: EventHandler<T>): Unsubscribe {
       return eventBus.on(eventType, handler)
     },
 
-    off<T extends KernelEvent>(
-      eventType: T['type'],
-      handler: EventHandler<T>
-    ): void {
+    off<T extends KernelEvent>(eventType: T['type'], handler: EventHandler<T>): void {
       eventBus.off(eventType, handler)
     },
 
@@ -277,7 +274,8 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
       }
 
       if (newOptions.estimatedItemHeight !== undefined) {
-        layoutChanged = layoutChanged || newOptions.estimatedItemHeight !== config.estimatedItemHeight
+        layoutChanged =
+          layoutChanged || newOptions.estimatedItemHeight !== config.estimatedItemHeight
         config.estimatedItemHeight = newOptions.estimatedItemHeight
         rangeCalculator.setEstimatedHeight(newOptions.estimatedItemHeight)
       }
@@ -390,12 +388,10 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
     const viewport = viewportManager.getViewport()
     const scrollPosition = scrollEngine.getScrollPosition()
     // Items start after the margin and the padding, so the part of the viewport that shows items starts that much earlier
-    const scrollOffset = (config.direction === 'vertical'
-      ? scrollPosition.scrollTop
-      : scrollPosition.scrollLeft) - listStart()
-    const viewportSize = config.direction === 'vertical'
-      ? viewport.height
-      : viewport.width
+    const scrollOffset =
+      (config.direction === 'vertical' ? scrollPosition.scrollTop : scrollPosition.scrollLeft) -
+      listStart()
+    const viewportSize = config.direction === 'vertical' ? viewport.height : viewport.width
 
     const previousRange = { ...currentRange }
     currentRange = rangeCalculator.getVisibleRange(scrollOffset, viewportSize)

@@ -71,11 +71,7 @@ export interface StickyHeadersAPI {
  */
 export function stickyHeaders(options: StickyHeadersOptions): Plugin {
   // headerHeight and zIndex are accepted but unused: the plugin tracks the current header and draws nothing
-  const {
-    isHeader,
-    getGroupId,
-    stickyOffset = 0,
-  } = options
+  const { isHeader, getGroupId, stickyOffset = 0 } = options
 
   let kernel: Kernel | null = null
   let currentStickyHeader: number | null = null
@@ -114,7 +110,9 @@ export function stickyHeaders(options: StickyHeadersOptions): Plugin {
    * The scroll offset along the list's own axis.
    */
   function offsetOf(position: { scrollTop: number; scrollLeft: number }): number {
-    return kernel?.getOptions().direction === 'horizontal' ? position.scrollLeft : position.scrollTop
+    return kernel?.getOptions().direction === 'horizontal'
+      ? position.scrollLeft
+      : position.scrollTop
   }
 
   /**

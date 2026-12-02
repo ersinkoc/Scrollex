@@ -11,11 +11,13 @@ describe('useVirtualGrid', () => {
     vi.useRealTimers()
   })
 
-  function createMockContainer(options: {
-    width?: number
-    height?: number
-    scrollHeight?: number
-  } = {}): HTMLDivElement {
+  function createMockContainer(
+    options: {
+      width?: number
+      height?: number
+      scrollHeight?: number
+    } = {}
+  ): HTMLDivElement {
     const container = document.createElement('div')
 
     Object.defineProperties(container, {

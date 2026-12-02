@@ -37,7 +37,15 @@ export function callLoadMore(onLoadMore: () => void | Promise<void>): void {
  */
 export function useLoadMoreWhenShort(
   containerRef: RefObject<HTMLElement | null>,
-  { count, totalSize, hasMore, isLoading, threshold, horizontal = false, onLoadMore }: LoadMoreWhenShortOptions
+  {
+    count,
+    totalSize,
+    hasMore,
+    isLoading,
+    threshold,
+    horizontal = false,
+    onLoadMore,
+  }: LoadMoreWhenShortOptions
 ): void {
   const requestedCount = useRef(-1)
 

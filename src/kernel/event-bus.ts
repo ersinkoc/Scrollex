@@ -17,10 +17,7 @@ export class EventBus {
    * @param handler - Handler function to call when event is emitted
    * @returns Unsubscribe function
    */
-  on<T extends KernelEvent>(
-    eventType: T['type'],
-    handler: EventHandler<T>
-  ): Unsubscribe {
+  on<T extends KernelEvent>(eventType: T['type'], handler: EventHandler<T>): Unsubscribe {
     let handlers = this.handlers.get(eventType)
 
     if (!handlers) {
@@ -41,10 +38,7 @@ export class EventBus {
    * @param eventType - Type of event to unsubscribe from
    * @param handler - Handler function to remove
    */
-  off<T extends KernelEvent>(
-    eventType: T['type'],
-    handler: EventHandler<T>
-  ): void {
+  off<T extends KernelEvent>(eventType: T['type'], handler: EventHandler<T>): void {
     const handlers = this.handlers.get(eventType)
 
     if (handlers) {
@@ -73,10 +67,7 @@ export class EventBus {
    * @param handler - Handler function to call when event is emitted
    * @returns Unsubscribe function
    */
-  once<T extends KernelEvent>(
-    eventType: T['type'],
-    handler: EventHandler<T>
-  ): Unsubscribe {
+  once<T extends KernelEvent>(eventType: T['type'], handler: EventHandler<T>): Unsubscribe {
     let onceHandlers = this.onceHandlers.get(eventType)
 
     if (!onceHandlers) {

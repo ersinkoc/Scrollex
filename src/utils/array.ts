@@ -241,7 +241,11 @@ export function normalizeColumnCount(columns: number): number {
  * @param gap - Horizontal gap between columns
  * @returns Whole number of columns, at least 1
  */
-export function autoColumnCount(containerWidth: number, minColumnWidth: number, gap: number): number {
+export function autoColumnCount(
+  containerWidth: number,
+  minColumnWidth: number,
+  gap: number
+): number {
   const slot = minColumnWidth + gap
   return slot > 0 ? normalizeColumnCount(Math.floor((containerWidth + gap) / slot)) : 1
 }

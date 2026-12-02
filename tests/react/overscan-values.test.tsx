@@ -13,36 +13,68 @@ beforeEach(() => {
   Object.defineProperty(Element.prototype, 'clientWidth', { get: () => 300, configurable: true })
 })
 const data = Array.from({ length: 200 }, (_, i) => i)
-const renderItem = ({ item, style }: { item: number; style: React.CSSProperties }) => <div style={style} data-i={item}>{item}</div>
+const renderItem = ({ item, style }: { item: number; style: React.CSSProperties }) => (
+  <div style={style} data-i={item}>
+    {item}
+  </div>
+)
 
 async function rendered(kind: 'list' | 'grid' | 'masonry', overscan: number) {
   let view!: ReturnType<typeof render>
   await act(async () => {
-    view = render(kind === 'list'
-      ? <VirtualList data={data} itemHeight={50} height={400} overscan={overscan} renderItem={renderItem} />
-      : kind === 'grid'
-        ? <VirtualGrid data={data} columns={2} itemHeight={50} height={400} overscan={overscan} renderItem={renderItem} />
-        : <VirtualMasonry data={data} columns={2} getItemHeight={() => 50} height={400} overscan={overscan} renderItem={renderItem} />)
+    view = render(
+      kind === 'list' ? (
+        <VirtualList
+          data={data}
+          itemHeight={50}
+          height={400}
+          overscan={overscan}
+          renderItem={renderItem}
+        />
+      ) : kind === 'grid' ? (
+        <VirtualGrid
+          data={data}
+          columns={2}
+          itemHeight={50}
+          height={400}
+          overscan={overscan}
+          renderItem={renderItem}
+        />
+      ) : (
+        <VirtualMasonry
+          data={data}
+          columns={2}
+          getItemHeight={() => 50}
+          height={400}
+          overscan={overscan}
+          renderItem={renderItem}
+        />
+      )
+    )
   })
   await act(async () => {})
-  const ids = [...view.container.querySelectorAll('[data-i]')].map((e) => Number((e as HTMLElement).dataset['i']))
+  const ids = [...view.container.querySelectorAll('[data-i]')].map((e) =>
+    Number((e as HTMLElement).dataset['i'])
+  )
   view.unmount()
   return ids
 }
 
-
 describe('overscan values that are not non-negative whole numbers', () => {
-  it.each(['list', 'grid', 'masonry'] as const)('should render at least the visible rows in a %s', async (kind) => {
-    const zero = await rendered(kind, 0)
-    const two = await rendered(kind, 2)
-    expect(zero.length).toBeGreaterThan(0) // control
-    expect(two.length).toBeGreaterThan(zero.length) // control
-    for (const bad of [Number.NaN, -1, 1.5]) {
-      const ids = await rendered(kind, bad)
-      expect(ids.length).toBeGreaterThanOrEqual(zero.length)
-      expect(ids.every((i) => Number.isInteger(i))).toBe(true)
+  it.each(['list', 'grid', 'masonry'] as const)(
+    'should render at least the visible rows in a %s',
+    async (kind) => {
+      const zero = await rendered(kind, 0)
+      const two = await rendered(kind, 2)
+      expect(zero.length).toBeGreaterThan(0) // control
+      expect(two.length).toBeGreaterThan(zero.length) // control
+      for (const bad of [Number.NaN, -1, 1.5]) {
+        const ids = await rendered(kind, bad)
+        expect(ids.length).toBeGreaterThanOrEqual(zero.length)
+        expect(ids.every((i) => Number.isInteger(i))).toBe(true)
+      }
     }
-  })
+  )
 
   it('should normalize in the kernel on creation and on configure', () => {
     expect(createKernel({ overscan: Number.NaN }).getOptions().overscan).toBe(0)
@@ -54,6 +86,13 @@ describe('overscan values that are not non-negative whole numbers', () => {
   })
 
   it('should keep Infinity (every row) and whole numbers', () => {
-    expect([0, 3, 2.9, -1, Number.NaN, Number.POSITIVE_INFINITY].map(normalizeOverscan)).toEqual([0, 3, 2, 0, 0, Number.POSITIVE_INFINITY])
+    expect([0, 3, 2.9, -1, Number.NaN, Number.POSITIVE_INFINITY].map(normalizeOverscan)).toEqual([
+      0,
+      3,
+      2,
+      0,
+      0,
+      Number.POSITIVE_INFINITY,
+    ])
   })
 })

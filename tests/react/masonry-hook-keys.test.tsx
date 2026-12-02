@@ -31,10 +31,14 @@ describe('useVirtualMasonry keys', () => {
 
   it('should re-key the items after a same-length reorder', async () => {
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<Masonry rows={rowsOf('abcd')} />) })
+    await act(async () => {
+      view = render(<Masonry rows={rowsOf('abcd')} />)
+    })
     expect(keys()).toBe('a,b,c,d')
 
-    await act(async () => { view.rerender(<Masonry rows={rowsOf('dcba')} />) })
+    await act(async () => {
+      view.rerender(<Masonry rows={rowsOf('dcba')} />)
+    })
 
     expect(keys()).toBe('d,c,b,a')
     view.unmount()
@@ -42,11 +46,15 @@ describe('useVirtualMasonry keys', () => {
 
   it('should keep index keys and the same items array when nothing changed', async () => {
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<Masonry rows={rowsOf('abc')} keyed={false} />) })
+    await act(async () => {
+      view = render(<Masonry rows={rowsOf('abc')} keyed={false} />)
+    })
     expect(keys()).toBe('0,1,2')
     const before = latest
 
-    await act(async () => { view.rerender(<Masonry rows={rowsOf('abc')} keyed={false} />) })
+    await act(async () => {
+      view.rerender(<Masonry rows={rowsOf('abc')} keyed={false} />)
+    })
 
     expect(latest).toBe(before)
     view.unmount()

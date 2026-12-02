@@ -41,11 +41,7 @@ export interface AutoMeasurerAPI {
  * @returns Plugin instance
  */
 export function autoMeasurerPlugin(options: AutoMeasurerOptions = {}): Plugin {
-  const {
-    estimatedItemHeight,
-    measureOnResize = true,
-    debounceMs = 100,
-  } = options
+  const { estimatedItemHeight, measureOnResize = true, debounceMs = 100 } = options
 
   let kernel: Kernel | null = null
   let resizeObserver: ResizeObserver | null = null
@@ -190,7 +186,10 @@ export function autoMeasurerPlugin(options: AutoMeasurerOptions = {}): Plugin {
       // Store the new element
       observedElements.set(element, index)
       // WeakRef is missing in the oldest supported browsers (Chrome < 84, Firefox < 79, Safari < 14.1): hold the element
-      elementsByIndex.set(index, typeof WeakRef === 'function' ? new WeakRef(element) : { deref: () => element })
+      elementsByIndex.set(
+        index,
+        typeof WeakRef === 'function' ? new WeakRef(element) : { deref: () => element }
+      )
 
       // Start observing (without an observer - measureOnResize off - the element is still measured once)
       resizeObserver?.observe(element)

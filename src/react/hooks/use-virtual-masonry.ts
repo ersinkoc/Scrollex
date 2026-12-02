@@ -99,13 +99,17 @@ export function useVirtualMasonry(options: UseVirtualMasonryOptions): UseVirtual
     overscanStartIndex: 0,
     overscanEndIndex: 0,
   })
-  const [columnCount, setColumnCount] = useState(typeof columns === 'number' ? normalizeColumnCount(columns) : 1)
+  const [columnCount, setColumnCount] = useState(
+    typeof columns === 'number' ? normalizeColumnCount(columns) : 1
+  )
   const [columnWidth, setColumnWidth] = useState(0)
   const [columnHeights, setColumnHeights] = useState<number[]>([])
   const [totalSize, setTotalSize] = useState(0)
 
   // Layout cache
-  const layoutCacheRef = useRef<Map<number, { top: number; lane: number; height: number }>>(new Map())
+  const layoutCacheRef = useRef<Map<number, { top: number; lane: number; height: number }>>(
+    new Map()
+  )
 
   // Latest getItemHeight; read via ref so a new callback identity does not re-run layout effects
   const getItemHeightRef = useRef(getItemHeight)
@@ -123,101 +127,113 @@ export function useVirtualMasonry(options: UseVirtualMasonryOptions): UseVirtual
   /**
    * Calculate masonry layout.
    */
-  const calculateLayout = useCallback((containerWidth: number) => {
-    // Plugins run on this kernel: it needs the item count (it is not otherwise told)
-    kernel.configure({ itemCount: count })
+  const calculateLayout = useCallback(
+    (containerWidth: number) => {
+      // Plugins run on this kernel: it needs the item count (it is not otherwise told)
+      kernel.configure({ itemCount: count })
 
-    if (containerWidth === 0 || count === 0) {
-      setVirtualItems([])
-      setColumnHeights([])
-      setTotalSize(0)
-      return
-    }
-
-    const columnTotal = columns === 'auto'
-      ? autoColumnCount(containerWidth, minColumnWidth, gapX)
-      : normalizeColumnCount(columns)
-    const newColumnWidth = (containerWidth - (columnTotal - 1) * gapX) / columnTotal
-    setColumnCount(columnTotal)
-    setColumnWidth(newColumnWidth)
-
-    // Reset column heights
-    const heights = new Array<number>(columnTotal).fill(0)
-    const itemsInColumn: number[] = new Array<number>(columnTotal).fill(0)
-    const cache = new Map<number, { top: number; lane: number; height: number }>()
-
-    // Place each item in the shortest column
-    for (let i = 0; i < count; i++) {
-      // Find shortest column
-      let shortestCol = 0
-      for (let j = 1; j < columnTotal; j++) {
-        if ((heights[j] ?? 0) < (heights[shortestCol] ?? 0)) {
-          shortestCol = j
-        }
+      if (containerWidth === 0 || count === 0) {
+        setVirtualItems([])
+        setColumnHeights([])
+        setTotalSize(0)
+        return
       }
 
-      // (a height that is not a finite non-negative number would poison the column heights and the total size)
-      const measured = getItemHeightRef.current(i, newColumnWidth)
-      const itemHeight = Number.isFinite(measured) && measured > 0 ? measured : 0
-      const top = heights[shortestCol] ?? 0
+      const columnTotal =
+        columns === 'auto'
+          ? autoColumnCount(containerWidth, minColumnWidth, gapX)
+          : normalizeColumnCount(columns)
+      const newColumnWidth = (containerWidth - (columnTotal - 1) * gapX) / columnTotal
+      setColumnCount(columnTotal)
+      setColumnWidth(newColumnWidth)
 
-      cache.set(i, { top, lane: shortestCol, height: itemHeight })
+      // Reset column heights
+      const heights = new Array<number>(columnTotal).fill(0)
+      const itemsInColumn: number[] = new Array<number>(columnTotal).fill(0)
+      const cache = new Map<number, { top: number; lane: number; height: number }>()
 
-      heights[shortestCol] = top + itemHeight + gapY
-      itemsInColumn[shortestCol] = (itemsInColumn[shortestCol] ?? 0) + 1
-    }
+      // Place each item in the shortest column
+      for (let i = 0; i < count; i++) {
+        // Find shortest column
+        let shortestCol = 0
+        for (let j = 1; j < columnTotal; j++) {
+          if ((heights[j] ?? 0) < (heights[shortestCol] ?? 0)) {
+            shortestCol = j
+          }
+        }
 
-    layoutCacheRef.current = cache
-    // A column's height ends with its last item: the gap added after every item is not part of it (an empty column is 0)
-    const extents = heights.map((height, column) => ((itemsInColumn[column] ?? 0) > 0 ? height - gapY : 0))
-    setColumnHeights(extents)
-    const total = Math.max(...extents)
-    setTotalSize(total)
-    // ... and a total size that matches the layout (the kernel does not know the columns)
-    kernel.configure({ estimatedItemHeight: total / count })
-  }, [kernel, count, columns, minColumnWidth, gapX, gapY])
+        // (a height that is not a finite non-negative number would poison the column heights and the total size)
+        const measured = getItemHeightRef.current(i, newColumnWidth)
+        const itemHeight = Number.isFinite(measured) && measured > 0 ? measured : 0
+        const top = heights[shortestCol] ?? 0
+
+        cache.set(i, { top, lane: shortestCol, height: itemHeight })
+
+        heights[shortestCol] = top + itemHeight + gapY
+        itemsInColumn[shortestCol] = (itemsInColumn[shortestCol] ?? 0) + 1
+      }
+
+      layoutCacheRef.current = cache
+      // A column's height ends with its last item: the gap added after every item is not part of it (an empty column is 0)
+      const extents = heights.map((height, column) =>
+        (itemsInColumn[column] ?? 0) > 0 ? height - gapY : 0
+      )
+      setColumnHeights(extents)
+      const total = Math.max(...extents)
+      setTotalSize(total)
+      // ... and a total size that matches the layout (the kernel does not know the columns)
+      kernel.configure({ estimatedItemHeight: total / count })
+    },
+    [kernel, count, columns, minColumnWidth, gapX, gapY]
+  )
 
   /**
    * Get visible items based on scroll position.
    */
-  const getVisibleItems = useCallback((scrollTop: number, viewportHeight: number): VirtualItem[] => {
-    const cache = layoutCacheRef.current
-    const items: VirtualItem[] = []
-    const overscanAmount = normalizeOverscan(overscan) * 100 // Rough estimate per item
+  const getVisibleItems = useCallback(
+    (scrollTop: number, viewportHeight: number): VirtualItem[] => {
+      const cache = layoutCacheRef.current
+      const items: VirtualItem[] = []
+      const overscanAmount = normalizeOverscan(overscan) * 100 // Rough estimate per item
 
-    const viewStart = Math.max(0, scrollTop - overscanAmount)
-    const viewEnd = scrollTop + viewportHeight + overscanAmount
+      const viewStart = Math.max(0, scrollTop - overscanAmount)
+      const viewEnd = scrollTop + viewportHeight + overscanAmount
 
-    for (let i = 0; i < count; i++) {
-      const layout = cache.get(i)
-      if (!layout) continue
+      for (let i = 0; i < count; i++) {
+        const layout = cache.get(i)
+        if (!layout) continue
 
-      const itemEnd = layout.top + layout.height
+        const itemEnd = layout.top + layout.height
 
-      // Check if item is in view
-      if (itemEnd >= viewStart && layout.top <= viewEnd) {
-        items.push({
-          index: i,
-          key: getItemKeyRef.current(i),
-          start: layout.top,
-          end: itemEnd,
-          size: layout.height,
-          lane: layout.lane,
-        })
+        // Check if item is in view
+        if (itemEnd >= viewStart && layout.top <= viewEnd) {
+          items.push({
+            index: i,
+            key: getItemKeyRef.current(i),
+            start: layout.top,
+            end: itemEnd,
+            size: layout.height,
+            lane: layout.lane,
+          })
+        }
       }
-    }
 
-    return items
-  }, [count, overscan])
+      return items
+    },
+    [count, overscan]
+  )
 
   /**
    * Publish visible items and the range they cover.
    */
-  const updateVisibleItems = useCallback((scrollTop: number, viewportHeight: number) => {
-    const items = getVisibleItems(scrollTop, viewportHeight)
-    setVirtualItems(items)
-    setRange(getItemsRange(items, scrollTop, viewportHeight))
-  }, [getVisibleItems])
+  const updateVisibleItems = useCallback(
+    (scrollTop: number, viewportHeight: number) => {
+      const items = getVisibleItems(scrollTop, viewportHeight)
+      setVirtualItems(items)
+      setRange(getItemsRange(items, scrollTop, viewportHeight))
+    },
+    [getVisibleItems]
+  )
 
   // Initialize
   useEffect(() => {
@@ -288,7 +304,12 @@ export function useVirtualMasonry(options: UseVirtualMasonryOptions): UseVirtual
   // scrollable range, so applying it before the layout ran would lose it). The first mount only: a later change
   // of the value must not move the reader; a value that only becomes known after mount (a restored one) counts.
   useEffect(() => {
-    if (initialOffset > 0 && totalSize > 0 && !initialOffsetAppliedRef.current && containerRef.current) {
+    if (
+      initialOffset > 0 &&
+      totalSize > 0 &&
+      !initialOffsetAppliedRef.current &&
+      containerRef.current
+    ) {
       initialOffsetAppliedRef.current = true
       kernel.scrollTo(initialOffset)
     }
@@ -352,28 +373,25 @@ export function useVirtualMasonry(options: UseVirtualMasonryOptions): UseVirtual
     [kernel, containerRef]
   )
 
-  const measureElement = useCallback(
-    (_index: number, _element: HTMLElement | null) => {
-      // Masonry uses calculated heights, no measurement needed
-    },
-    []
-  )
+  const measureElement = useCallback((_index: number, _element: HTMLElement | null) => {
+    // Masonry uses calculated heights, no measurement needed
+  }, [])
 
-  const getMeasurement = useCallback(
-    (index: number) => {
-      return layoutCacheRef.current.get(index)?.height
-    },
-    []
-  )
+  const getMeasurement = useCallback((index: number) => {
+    return layoutCacheRef.current.get(index)?.height
+  }, [])
 
-  const invalidateMeasurement = useCallback((_index: number) => {
-    // Trigger recalculation
-    const container = containerRef.current
-    if (container) {
-      calculateLayout(getContentWidth(container))
-      updateVisibleItems(container.scrollTop, container.clientHeight)
-    }
-  }, [containerRef, calculateLayout, updateVisibleItems])
+  const invalidateMeasurement = useCallback(
+    (_index: number) => {
+      // Trigger recalculation
+      const container = containerRef.current
+      if (container) {
+        calculateLayout(getContentWidth(container))
+        updateVisibleItems(container.scrollTop, container.clientHeight)
+      }
+    },
+    [containerRef, calculateLayout, updateVisibleItems]
+  )
 
   const invalidateAllMeasurements = useCallback(() => {
     const container = containerRef.current

@@ -14,21 +14,38 @@ const realRaf = globalThis.requestAnimationFrame
 const realCancel = globalThis.cancelAnimationFrame
 beforeEach(() => {
   queue = []
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
-  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
+  globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
+    queue.push(cb)
+    return queue.length
+  }
+  globalThis.cancelAnimationFrame = (id: number) => {
+    queue[id - 1] = null
+  }
 })
 afterEach(() => {
   globalThis.requestAnimationFrame = realRaf
   globalThis.cancelAnimationFrame = realCancel
 })
-const flush = () => { for (let i = 0; i < 4; i++) { const q = queue; queue = []; q.forEach((cb) => cb?.(0)) } }
+const flush = () => {
+  for (let i = 0; i < 4; i++) {
+    const q = queue
+    queue = []
+    q.forEach((cb) => cb?.(0))
+  }
+}
 
 describe('bidirectional re-created for the same kernel (inline plugin)', () => {
   it('kernel level: follows the bottom when the items-change and the re-install happen together', () => {
     let top = 0
     const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50 })
     const el = document.createElement('div')
-    Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = Math.max(0, Math.min(Math.max(0, kernel.getTotalSize() - 200), v)) }, configurable: true })
+    Object.defineProperty(el, 'scrollTop', {
+      get: () => top,
+      set: (v: number) => {
+        top = Math.max(0, Math.min(Math.max(0, kernel.getTotalSize() - 200), v))
+      },
+      configurable: true,
+    })
     Object.defineProperty(el, 'clientHeight', { get: () => 200, configurable: true })
     Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
     kernel.attach(el)
@@ -56,7 +73,9 @@ describe('bidirectional re-created for the same kernel (inline plugin)', () => {
     Object.defineProperty(Element.prototype, 'clientHeight', { get: () => 200, configurable: true })
     Object.defineProperty(Element.prototype, 'clientWidth', { get: () => 300, configurable: true })
     Object.defineProperty(Element.prototype, 'scrollTop', {
-      get() { return tops.get(this) ?? 0 },
+      get() {
+        return tops.get(this) ?? 0
+      },
       set(v: number) {
         const inner = (this as HTMLElement).firstElementChild as HTMLElement | null
         const content = inner ? parseFloat(inner.style.height) || 0 : 0
@@ -70,21 +89,35 @@ describe('bidirectional re-created for the same kernel (inline plugin)', () => {
       const [items, setItems] = useState(() => Array.from({ length: 20 }, (_, i) => i))
       add = () => setItems((prev) => [...prev, prev.length])
       return (
-        <VirtualList data={items} itemHeight={50} height={200}
+        <VirtualList
+          data={items}
+          itemHeight={50}
+          height={200}
           plugins={[bidirectional({ initialPosition: 'bottom', stickToBottom: true })]}
-          renderItem={({ item, style }) => <div style={style}>{item}</div>} />
+          renderItem={({ item, style }) => <div style={style}>{item}</div>}
+        />
       )
     }
 
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<Chat />) })
-    await act(async () => { flush() })
+    await act(async () => {
+      view = render(<Chat />)
+    })
+    await act(async () => {
+      flush()
+    })
     const list = view.container.querySelector('[role="listbox"]') as HTMLElement
     expect(list.scrollTop).toBe(800) // 20 * 50 - 200: positioned at the bottom
 
-    await act(async () => { add() })
-    await act(async () => { flush() })
-    await act(async () => { flush() })
+    await act(async () => {
+      add()
+    })
+    await act(async () => {
+      flush()
+    })
+    await act(async () => {
+      flush()
+    })
 
     try {
       expect(list.scrollTop).toBe(850) // 21 * 50 - 200: still at the bottom

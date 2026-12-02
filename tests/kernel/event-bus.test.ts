@@ -143,7 +143,12 @@ describe('EventBus', () => {
       const handler = vi.fn()
 
       bus.on('scroll-start', handler)
-      const event = { type: 'scroll-start' as const, scrollTop: 0, scrollLeft: 0, timestamp: Date.now() }
+      const event = {
+        type: 'scroll-start' as const,
+        scrollTop: 0,
+        scrollLeft: 0,
+        timestamp: Date.now(),
+      }
       bus.emit(event)
 
       expect(handler).toHaveBeenCalledWith(event)
@@ -347,7 +352,9 @@ describe('EventBus once handlers during dispatch', () => {
   it('should still fire each once handler exactly once and keep isolating errors', () => {
     const bus = new EventBus()
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const a = vi.fn(() => { throw new Error('boom') })
+    const a = vi.fn(() => {
+      throw new Error('boom')
+    })
     const b = vi.fn()
     bus.once('scroll', a)
     bus.once('scroll', b)

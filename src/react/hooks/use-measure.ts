@@ -117,23 +117,26 @@ export function useMeasure(options: UseMeasureOptions = {}): UseMeasureReturn {
   }, [handleResize])
 
   // Ref callback
-  const measureRef = useCallback((element: HTMLElement | null) => {
-    // Unobserve old element
-    if (elementRef.current && observerRef.current) {
-      observerRef.current.unobserve(elementRef.current)
-    }
+  const measureRef = useCallback(
+    (element: HTMLElement | null) => {
+      // Unobserve old element
+      if (elementRef.current && observerRef.current) {
+        observerRef.current.unobserve(elementRef.current)
+      }
 
-    elementRef.current = element
+      elementRef.current = element
 
-    // Observe new element
-    if (element && observerRef.current) {
-      observerRef.current.observe(element)
+      // Observe new element
+      if (element && observerRef.current) {
+        observerRef.current.observe(element)
 
-      // Initial measurement
-      const rect = element.getBoundingClientRect()
-      handleResize(rect.width, rect.height)
-    }
-  }, [handleResize])
+        // Initial measurement
+        const rect = element.getBoundingClientRect()
+        handleResize(rect.width, rect.height)
+      }
+    },
+    [handleResize]
+  )
 
   return {
     measureRef,
@@ -153,7 +156,9 @@ export function useMeasureMany() {
   const keysRef = useRef<WeakMap<Element, string | number>>(new WeakMap())
   const observerRef = useRef<ResizeObserver | null>(null)
   const measurementsRef = useRef<Map<string | number, { width: number; height: number }>>(new Map())
-  const callbackRef = useRef<((key: string | number, width: number, height: number) => void) | null>(null)
+  const callbackRef = useRef<
+    ((key: string | number, width: number, height: number) => void) | null
+  >(null)
 
   // Create observer
   useEffect(() => {
@@ -161,7 +166,8 @@ export function useMeasureMany() {
       for (const entry of entries) {
         const element = entry.target as HTMLElement
         // The data attribute marks the element as measured; the original key (number or string) comes from the map
-        const key = element.dataset['measureKey'] !== undefined ? keysRef.current.get(element) : undefined
+        const key =
+          element.dataset['measureKey'] !== undefined ? keysRef.current.get(element) : undefined
 
         if (key !== undefined) {
           const { width, height } = boxOf(entry)

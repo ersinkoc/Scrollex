@@ -36,9 +36,13 @@ describe('VirtualList', () => {
       ).container
     })
 
-    const indexes = [...container.querySelectorAll('[data-index]')].map((el) => Number(el.getAttribute('data-index')))
+    const indexes = [...container.querySelectorAll('[data-index]')].map((el) =>
+      Number(el.getAttribute('data-index'))
+    )
     expect(indexes).toEqual(Array.from({ length: 17 }, (_, i) => i))
-    expect(errorSpy.mock.calls.filter(([message]) => String(message).includes('same key'))).toEqual([])
+    expect(errorSpy.mock.calls.filter(([message]) => String(message).includes('same key'))).toEqual(
+      []
+    )
     errorSpy.mockRestore()
   })
 
@@ -87,7 +91,8 @@ describe('VirtualList changing inputs', () => {
 
   type Row = { id: string }
   const rows = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ id: `r${i}` }))
-  const innerHeight = (container: HTMLElement) => (container.firstElementChild!.firstElementChild as HTMLElement).style.height
+  const innerHeight = (container: HTMLElement) =>
+    (container.firstElementChild!.firstElementChild as HTMLElement).style.height
 
   const numbers = (n: number) => (
     <VirtualList
@@ -104,19 +109,29 @@ describe('VirtualList changing inputs', () => {
       itemHeight={50}
       height={400}
       getItemKey={(index, items) => (items[index] as Row).id}
-      renderItem={({ item, style }) => <div data-testid="row" style={style}>{(item).id}</div>}
+      renderItem={({ item, style }) => (
+        <div data-testid="row" style={style}>
+          {item.id}
+        </div>
+      )}
     />
   )
 
   it('should refresh the total size when the item count changes but the visible range does not', () => {
     let view!: ReturnType<typeof render>
-    act(() => { view = render(numbers(100)) })
+    act(() => {
+      view = render(numbers(100))
+    })
     expect(innerHeight(view.container)).toBe('5000px')
 
-    act(() => { view.rerender(numbers(40)) })
+    act(() => {
+      view.rerender(numbers(40))
+    })
     expect(innerHeight(view.container)).toBe('2000px')
 
-    act(() => { view.rerender(numbers(120)) })
+    act(() => {
+      view.rerender(numbers(120))
+    })
     expect(innerHeight(view.container)).toBe('6000px')
   })
 
@@ -131,20 +146,37 @@ describe('VirtualList changing inputs', () => {
       />
     )
     let view!: ReturnType<typeof render>
-    act(() => { view = render(estimated(50)) })
+    act(() => {
+      view = render(estimated(50))
+    })
     expect(innerHeight(view.container)).toBe('150px')
 
-    act(() => { view.rerender(estimated(100)) })
+    act(() => {
+      view.rerender(estimated(100))
+    })
 
     expect(innerHeight(view.container)).toBe('300px')
-    const thirdRow = view.container.querySelectorAll('[data-index]')[2]!.firstElementChild as HTMLElement
+    const thirdRow = view.container.querySelectorAll('[data-index]')[2]!
+      .firstElementChild as HTMLElement
     expect(thirdRow.style.transform).toBe('translateY(200px)')
   })
 
   it('should move following items when a measurement keeps the visible range', () => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement
+    ) {
       const height = Number(this.dataset['virtualIndex']) === 2 ? 60 : 50
-      return { width: 300, height, top: 0, left: 0, right: 300, bottom: height, x: 0, y: 0, toJSON: () => ({}) }
+      return {
+        width: 300,
+        height,
+        top: 0,
+        left: 0,
+        right: 300,
+        bottom: height,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }
     })
     let view!: ReturnType<typeof render>
     act(() => {
@@ -154,7 +186,9 @@ describe('VirtualList changing inputs', () => {
           itemHeight="auto"
           estimatedItemHeight={50}
           height={400}
-          renderItem={({ item, style, measureRef }) => <div ref={measureRef} data-testid={`i${item}`} style={style} />}
+          renderItem={({ item, style, measureRef }) => (
+            <div ref={measureRef} data-testid={`i${item}`} style={style} />
+          )}
         />
       )
     })
@@ -166,7 +200,9 @@ describe('VirtualList changing inputs', () => {
   it('should mount an empty list that keys rows by id', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     let view!: ReturnType<typeof render>
-    act(() => { view = render(keyed([])) })
+    act(() => {
+      view = render(keyed([]))
+    })
 
     expect(view.queryAllByTestId('row')).toHaveLength(0)
     expect(errorSpy).not.toHaveBeenCalled()
@@ -175,8 +211,12 @@ describe('VirtualList changing inputs', () => {
   it('should key rows from the current data after the data grows', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     let view!: ReturnType<typeof render>
-    act(() => { view = render(keyed(rows(3))) })
-    act(() => { view.rerender(keyed(rows(60))) })
+    act(() => {
+      view = render(keyed(rows(3)))
+    })
+    act(() => {
+      view.rerender(keyed(rows(60)))
+    })
 
     expect(view.queryAllByTestId('row')).toHaveLength(13)
     expect(errorSpy).not.toHaveBeenCalled()
@@ -192,8 +232,12 @@ describe('VirtualList changing inputs', () => {
       />
     )
     let view!: ReturnType<typeof render>
-    act(() => { view = render(sized(50)) })
-    act(() => { view.rerender(sized(80)) })
+    act(() => {
+      view = render(sized(50))
+    })
+    act(() => {
+      view.rerender(sized(80))
+    })
 
     expect(innerHeight(view.container)).toBe('80000px')
   })
@@ -206,16 +250,24 @@ describe('VirtualList changing inputs', () => {
         itemHeight={50}
         height={400}
         getItemKey={(index, items) => (items[index] as Row).id}
-        renderItem={({ item, style }) => <div data-testid={(item).id} style={style}>{(item).id}</div>}
+        renderItem={({ item, style }) => (
+          <div data-testid={item.id} style={style}>
+            {item.id}
+          </div>
+        )}
       />
     )
     let view!: ReturnType<typeof render>
-    act(() => { view = render(keyedList(abc)) })
+    act(() => {
+      view = render(keyedList(abc))
+    })
     const wrapperOf = (id: string) => view.getByTestId(id).parentElement
     const a = wrapperOf('a')
     const b = wrapperOf('b')
 
-    act(() => { view.rerender(keyedList([abc[1]!, abc[0]!, abc[2]!, abc[3]!])) })
+    act(() => {
+      view.rerender(keyedList([abc[1]!, abc[0]!, abc[2]!, abc[3]!]))
+    })
 
     expect(wrapperOf('a')).toBe(a)
     expect(wrapperOf('b')).toBe(b)
@@ -223,8 +275,11 @@ describe('VirtualList changing inputs', () => {
 
   it('should measure the distance to the end on the scroll axis for onLoadMore', () => {
     const sizes: Record<string, number> = { scrollWidth: 5000, scrollHeight: 100, clientWidth: 400 }
-    const saved = Object.keys(sizes).map((k) => [k, Object.getOwnPropertyDescriptor(Element.prototype, k)] as const)
-    for (const [k, v] of Object.entries(sizes)) Object.defineProperty(Element.prototype, k, { get: () => v, configurable: true })
+    const saved = Object.keys(sizes).map(
+      (k) => [k, Object.getOwnPropertyDescriptor(Element.prototype, k)] as const
+    )
+    for (const [k, v] of Object.entries(sizes))
+      Object.defineProperty(Element.prototype, k, { get: () => v, configurable: true })
     Object.defineProperty(Element.prototype, 'clientHeight', { get: () => 100, configurable: true })
     try {
       const onLoadMore = vi.fn()
@@ -244,17 +299,21 @@ describe('VirtualList changing inputs', () => {
         )
       })
       const list = view.container.querySelector('[role="listbox"]') as HTMLElement
-      const scrollLeftTo = (left: number) => act(() => {
-        Object.defineProperty(list, 'scrollLeft', { value: left, configurable: true })
-        list.dispatchEvent(new Event('scroll'))
-      })
+      const scrollLeftTo = (left: number) =>
+        act(() => {
+          Object.defineProperty(list, 'scrollLeft', { value: left, configurable: true })
+          list.dispatchEvent(new Event('scroll'))
+        })
 
       scrollLeftTo(0)
       expect(onLoadMore).not.toHaveBeenCalled()
       scrollLeftTo(4500)
       expect(onLoadMore).toHaveBeenCalledTimes(1)
     } finally {
-      for (const [k, d] of saved) { if (d) Object.defineProperty(Element.prototype, k, d); else delete (Element.prototype as any)[k] }
+      for (const [k, d] of saved) {
+        if (d) Object.defineProperty(Element.prototype, k, d)
+        else delete (Element.prototype as any)[k]
+      }
     }
   })
 })
@@ -284,7 +343,10 @@ describe('VirtualList isVisible', () => {
           itemHeight={50}
           height={400}
           overscan={3}
-          renderItem={({ item, index, style, isVisible }) => { flags.set(index, isVisible); return <div style={style}>{item}</div> }}
+          renderItem={({ item, index, style, isVisible }) => {
+            flags.set(index, isVisible)
+            return <div style={style}>{item}</div>
+          }}
         />
       )
     })
@@ -315,7 +377,17 @@ describe('VirtualList first rows', () => {
     let view!: ReturnType<typeof render>
     act(() => {
       view = render(
-        <VirtualList data={data} itemHeight={itemHeight} height={600} overscan={overscan} renderItem={({ item, style }) => <div style={style} data-row>{item}</div>} />
+        <VirtualList
+          data={data}
+          itemHeight={itemHeight}
+          height={600}
+          overscan={overscan}
+          renderItem={({ item, style }) => (
+            <div style={style} data-row>
+              {item}
+            </div>
+          )}
+        />
       )
     })
     const count = view.container.querySelectorAll('[data-row]').length

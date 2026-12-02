@@ -131,7 +131,7 @@ export function debugPanel(options: DebugPanelOptions = {}): Plugin {
     if ('memory' in performance) {
       const memory = (performance as { memory?: { usedJSHeapSize: number } }).memory
       if (memory) {
-        memoryUsage = Math.round(memory.usedJSHeapSize / 1024 / 1024 * 100) / 100
+        memoryUsage = Math.round((memory.usedJSHeapSize / 1024 / 1024) * 100) / 100
       }
     }
 
@@ -145,7 +145,10 @@ export function debugPanel(options: DebugPanelOptions = {}): Plugin {
     const horizontal = kernel.getOptions().direction === 'horizontal'
     const viewport = kernel.getViewport()
     const scrollOffset = horizontal ? scrollPos.scrollLeft : scrollPos.scrollTop
-    const maxScroll = kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0) - (horizontal ? viewport.width : viewport.height)
+    const maxScroll =
+      kernel.getTotalSize() +
+      (kernel.getOptions().scrollMargin ?? 0) -
+      (horizontal ? viewport.width : viewport.height)
 
     state.stats = {
       ...state.stats,
@@ -310,12 +313,16 @@ export function debugPanel(options: DebugPanelOptions = {}): Plugin {
     },
 
     exportData(): string {
-      return JSON.stringify({
-        timestamp: new Date().toISOString(),
-        stats: state.stats,
-        eventLog: state.eventLog,
-        options: resolvedOptions,
-      }, null, 2)
+      return JSON.stringify(
+        {
+          timestamp: new Date().toISOString(),
+          stats: state.stats,
+          eventLog: state.eventLog,
+          options: resolvedOptions,
+        },
+        null,
+        2
+      )
     },
   }
 

@@ -11,13 +11,19 @@ describe('DebugPanelOverlay state', () => {
   it('should follow the plugin it is given', () => {
     const plugin = debugPanel({ enabled: false })
     let view!: ReturnType<typeof render>
-    act(() => { view = render(<DebugPanelOverlay plugin={plugin} />) })
+    act(() => {
+      view = render(<DebugPanelOverlay plugin={plugin} />)
+    })
     expect(isShown(view)).toBe(false)
 
-    act(() => { api(plugin).show() })
+    act(() => {
+      api(plugin).show()
+    })
     expect(isShown(view)).toBe(true)
 
-    act(() => { api(plugin).hide() })
+    act(() => {
+      api(plugin).hide()
+    })
     expect(isShown(view)).toBe(false)
     view.unmount()
   })
@@ -26,12 +32,18 @@ describe('DebugPanelOverlay state', () => {
     const hidden = debugPanel({ enabled: false })
     const visible = debugPanel({ enabled: true })
     let view!: ReturnType<typeof render>
-    act(() => { view = render(<DebugPanelOverlay plugin={hidden} />) })
+    act(() => {
+      view = render(<DebugPanelOverlay plugin={hidden} />)
+    })
 
-    act(() => { view.rerender(<DebugPanelOverlay plugin={visible} />) })
+    act(() => {
+      view.rerender(<DebugPanelOverlay plugin={visible} />)
+    })
     expect(isShown(view)).toBe(true)
 
-    act(() => { view.rerender(<DebugPanelOverlay plugin={hidden} />) })
+    act(() => {
+      view.rerender(<DebugPanelOverlay plugin={hidden} />)
+    })
     expect(isShown(view)).toBe(false)
     view.unmount()
   })
@@ -39,11 +51,20 @@ describe('DebugPanelOverlay state', () => {
   it('should pick up a change that happens between its render and its subscription', () => {
     const plugin = debugPanel({ enabled: true })
     function Hider() {
-      useLayoutEffect(() => { api(plugin).hide() }, [])
+      useLayoutEffect(() => {
+        api(plugin).hide()
+      }, [])
       return null
     }
     let view!: ReturnType<typeof render>
-    act(() => { view = render(<><DebugPanelOverlay plugin={plugin} /><Hider /></>) })
+    act(() => {
+      view = render(
+        <>
+          <DebugPanelOverlay plugin={plugin} />
+          <Hider />
+        </>
+      )
+    })
 
     expect(isShown(view)).toBe(false)
     view.unmount()
@@ -53,11 +74,19 @@ describe('DebugPanelOverlay state', () => {
     const first = debugPanel({ enabled: true })
     const second = debugPanel({ enabled: false })
     let view!: ReturnType<typeof render>
-    act(() => { view = render(<DebugPanelOverlay plugin={first} />) })
-    act(() => { view.rerender(<DebugPanelOverlay plugin={second} />) })
+    act(() => {
+      view = render(<DebugPanelOverlay plugin={first} />)
+    })
+    act(() => {
+      view.rerender(<DebugPanelOverlay plugin={second} />)
+    })
 
-    act(() => { api(first).hide() })
-    act(() => { api(first).show() })
+    act(() => {
+      api(first).hide()
+    })
+    act(() => {
+      api(first).show()
+    })
 
     expect(isShown(view)).toBe(false) // second is hidden and unaffected by first
     view.unmount()

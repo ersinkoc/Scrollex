@@ -19,10 +19,7 @@ export function getScrollPosition(element: HTMLElement): ScrollPosition {
  * @param element - Element to scroll
  * @param position - Scroll position to set
  */
-export function setScrollPosition(
-  element: HTMLElement,
-  position: Partial<ScrollPosition>
-): void {
+export function setScrollPosition(element: HTMLElement, position: Partial<ScrollPosition>): void {
   if (position.scrollTop !== undefined) {
     element.scrollTop = position.scrollTop
   }
@@ -37,10 +34,7 @@ export function setScrollPosition(
  * @param element - Element to scroll
  * @param position - Target scroll position
  */
-export function smoothScrollTo(
-  element: HTMLElement,
-  position: Partial<ScrollPosition>
-): void {
+export function smoothScrollTo(element: HTMLElement, position: Partial<ScrollPosition>): void {
   element.scrollTo({
     top: position.scrollTop,
     left: position.scrollLeft,
@@ -60,10 +54,7 @@ export function isScrollable(element: HTMLElement): boolean {
   const overflowX = style.overflowX
 
   return (
-    overflowY === 'auto' ||
-    overflowY === 'scroll' ||
-    overflowX === 'auto' ||
-    overflowX === 'scroll'
+    overflowY === 'auto' || overflowY === 'scroll' || overflowX === 'auto' || overflowX === 'scroll'
   )
 }
 
@@ -77,8 +68,7 @@ export function isScrollableY(element: HTMLElement): boolean {
   const style = getComputedStyle(element)
   const overflowY = style.overflowY
   return (
-    (overflowY === 'auto' || overflowY === 'scroll') &&
-    element.scrollHeight > element.clientHeight
+    (overflowY === 'auto' || overflowY === 'scroll') && element.scrollHeight > element.clientHeight
   )
 }
 
@@ -92,8 +82,7 @@ export function isScrollableX(element: HTMLElement): boolean {
   const style = getComputedStyle(element)
   const overflowX = style.overflowX
   return (
-    (overflowX === 'auto' || overflowX === 'scroll') &&
-    element.scrollWidth > element.clientWidth
+    (overflowX === 'auto' || overflowX === 'scroll') && element.scrollWidth > element.clientWidth
   )
 }
 

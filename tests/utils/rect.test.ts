@@ -13,23 +13,25 @@ import {
   getVisibilityRatio,
 } from '../../src/utils/rect.js'
 
-function createMockElement(options: Partial<{
-  clientWidth: number
-  clientHeight: number
-  scrollWidth: number
-  scrollHeight: number
-  offsetTop: number
-  offsetLeft: number
-  paddingTop: string
-  paddingRight: string
-  paddingBottom: string
-  paddingLeft: string
-  borderTopWidth: string
-  borderRightWidth: string
-  borderBottomWidth: string
-  borderLeftWidth: string
-  boundingRect: DOMRect
-}>): HTMLElement {
+function createMockElement(
+  options: Partial<{
+    clientWidth: number
+    clientHeight: number
+    scrollWidth: number
+    scrollHeight: number
+    offsetTop: number
+    offsetLeft: number
+    paddingTop: string
+    paddingRight: string
+    paddingBottom: string
+    paddingLeft: string
+    borderTopWidth: string
+    borderRightWidth: string
+    borderBottomWidth: string
+    borderLeftWidth: string
+    boundingRect: DOMRect
+  }>
+): HTMLElement {
   const element = document.createElement('div')
 
   Object.defineProperty(element, 'clientWidth', { value: options.clientWidth ?? 500 })
@@ -39,9 +41,9 @@ function createMockElement(options: Partial<{
   Object.defineProperty(element, 'offsetTop', { value: options.offsetTop ?? 0 })
   Object.defineProperty(element, 'offsetLeft', { value: options.offsetLeft ?? 0 })
 
-  element.getBoundingClientRect = vi.fn().mockReturnValue(
-    options.boundingRect ?? new DOMRect(0, 0, 500, 400)
-  )
+  element.getBoundingClientRect = vi
+    .fn()
+    .mockReturnValue(options.boundingRect ?? new DOMRect(0, 0, 500, 400))
 
   const computedStyle = {
     paddingTop: options.paddingTop ?? '0px',

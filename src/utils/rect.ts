@@ -195,6 +195,8 @@ export function getVisibilityRatio(
  */
 export function getContentWidth(element: HTMLElement): number {
   const style = typeof getComputedStyle === 'function' ? getComputedStyle(element) : null
-  const padding = style ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0) : 0
+  const padding = style
+    ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0)
+    : 0
   return Math.max(0, element.clientWidth - padding)
 }

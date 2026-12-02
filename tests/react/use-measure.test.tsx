@@ -25,7 +25,9 @@ class MockResizeObserver {
   }
 
   // Helper to trigger resize
-  triggerResize(entries: Array<{ target: Element; contentRect: { width: number; height: number } }>) {
+  triggerResize(
+    entries: Array<{ target: Element; contentRect: { width: number; height: number } }>
+  ) {
     this.callback(
       entries.map((entry) => ({
         target: entry.target,
@@ -625,7 +627,11 @@ describe('useMeasure rendering', () => {
   it('should render the measured size', () => {
     function Probe() {
       const { measureRef, width, height } = useMeasure()
-      return <div ref={measureRef} data-testid="size">{width} x {height}</div>
+      return (
+        <div ref={measureRef} data-testid="size">
+          {width} x {height}
+        </div>
+      )
     }
 
     let result!: ReturnType<typeof render>
@@ -678,37 +684,82 @@ describe('useMeasureMany first commit', () => {
     globalThis.ResizeObserver = savedObserver
   })
 
-  function Rows({ keys, onSize }: { keys: string[]; onSize: (key: string | number, width: number, height: number) => void }) {
+  function Rows({
+    keys,
+    onSize,
+  }: {
+    keys: string[]
+    onSize: (key: string | number, width: number, height: number) => void
+  }) {
     const { createMeasureRef, onMeasure } = useMeasureMany()
     onMeasure(onSize)
-    return <div>{keys.map((key) => <div key={key} data-k={key} ref={createMeasureRef(key)} />)}</div>
+    return (
+      <div>
+        {keys.map((key) => (
+          <div key={key} data-k={key} ref={createMeasureRef(key)} />
+        ))}
+      </div>
+    )
   }
 
-  function MemoRows({ onSize }: { onSize: (key: string | number, width: number, height: number) => void }) {
+  function MemoRows({
+    onSize,
+  }: {
+    onSize: (key: string | number, width: number, height: number) => void
+  }) {
     const { createMeasureRef, onMeasure } = useMeasureMany()
     onMeasure(onSize)
-    const refs = useMemo(() => ({ a: createMeasureRef('a'), b: createMeasureRef('b') }), [createMeasureRef])
-    return <div><div data-k="a" ref={refs.a} /><div data-k="b" ref={refs.b} /></div>
+    const refs = useMemo(
+      () => ({ a: createMeasureRef('a'), b: createMeasureRef('b') }),
+      [createMeasureRef]
+    )
+    return (
+      <div>
+        <div data-k="a" ref={refs.a} />
+        <div data-k="b" ref={refs.b} />
+      </div>
+    )
   }
 
-  const keysOf = (observer: MockResizeObserver) => [...observer.observedElements].map((el) => (el as HTMLElement).dataset['k'])
+  const keysOf = (observer: MockResizeObserver) =>
+    [...observer.observedElements].map((el) => (el as HTMLElement).dataset['k'])
 
   it('should observe the elements that are mounted together with the hook', async () => {
     const sizes: Size[] = []
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<Rows keys={['a', 'b']} onSize={(k, w, h) => { sizes.push([k, w, h]) }} />) })
+    await act(async () => {
+      view = render(
+        <Rows
+          keys={['a', 'b']}
+          onSize={(k, w, h) => {
+            sizes.push([k, w, h])
+          }}
+        />
+      )
+    })
 
     const observer = observers[observers.length - 1]!
     expect(keysOf(observer)).toEqual(['a', 'b'])
     await act(async () => {
-      observer.triggerResize([{ target: view.container.querySelector('[data-k="a"]')!, contentRect: { width: 100, height: 40 } }])
+      observer.triggerResize([
+        {
+          target: view.container.querySelector('[data-k="a"]')!,
+          contentRect: { width: 100, height: 40 },
+        },
+      ])
     })
     expect(sizes).toEqual([['a', 100, 40]])
   })
 
   it('should keep observing the first-commit elements under StrictMode', async () => {
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<StrictMode><Rows keys={['a', 'b']} onSize={() => {}} /></StrictMode>) })
+    await act(async () => {
+      view = render(
+        <StrictMode>
+          <Rows keys={['a', 'b']} onSize={() => {}} />
+        </StrictMode>
+      )
+    })
 
     expect(keysOf(observers[observers.length - 1]!)).toEqual(['a', 'b'])
     view.unmount()
@@ -717,8 +768,12 @@ describe('useMeasureMany first commit', () => {
 
   it('should observe memoised ref callbacks that no re-render re-attaches', async () => {
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<MemoRows onSize={() => {}} />) })
-    await act(async () => { view.rerender(<MemoRows onSize={() => {}} />) })
+    await act(async () => {
+      view = render(<MemoRows onSize={() => {}} />)
+    })
+    await act(async () => {
+      view.rerender(<MemoRows onSize={() => {}} />)
+    })
 
     expect(keysOf(observers[observers.length - 1]!)).toEqual(['a', 'b'])
   })
@@ -732,8 +787,22 @@ describe('useMeasure first commit without an observer report', () => {
     savedObserver = globalThis.ResizeObserver
     savedRect = Element.prototype.getBoundingClientRect
     // an observer that never reports
-    globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }
-    Element.prototype.getBoundingClientRect = () => ({ width: 100, height: 50, top: 0, left: 0, right: 100, bottom: 50, x: 0, y: 0, toJSON: () => ({}) })
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    Element.prototype.getBoundingClientRect = () => ({
+      width: 100,
+      height: 50,
+      top: 0,
+      left: 0,
+      right: 100,
+      bottom: 50,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
   })
 
   afterEach(() => {
@@ -747,22 +816,32 @@ describe('useMeasure first commit without an observer report', () => {
     return (
       <div>
         <button onClick={() => setShow(true)}>show</button>
-        {show && <div ref={measureRef} data-testid="box">{width}x{height}</div>}
+        {show && (
+          <div ref={measureRef} data-testid="box">
+            {width}x{height}
+          </div>
+        )}
       </div>
     )
   }
 
   it('should measure an element that mounts with the component', () => {
     let view!: ReturnType<typeof render>
-    act(() => { view = render(<Box />) })
+    act(() => {
+      view = render(<Box />)
+    })
 
     expect(view.getByTestId('box').textContent).toBe('100x50')
   })
 
   it('should measure an element that mounts later (control)', () => {
     let view!: ReturnType<typeof render>
-    act(() => { view = render(<Box lateMount />) })
-    act(() => { view.getByText('show').click() })
+    act(() => {
+      view = render(<Box lateMount />)
+    })
+    act(() => {
+      view.getByText('show').click()
+    })
 
     expect(view.getByTestId('box').textContent).toBe('100x50')
   })
@@ -774,7 +853,9 @@ describe('useMeasure first commit without an observer report', () => {
       return <div ref={measureRef} />
     }
 
-    act(() => { render(<Probe />) })
+    act(() => {
+      render(<Probe />)
+    })
 
     expect(onResize).toHaveBeenCalledWith(100, 50)
   })
@@ -791,14 +872,32 @@ describe('useMeasure border box vs content box', () => {
     savedObserver = globalThis.ResizeObserver
     savedRect = Element.prototype.getBoundingClientRect
     globalThis.ResizeObserver = class {
-      constructor(callback: ResizeObserverCallback) { report = callback }
-      observe(target: Element) { targets.add(target) }
-      unobserve(target: Element) { targets.delete(target) }
-      disconnect() { targets.clear() }
+      constructor(callback: ResizeObserverCallback) {
+        report = callback
+      }
+      observe(target: Element) {
+        targets.add(target)
+      }
+      unobserve(target: Element) {
+        targets.delete(target)
+      }
+      disconnect() {
+        targets.clear()
+      }
     }
     Element.prototype.getBoundingClientRect = function (this: HTMLElement) {
       const height = Number(this.getAttribute('data-border') ?? 0)
-      return { width: 100, height, top: 0, left: 0, right: 100, bottom: height, x: 0, y: 0, toJSON: () => ({}) }
+      return {
+        width: 100,
+        height,
+        top: 0,
+        left: 0,
+        right: 100,
+        bottom: height,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }
     }
   })
 
@@ -807,32 +906,45 @@ describe('useMeasure border box vs content box', () => {
     Element.prototype.getBoundingClientRect = savedRect
   })
 
-  const entryFor = (target: Element, content: number, border: number | null) => ({
-    target,
-    contentRect: { width: 100, height: content },
-    ...(border === null ? {} : { borderBoxSize: [{ inlineSize: 100, blockSize: border }] }),
-  }) as unknown as ResizeObserverEntry
+  const entryFor = (target: Element, content: number, border: number | null) =>
+    ({
+      target,
+      contentRect: { width: 100, height: content },
+      ...(border === null ? {} : { borderBoxSize: [{ inlineSize: 100, blockSize: border }] }),
+    }) as unknown as ResizeObserverEntry
 
   function Box({ border }: { border: number }) {
     const { measureRef, height } = useMeasure()
-    return <div ref={measureRef} data-border={border} data-testid="box">{height}</div>
+    return (
+      <div ref={measureRef} data-border={border} data-testid="box">
+        {height}
+      </div>
+    )
   }
 
   it('should keep the border box size when the observer reports an unchanged padded element', () => {
     let view!: ReturnType<typeof render>
-    act(() => { view = render(<Box border={72} />) })
+    act(() => {
+      view = render(<Box border={72} />)
+    })
     expect(view.getByTestId('box').textContent).toBe('72')
 
-    act(() => { for (const target of targets) report!([entryFor(target, 40, 72)], {} as ResizeObserver) })
+    act(() => {
+      for (const target of targets) report!([entryFor(target, 40, 72)], {} as ResizeObserver)
+    })
 
     expect(view.getByTestId('box').textContent).toBe('72')
   })
 
   it('should use contentRect when an entry has no border box size', () => {
     let view!: ReturnType<typeof render>
-    act(() => { view = render(<Box border={72} />) })
+    act(() => {
+      view = render(<Box border={72} />)
+    })
 
-    act(() => { for (const target of targets) report!([entryFor(target, 40, null)], {} as ResizeObserver) })
+    act(() => {
+      for (const target of targets) report!([entryFor(target, 40, null)], {} as ResizeObserver)
+    })
 
     expect(view.getByTestId('box').textContent).toBe('40')
   })
@@ -841,12 +953,18 @@ describe('useMeasure border box vs content box', () => {
     const seen: Array<[string | number, number, number]> = []
     function Many() {
       const { createMeasureRef, onMeasure } = useMeasureMany()
-      onMeasure((key, width, height) => { seen.push([key, width, height]) })
+      onMeasure((key, width, height) => {
+        seen.push([key, width, height])
+      })
       return <div ref={createMeasureRef('a')} data-border={72} />
     }
 
-    act(() => { render(<Many />) })
-    act(() => { for (const target of targets) report!([entryFor(target, 40, 72)], {} as ResizeObserver) })
+    act(() => {
+      render(<Many />)
+    })
+    act(() => {
+      for (const target of targets) report!([entryFor(target, 40, 72)], {} as ResizeObserver)
+    })
 
     expect(seen).toEqual([['a', 100, 72]])
   })

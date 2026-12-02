@@ -52,7 +52,14 @@ describe('VirtualMasonry render stability', () => {
   it('should settle after mount despite an inline getItemHeight', () => {
     let commits = 0
     act(() => {
-      render(<Masonry data={makeItems(10, 100)} onCommit={() => { commits++ }} />)
+      render(
+        <Masonry
+          data={makeItems(10, 100)}
+          onCommit={() => {
+            commits++
+          }}
+        />
+      )
     })
 
     expect(commits).toBeLessThanOrEqual(10)

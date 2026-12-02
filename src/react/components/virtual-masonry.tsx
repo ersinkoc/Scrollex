@@ -8,11 +8,7 @@ import {
   useCallback,
   type CSSProperties,
 } from 'react'
-import type {
-  VirtualMasonryProps,
-  VirtualListHandle,
-  MasonryRenderItemProps,
-} from '../../types.js'
+import type { VirtualMasonryProps, VirtualListHandle, MasonryRenderItemProps } from '../../types.js'
 import { useVirtualMasonry } from '../hooks/use-virtual-masonry.js'
 import { useKernelPlugins } from '../hooks/use-kernel-plugins.js'
 import { useLoadMoreWhenShort, callLoadMore } from '../hooks/use-load-more-when-short.js'
@@ -127,57 +123,73 @@ function VirtualMasonryInner<T>(
   }, [range.startIndex, range.endIndex, range.overscanStartIndex, range.overscanEndIndex]) // eslint-disable-line react-hooks/exhaustive-deps -- reports when the range changes, with the callbacks of that render
 
   // Imperative handle
-  useImperativeHandle(ref, () => ({
-    scrollTo: (offset, options) => scrollTo(offset, options),
-    scrollToIndex: (index, options) => scrollToIndex(index, options),
-    scrollToTop: (options) => scrollTo(0, options),
-    scrollToBottom: (options) => scrollTo(totalSize, options),
-    getScrollPosition: () => ({
-      scrollTop: containerRef.current?.scrollTop ?? 0,
-      scrollLeft: containerRef.current?.scrollLeft ?? 0,
+  useImperativeHandle(
+    ref,
+    () => ({
+      scrollTo: (offset, options) => scrollTo(offset, options),
+      scrollToIndex: (index, options) => scrollToIndex(index, options),
+      scrollToTop: (options) => scrollTo(0, options),
+      scrollToBottom: (options) => scrollTo(totalSize, options),
+      getScrollPosition: () => ({
+        scrollTop: containerRef.current?.scrollTop ?? 0,
+        scrollLeft: containerRef.current?.scrollLeft ?? 0,
+      }),
     }),
-  }), [scrollTo, scrollToIndex, totalSize])
+    [scrollTo, scrollToIndex, totalSize]
+  )
 
   // Call onScroll callback
-  const handleScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
-    const target = event.currentTarget
-    onScroll?.(target.scrollTop, target.scrollLeft)
-  }, [onScroll])
+  const handleScroll = useCallback(
+    (event: React.UIEvent<HTMLDivElement>) => {
+      const target = event.currentTarget
+      onScroll?.(target.scrollTop, target.scrollLeft)
+    },
+    [onScroll]
+  )
 
   // Handle infinite scroll
-  const handleScrollForInfinite = useCallback((event: React.UIEvent<HTMLDivElement>) => {
-    if (!onLoadMore || !hasMore || isLoading) return
+  const handleScrollForInfinite = useCallback(
+    (event: React.UIEvent<HTMLDivElement>) => {
+      if (!onLoadMore || !hasMore || isLoading) return
 
-    const target = event.currentTarget
-    const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight
+      const target = event.currentTarget
+      const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight
 
-    if (scrollBottom < threshold) {
-      callLoadMore(onLoadMore)
-    }
-  }, [onLoadMore, hasMore, isLoading, threshold])
+      if (scrollBottom < threshold) {
+        callLoadMore(onLoadMore)
+      }
+    },
+    [onLoadMore, hasMore, isLoading, threshold]
+  )
 
   // Container styles
-  const containerStyles: CSSProperties = useMemo(() => ({
-    height,
-    width,
-    overflow: 'auto',
-    position: 'relative',
-    contain: 'strict',
-    ...style,
-  }), [height, width, style])
+  const containerStyles: CSSProperties = useMemo(
+    () => ({
+      height,
+      width,
+      overflow: 'auto',
+      position: 'relative',
+      contain: 'strict',
+      ...style,
+    }),
+    [height, width, style]
+  )
 
   // Inner container styles
-  const innerContainerStyles: CSSProperties = useMemo(() => ({
-    height: totalSize,
-    width: '100%',
-    position: 'relative',
-    contain: 'size layout',
-    ...innerStyle,
-  }), [totalSize, innerStyle])
+  const innerContainerStyles: CSSProperties = useMemo(
+    () => ({
+      height: totalSize,
+      width: '100%',
+      position: 'relative',
+      contain: 'size layout',
+      ...innerStyle,
+    }),
+    [totalSize, innerStyle]
+  )
 
   // Create render item props
   const createRenderProps = useCallback(
-    (index: number, virtualItem: typeof virtualItems[0]): MasonryRenderItemProps<T> => {
+    (index: number, virtualItem: (typeof virtualItems)[0]): MasonryRenderItemProps<T> => {
       if (index >= data.length) {
         throw new Error(`[Scrollex] Item at index ${index} is out of range`)
       }
@@ -205,7 +217,8 @@ function VirtualMasonryInner<T>(
         index,
         style: itemStyles,
         measureRef: () => {}, // Masonry uses calculated heights
-        isVisible: virtualItem.end > scrollOffset && virtualItem.start < scrollOffset + viewportHeight,
+        isVisible:
+          virtualItem.end > scrollOffset && virtualItem.start < scrollOffset + viewportHeight,
         isScrolling,
         columnIndex,
         rowIndex: 0, // Not meaningful for masonry
@@ -220,12 +233,22 @@ function VirtualMasonryInner<T>(
   useKernelPlugins(kernel, plugins)
 
   // A list that does not overflow can't fire a scroll event, so ask for more data after layout
-  useLoadMoreWhenShort(containerRef, { count: data.length, totalSize, hasMore, isLoading, threshold, onLoadMore })
+  useLoadMoreWhenShort(containerRef, {
+    count: data.length,
+    totalSize,
+    hasMore,
+    isLoading,
+    threshold,
+    onLoadMore,
+  })
 
   // Context value
-  const contextValue = useMemo(() => ({
-    kernel,
-  }), [kernel])
+  const contextValue = useMemo(
+    () => ({
+      kernel,
+    }),
+    [kernel]
+  )
 
   return (
     <ScrollexContext.Provider value={contextValue}>

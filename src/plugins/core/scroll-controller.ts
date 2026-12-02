@@ -65,13 +65,8 @@ export interface ScrollControllerAPI {
  * @param options - Plugin options
  * @returns Plugin instance
  */
-export function scrollControllerPlugin(
-  options: ScrollControllerOptions = {}
-): Plugin {
-  const {
-    defaultDuration = 300,
-    defaultEasing = easings.easeInOut,
-  } = options
+export function scrollControllerPlugin(options: ScrollControllerOptions = {}): Plugin {
+  const { defaultDuration = 300, defaultEasing = easings.easeInOut } = options
 
   let kernel: Kernel | null = null
   let animationId: number | null = null
@@ -102,11 +97,7 @@ export function scrollControllerPlugin(
   /**
    * Animate scroll to a target offset.
    */
-  function animateScroll(
-    targetOffset: number,
-    duration: number,
-    easing: EasingFunction
-  ): void {
+  function animateScroll(targetOffset: number, duration: number, easing: EasingFunction): void {
     if (!kernel) return
 
     // Stop any existing animation
@@ -172,11 +163,7 @@ export function scrollControllerPlugin(
     scrollTo(offset: number, options: ScrollOptions = {}): void {
       if (!kernel) return
 
-      const {
-        behavior = 'auto',
-        duration = defaultDuration,
-        easing = defaultEasing,
-      } = options
+      const { behavior = 'auto', duration = defaultDuration, easing = defaultEasing } = options
 
       if (behavior === 'auto') {
         stopAnimation()
@@ -189,11 +176,7 @@ export function scrollControllerPlugin(
     scrollToIndex(index: number, options: ScrollToIndexOptions = {}): void {
       if (!kernel) return
 
-      const {
-        align = 'auto',
-        offset: additionalOffset = 0,
-        ...scrollOptions
-      } = options
+      const { align = 'auto', offset: additionalOffset = 0, ...scrollOptions } = options
 
       const itemOffset = kernel.getItemOffset(index)
       const itemSize = kernel.getCachedHeight(index) ?? kernel.getEstimatedHeight()
@@ -232,7 +215,10 @@ export function scrollControllerPlugin(
       }
 
       // Clamp to valid range
-      const maxScroll = Math.max(0, kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0) - viewportSize)
+      const maxScroll = Math.max(
+        0,
+        kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0) - viewportSize
+      )
       targetOffset = Math.max(0, Math.min(targetOffset + additionalOffset, maxScroll))
 
       api.scrollTo(targetOffset, scrollOptions)

@@ -15,8 +15,12 @@ describe('VirtualMasonry props', () => {
     Object.defineProperty(Element.prototype, 'clientHeight', { get: () => 400, configurable: true })
     // jsdom ignores scrollTop writes; record them
     Object.defineProperty(Element.prototype, 'scrollTop', {
-      get(this: Element) { return scrollTops.get(this) ?? 0 },
-      set(this: Element, value: number) { scrollTops.set(this, value) },
+      get(this: Element) {
+        return scrollTops.get(this) ?? 0
+      },
+      set(this: Element, value: number) {
+        scrollTops.set(this, value)
+      },
       configurable: true,
     })
   })
@@ -28,7 +32,8 @@ describe('VirtualMasonry props', () => {
   })
 
   const numbers = (n: number) => Array.from({ length: n }, (_, i) => i)
-  const containerOf = (view: ReturnType<typeof render>) => view.container.firstElementChild as HTMLElement
+  const containerOf = (view: ReturnType<typeof render>) =>
+    view.container.firstElementChild as HTMLElement
 
   it('should start at initialScrollOffset', () => {
     let view!: ReturnType<typeof render>
@@ -60,10 +65,14 @@ describe('VirtualMasonry props', () => {
       />
     )
     let view!: ReturnType<typeof render>
-    act(() => { view = render(masonry(500)) })
+    act(() => {
+      view = render(masonry(500))
+    })
     containerOf(view).scrollTop = 900
 
-    act(() => { view.rerender(masonry(800)) })
+    act(() => {
+      view.rerender(masonry(800))
+    })
 
     expect(containerOf(view).scrollTop).toBe(900)
   })
@@ -78,15 +87,23 @@ describe('VirtualMasonry props', () => {
         getItemHeight={() => 50}
         height={400}
         getItemKey={(index, items) => (items[index] as Row).id}
-        renderItem={({ item, style }) => <div data-testid={(item).id} style={style}>{(item).id}</div>}
+        renderItem={({ item, style }) => (
+          <div data-testid={item.id} style={style}>
+            {item.id}
+          </div>
+        )}
       />
     )
     let view!: ReturnType<typeof render>
-    act(() => { view = render(masonry(abc)) })
+    act(() => {
+      view = render(masonry(abc))
+    })
     const wrapperOf = (id: string) => view.getByTestId(id).parentElement
     const before = wrapperOf('a')
 
-    act(() => { view.rerender(masonry([{ id: 'z' }, ...abc])) })
+    act(() => {
+      view.rerender(masonry([{ id: 'z' }, ...abc]))
+    })
 
     expect(wrapperOf('a')).toBe(before)
   })
@@ -100,11 +117,17 @@ describe('VirtualMasonry props', () => {
         gap={10}
         getItemHeight={() => 50}
         height={400}
-        renderItem={({ item, style }) => <div data-testid={`i${item}`} style={style}>{item}</div>}
+        renderItem={({ item, style }) => (
+          <div data-testid={`i${item}`} style={style}>
+            {item}
+          </div>
+        )}
       />
     )
     let view!: ReturnType<typeof render>
-    act(() => { view = render(masonry('auto')) })
+    act(() => {
+      view = render(masonry('auto'))
+    })
 
     // floor((620 + 10) / (140 + 10)) = 4 columns of 147.5px
     expect(containerOf(view).getAttribute('aria-colcount')).toBe('4')

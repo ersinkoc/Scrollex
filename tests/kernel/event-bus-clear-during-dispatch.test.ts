@@ -3,7 +3,15 @@ import { EventBus } from '../../src/kernel/event-bus.js'
 import { createKernel } from '../../src/kernel/kernel.js'
 
 const scroll = () =>
-  ({ type: 'scroll', scrollTop: 0, scrollLeft: 0, deltaY: 0, deltaX: 0, direction: 'none', timestamp: 0 }) as const
+  ({
+    type: 'scroll',
+    scrollTop: 0,
+    scrollLeft: 0,
+    deltaY: 0,
+    deltaX: 0,
+    direction: 'none',
+    timestamp: 0,
+  }) as const
 
 describe('EventBus.clear() during dispatch', () => {
   it('does not call handlers that clear() removed while the event was being dispatched (like off() already does)', () => {

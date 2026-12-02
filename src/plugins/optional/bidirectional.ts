@@ -263,7 +263,9 @@ export function bidirectional(options: BidirectionalOptions = {}): Plugin {
       // Sticking follows where the reader is: a list that is about to be scrolled to the bottom sticks, anything
       // else only when it is at the bottom already (not a list that starts at the top, or a re-installed plugin
       // whose reader scrolled away)
-      isSticking = stickToBottom && ((initialPosition === 'bottom' && !positionedKernels.has(k)) || checkIsAtBottom())
+      isSticking =
+        stickToBottom &&
+        ((initialPosition === 'bottom' && !positionedKernels.has(k)) || checkIsAtBottom())
 
       // Initial scroll position (once per kernel, not on every re-install)
       if (initialPosition === 'bottom' && !positionedKernels.has(k)) {

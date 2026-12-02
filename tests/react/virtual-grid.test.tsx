@@ -19,7 +19,15 @@ describe('VirtualGrid', () => {
 
   const data = Array.from({ length: 20 }, (_, i) => i)
 
-  function Grid({ columns, itemHeight, gap = 0 }: { columns: number; itemHeight: number; gap?: number }) {
+  function Grid({
+    columns,
+    itemHeight,
+    gap = 0,
+  }: {
+    columns: number
+    itemHeight: number
+    gap?: number
+  }) {
     return (
       <VirtualGrid
         data={data}
@@ -71,7 +79,11 @@ describe('VirtualGrid', () => {
         itemHeight={50}
         height={400}
         getItemKey={(index, items) => (items[index] as Row).id}
-        renderItem={({ item, style }) => <div data-testid="cell" style={style}>{(item).id}</div>}
+        renderItem={({ item, style }) => (
+          <div data-testid="cell" style={style}>
+            {item.id}
+          </div>
+        )}
       />
     )
 
@@ -98,15 +110,23 @@ describe('VirtualGrid', () => {
         itemHeight={50}
         height={400}
         getItemKey={(index, items) => (items[index] as Row).id}
-        renderItem={({ item, style }) => <div data-testid={(item).id} style={style}>{(item).id}</div>}
+        renderItem={({ item, style }) => (
+          <div data-testid={item.id} style={style}>
+            {item.id}
+          </div>
+        )}
       />
     )
     let result!: ReturnType<typeof render>
-    act(() => { result = render(keyed(abc)) })
+    act(() => {
+      result = render(keyed(abc))
+    })
     const wrapperOf = (id: string) => result.getByTestId(id).parentElement
     const a = wrapperOf('a')
 
-    act(() => { result.rerender(keyed([abc[1]!, abc[0]!, abc[2]!, abc[3]!])) })
+    act(() => {
+      result.rerender(keyed([abc[1]!, abc[0]!, abc[2]!, abc[3]!]))
+    })
 
     expect(wrapperOf('a')).toBe(a)
   })
@@ -139,17 +159,24 @@ describe('VirtualGrid overscan', () => {
       renderItem={({ item, style }) => <div style={style}>{item}</div>}
     />
   )
-  const rendered = (view: ReturnType<typeof render>) => view.container.querySelectorAll('[data-index]').length
+  const rendered = (view: ReturnType<typeof render>) =>
+    view.container.querySelectorAll('[data-index]').length
 
   it('should apply a new overscan after mount', () => {
     let view!: ReturnType<typeof render>
-    act(() => { view = render(grid(0)) })
+    act(() => {
+      view = render(grid(0))
+    })
     expect(rendered(view)).toBe(27) // 9 rows x 3 columns
 
-    act(() => { view.rerender(grid(6)) })
+    act(() => {
+      view.rerender(grid(6))
+    })
     expect(rendered(view)).toBe(45)
 
-    act(() => { view.rerender(grid(1)) })
+    act(() => {
+      view.rerender(grid(1))
+    })
     expect(rendered(view)).toBe(30)
   })
 })
@@ -181,33 +208,46 @@ describe('VirtualGrid row count', () => {
       renderItem={({ item, style }) => <div style={style}>{item}</div>}
     />
   )
-  const rowCount = (view: ReturnType<typeof render>) => view.container.querySelector('[aria-rowcount]')!.getAttribute('aria-rowcount')
+  const rowCount = (view: ReturnType<typeof render>) =>
+    view.container.querySelector('[aria-rowcount]')!.getAttribute('aria-rowcount')
 
   it('should report the rows of the grid right after mounting', async () => {
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(grid(100)) })
+    await act(async () => {
+      view = render(grid(100))
+    })
 
     expect(rowCount(view)).toBe('25')
   })
 
   it('should follow the item count and the column count without lagging behind', async () => {
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(grid(101)) })
+    await act(async () => {
+      view = render(grid(101))
+    })
     expect(rowCount(view)).toBe('26')
 
-    await act(async () => { view.rerender(grid(120)) })
+    await act(async () => {
+      view.rerender(grid(120))
+    })
     expect(rowCount(view)).toBe('30')
 
-    await act(async () => { view.rerender(grid(120, 5)) })
+    await act(async () => {
+      view.rerender(grid(120, 5))
+    })
     expect(rowCount(view)).toBe('24')
 
-    await act(async () => { view.rerender(grid(0)) })
+    await act(async () => {
+      view.rerender(grid(0))
+    })
     expect(rowCount(view)).toBe('0')
   })
 
   it('should use the measured column count for automatic columns', async () => {
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(grid(100, 'auto')) })
+    await act(async () => {
+      view = render(grid(100, 'auto'))
+    })
 
     expect(rowCount(view)).toBe('25')
   })

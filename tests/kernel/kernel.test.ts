@@ -2,14 +2,16 @@ import { vi } from 'vitest'
 import { createKernel, createPlugin } from '../../src/kernel/kernel.js'
 import type { Plugin } from '../../src/types.js'
 
-function createMockContainer(options: {
-  clientWidth?: number
-  clientHeight?: number
-  scrollWidth?: number
-  scrollHeight?: number
-  scrollTop?: number
-  scrollLeft?: number
-} = {}): HTMLElement {
+function createMockContainer(
+  options: {
+    clientWidth?: number
+    clientHeight?: number
+    scrollWidth?: number
+    scrollHeight?: number
+    scrollTop?: number
+    scrollLeft?: number
+  } = {}
+): HTMLElement {
   const container = document.createElement('div')
 
   Object.defineProperties(container, {
@@ -264,7 +266,15 @@ describe('createKernel', () => {
       const handler = vi.fn()
 
       kernel.on('scroll', handler)
-      kernel.emit({ type: 'scroll', scrollTop: 100, scrollLeft: 0, deltaY: 0, deltaX: 0, direction: 'down', timestamp: Date.now() })
+      kernel.emit({
+        type: 'scroll',
+        scrollTop: 100,
+        scrollLeft: 0,
+        deltaY: 0,
+        deltaX: 0,
+        direction: 'down',
+        timestamp: Date.now(),
+      })
 
       expect(handler).toHaveBeenCalled()
     })
@@ -275,7 +285,15 @@ describe('createKernel', () => {
 
       kernel.on('scroll', handler)
       kernel.off('scroll', handler)
-      kernel.emit({ type: 'scroll', scrollTop: 100, scrollLeft: 0, deltaY: 0, deltaX: 0, direction: 'down', timestamp: Date.now() })
+      kernel.emit({
+        type: 'scroll',
+        scrollTop: 100,
+        scrollLeft: 0,
+        deltaY: 0,
+        deltaX: 0,
+        direction: 'down',
+        timestamp: Date.now(),
+      })
 
       expect(handler).not.toHaveBeenCalled()
     })
@@ -286,7 +304,15 @@ describe('createKernel', () => {
 
       const unsub = kernel.on('scroll', handler)
       unsub()
-      kernel.emit({ type: 'scroll', scrollTop: 100, scrollLeft: 0, deltaY: 0, deltaX: 0, direction: 'down', timestamp: Date.now() })
+      kernel.emit({
+        type: 'scroll',
+        scrollTop: 100,
+        scrollLeft: 0,
+        deltaY: 0,
+        deltaX: 0,
+        direction: 'down',
+        timestamp: Date.now(),
+      })
 
       expect(handler).not.toHaveBeenCalled()
     })
@@ -515,7 +541,11 @@ describe('createPlugin', () => {
 describe('createKernel horizontal scrolling', () => {
   it('should drive scrollLeft for scrollTo on a horizontal kernel', () => {
     const container = document.createElement('div')
-    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50, direction: 'horizontal' })
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 50,
+      direction: 'horizontal',
+    })
     kernel.attach(container)
 
     kernel.scrollTo(300)
@@ -526,7 +556,11 @@ describe('createKernel horizontal scrolling', () => {
 
   it('should drive scrollLeft for scrollToIndex on a horizontal kernel', () => {
     const container = document.createElement('div')
-    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50, direction: 'horizontal' })
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 50,
+      direction: 'horizontal',
+    })
     kernel.attach(container)
 
     kernel.scrollToIndex(20, { align: 'start' })
@@ -540,7 +574,14 @@ describe('kernel attach and installed plugins', () => {
   it('should tell plugins installed before attach about the viewport', () => {
     const kernel = createKernel({ itemCount: 10 })
     const onResize = vi.fn()
-    kernel.register({ name: 'probe', version: '1.0.0', type: 'optional', install: () => {}, uninstall: () => {}, hooks: { onResize } })
+    kernel.register({
+      name: 'probe',
+      version: '1.0.0',
+      type: 'optional',
+      install: () => {},
+      uninstall: () => {},
+      hooks: { onResize },
+    })
 
     kernel.attach(createMockContainer({ clientWidth: 320, clientHeight: 240 }))
 
@@ -567,7 +608,9 @@ describe('kernel attach and installed plugins', () => {
     const onResize = vi.fn()
     kernel.on('resize', onResize)
 
-    kernel.attach(createMockContainer({ clientWidth: 0, clientHeight: 0, scrollWidth: 0, scrollHeight: 0 }))
+    kernel.attach(
+      createMockContainer({ clientWidth: 0, clientHeight: 0, scrollWidth: 0, scrollHeight: 0 })
+    )
 
     expect(onResize).not.toHaveBeenCalled()
   })
@@ -616,7 +659,12 @@ describe('kernel layout changes that keep the visible range', () => {
 
 describe('kernel paddingStart', () => {
   function paddedKernel(paddingStart?: number) {
-    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50, overscan: 0, ...(paddingStart === undefined ? {} : { paddingStart }) })
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 50,
+      overscan: 0,
+      ...(paddingStart === undefined ? {} : { paddingStart }),
+    })
     const container = createMockContainer({ clientWidth: 300, clientHeight: 400 })
     kernel.attach(container)
     return { kernel, container }
@@ -674,7 +722,13 @@ describe('createKernel scroll request beyond the end', () => {
   it('should report the position the container really has', () => {
     let top = 0
     const el = document.createElement('div')
-    Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = Math.max(0, Math.min(4600, v)) }, configurable: true })
+    Object.defineProperty(el, 'scrollTop', {
+      get: () => top,
+      set: (v: number) => {
+        top = Math.max(0, Math.min(4600, v))
+      },
+      configurable: true,
+    })
     Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })
     Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
     const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50 })
@@ -742,7 +796,11 @@ describe('createKernel first visible range', () => {
     kernel.attach(container(600))
 
     expect(handler).toHaveBeenCalledTimes(1)
-    expect(handler.mock.calls[0]![0].range).toMatchObject({ startIndex: 0, endIndex: 0, overscanEndIndex: 0 })
+    expect(handler.mock.calls[0]![0].range).toMatchObject({
+      startIndex: 0,
+      endIndex: 0,
+      overscanEndIndex: 0,
+    })
     kernel.destroy()
   })
 
@@ -762,21 +820,37 @@ describe('createKernel first visible range', () => {
 
 describe('kernel scroll position offset and percentage', () => {
   function position(horizontal: boolean) {
-  const el = document.createElement('div')
-  let top = 0
-  let left = 0
-  Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = v }, configurable: true })
-  Object.defineProperty(el, 'scrollLeft', { get: () => left, set: (v: number) => { left = v }, configurable: true })
-  Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
-  Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })
-  const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 100, direction: horizontal ? 'horizontal' : 'vertical' })
-  kernel.attach(el)
-  // total 10000: scroll range 9600 (vertical) / 9700 (horizontal)
-  kernel.setScrollPosition(horizontal ? { scrollLeft: 4850 } : { scrollTop: 4800 })
-  const p = kernel.getScrollPosition()
-  kernel.destroy()
-  return p
-}
+    const el = document.createElement('div')
+    let top = 0
+    let left = 0
+    Object.defineProperty(el, 'scrollTop', {
+      get: () => top,
+      set: (v: number) => {
+        top = v
+      },
+      configurable: true,
+    })
+    Object.defineProperty(el, 'scrollLeft', {
+      get: () => left,
+      set: (v: number) => {
+        left = v
+      },
+      configurable: true,
+    })
+    Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
+    Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 100,
+      direction: horizontal ? 'horizontal' : 'vertical',
+    })
+    kernel.attach(el)
+    // total 10000: scroll range 9600 (vertical) / 9700 (horizontal)
+    kernel.setScrollPosition(horizontal ? { scrollLeft: 4850 } : { scrollTop: 4800 })
+    const p = kernel.getScrollPosition()
+    kernel.destroy()
+    return p
+  }
 
   it('should report the offset along the list axis and the fraction of the scroll range', () => {
     expect(position(false)).toMatchObject({ scrollTop: 4800, offset: 4800, percentage: 0.5 })

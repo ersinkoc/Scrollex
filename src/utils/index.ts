@@ -14,15 +14,7 @@ export { throttle, throttleRAF, throttleLeading } from './throttle.js'
 export { debounce, debounceLeading, debounceBoth } from './debounce.js'
 
 // RAF utilities
-export {
-  raf,
-  cancelRaf,
-  idle,
-  cancelIdle,
-  afterPaint,
-  RAFBatcher,
-  DOMBatcher,
-} from './raf.js'
+export { raf, cancelRaf, idle, cancelIdle, afterPaint, RAFBatcher, DOMBatcher } from './raf.js'
 
 // Scroll utilities
 export {

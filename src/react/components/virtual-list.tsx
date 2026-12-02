@@ -8,11 +8,7 @@ import {
   useCallback,
   type CSSProperties,
 } from 'react'
-import type {
-  VirtualListProps,
-  VirtualListHandle,
-  RenderItemProps,
-} from '../../types.js'
+import type { VirtualListProps, VirtualListHandle, RenderItemProps } from '../../types.js'
 import { useVirtualList } from '../hooks/use-virtual-list.js'
 import { useKernelPlugins } from '../hooks/use-kernel-plugins.js'
 import { useLoadMoreWhenShort, callLoadMore } from '../hooks/use-load-more-when-short.js'
@@ -88,7 +84,10 @@ function VirtualListInner<T>(
   const containerRef = useRef<HTMLDivElement>(null)
 
   // One function per itemHeight value: the kernel compares every item's size again when it gets a new one
-  const getItemHeight = useMemo(() => (itemHeight === 'auto' ? undefined : () => itemHeight), [itemHeight])
+  const getItemHeight = useMemo(
+    () => (itemHeight === 'auto' ? undefined : () => itemHeight),
+    [itemHeight]
+  )
 
   // Use virtual list hook
   const {
@@ -124,55 +123,72 @@ function VirtualListInner<T>(
   }, [range.startIndex, range.endIndex, range.overscanStartIndex, range.overscanEndIndex]) // eslint-disable-line react-hooks/exhaustive-deps -- reports when the range changes, with the callbacks of that render
 
   // Imperative handle
-  useImperativeHandle(ref, () => ({
-    scrollTo: (offset, options) => scrollTo(offset, options),
-    scrollToIndex: (index, options) => scrollToIndex(index, options),
-    scrollToTop: (options) => scrollTo(0, options),
-    scrollToBottom: (options) => scrollTo(totalSize, options),
-    getScrollPosition: () => ({
-      scrollTop: containerRef.current?.scrollTop ?? 0,
-      scrollLeft: containerRef.current?.scrollLeft ?? 0,
+  useImperativeHandle(
+    ref,
+    () => ({
+      scrollTo: (offset, options) => scrollTo(offset, options),
+      scrollToIndex: (index, options) => scrollToIndex(index, options),
+      scrollToTop: (options) => scrollTo(0, options),
+      scrollToBottom: (options) => scrollTo(totalSize, options),
+      getScrollPosition: () => ({
+        scrollTop: containerRef.current?.scrollTop ?? 0,
+        scrollLeft: containerRef.current?.scrollLeft ?? 0,
+      }),
     }),
-  }), [scrollTo, scrollToIndex, totalSize])
+    [scrollTo, scrollToIndex, totalSize]
+  )
 
   // Call onScroll callback
-  const handleScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
-    const target = event.currentTarget
-    onScroll?.(target.scrollTop, target.scrollLeft)
-  }, [onScroll])
+  const handleScroll = useCallback(
+    (event: React.UIEvent<HTMLDivElement>) => {
+      const target = event.currentTarget
+      onScroll?.(target.scrollTop, target.scrollLeft)
+    },
+    [onScroll]
+  )
 
   // Handle infinite scroll
-  const handleScrollForInfinite = useCallback((event: React.UIEvent<HTMLDivElement>) => {
-    if (!onLoadMore || !hasMore || isLoading) return
+  const handleScrollForInfinite = useCallback(
+    (event: React.UIEvent<HTMLDivElement>) => {
+      if (!onLoadMore || !hasMore || isLoading) return
 
-    const target = event.currentTarget
-    const distanceToEnd = direction === 'horizontal'
-      ? target.scrollWidth - target.scrollLeft - target.clientWidth
-      : target.scrollHeight - target.scrollTop - target.clientHeight
+      const target = event.currentTarget
+      const distanceToEnd =
+        direction === 'horizontal'
+          ? target.scrollWidth - target.scrollLeft - target.clientWidth
+          : target.scrollHeight - target.scrollTop - target.clientHeight
 
-    if (distanceToEnd < threshold) {
-      callLoadMore(onLoadMore)
-    }
-  }, [onLoadMore, hasMore, isLoading, threshold, direction])
+      if (distanceToEnd < threshold) {
+        callLoadMore(onLoadMore)
+      }
+    },
+    [onLoadMore, hasMore, isLoading, threshold, direction]
+  )
 
   // Container styles
-  const containerStyles: CSSProperties = useMemo(() => ({
-    height,
-    width,
-    overflow: 'auto',
-    position: 'relative',
-    contain: 'strict',
-    ...style,
-  }), [height, width, style])
+  const containerStyles: CSSProperties = useMemo(
+    () => ({
+      height,
+      width,
+      overflow: 'auto',
+      position: 'relative',
+      contain: 'strict',
+      ...style,
+    }),
+    [height, width, style]
+  )
 
   // Inner container styles
-  const innerContainerStyles: CSSProperties = useMemo(() => ({
-    height: direction === 'vertical' ? totalSize : '100%',
-    width: direction === 'horizontal' ? totalSize : '100%',
-    position: 'relative',
-    contain: 'size layout',
-    ...innerStyle,
-  }), [totalSize, direction, innerStyle])
+  const innerContainerStyles: CSSProperties = useMemo(
+    () => ({
+      height: direction === 'vertical' ? totalSize : '100%',
+      width: direction === 'horizontal' ? totalSize : '100%',
+      position: 'relative',
+      contain: 'size layout',
+      ...innerStyle,
+    }),
+    [totalSize, direction, innerStyle]
+  )
 
   // Create render item props
   const createRenderProps = useCallback(
@@ -194,9 +210,8 @@ function VirtualListInner<T>(
         // measure itself (the estimate until it is measured) and never grow
         width: direction === 'vertical' ? '100%' : itemHeight === 'auto' ? 'auto' : itemSize,
         height: direction === 'vertical' ? (itemHeight === 'auto' ? 'auto' : itemSize) : '100%',
-        transform: direction === 'vertical'
-          ? `translateY(${itemOffset}px)`
-          : `translateX(${itemOffset}px)`,
+        transform:
+          direction === 'vertical' ? `translateY(${itemOffset}px)` : `translateX(${itemOffset}px)`,
         willChange: 'transform',
         contain: 'layout style',
         ...itemStyle,
@@ -211,19 +226,40 @@ function VirtualListInner<T>(
         isScrolling,
       }
     },
-    [data, virtualItems, estimatedItemHeight, itemHeight, direction, itemStyle, measureElement, range, isScrolling]
+    [
+      data,
+      virtualItems,
+      estimatedItemHeight,
+      itemHeight,
+      direction,
+      itemStyle,
+      measureElement,
+      range,
+      isScrolling,
+    ]
   )
 
   // Install plugins from props on the live kernel
   useKernelPlugins(kernel, plugins)
 
   // A list that does not overflow can't fire a scroll event, so ask for more data after layout
-  useLoadMoreWhenShort(containerRef, { count: data.length, totalSize, hasMore, isLoading, threshold, horizontal: direction === 'horizontal', onLoadMore })
+  useLoadMoreWhenShort(containerRef, {
+    count: data.length,
+    totalSize,
+    hasMore,
+    isLoading,
+    threshold,
+    horizontal: direction === 'horizontal',
+    onLoadMore,
+  })
 
   // Context value
-  const contextValue = useMemo(() => ({
-    kernel,
-  }), [kernel])
+  const contextValue = useMemo(
+    () => ({
+      kernel,
+    }),
+    [kernel]
+  )
 
   return (
     <ScrollexContext.Provider value={contextValue}>

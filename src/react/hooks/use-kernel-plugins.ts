@@ -13,7 +13,10 @@ export function useKernelPlugins(kernel: Kernel, plugins: Plugin[]): void {
 
   useEffect(() => {
     const previous = registeredRef.current
-    if (previous.length === plugins.length && previous.every((plugin, i) => plugin === plugins[i])) {
+    if (
+      previous.length === plugins.length &&
+      previous.every((plugin, i) => plugin === plugins[i])
+    ) {
       return
     }
 
@@ -26,10 +29,13 @@ export function useKernelPlugins(kernel: Kernel, plugins: Plugin[]): void {
     registeredRef.current = plugins
   })
 
-  useEffect(() => () => {
-    for (const plugin of registeredRef.current) {
-      kernel.unregister(plugin.name)
-    }
-    registeredRef.current = []
-  }, [kernel])
+  useEffect(
+    () => () => {
+      for (const plugin of registeredRef.current) {
+        kernel.unregister(plugin.name)
+      }
+      registeredRef.current = []
+    },
+    [kernel]
+  )
 }

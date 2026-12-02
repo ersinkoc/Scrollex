@@ -7,20 +7,31 @@ import { easings } from '../../src/kernel/scroll-engine.js'
 import { scrollControllerPlugin } from '../../src/plugins/core/scroll-controller.js'
 import type { ScrollControllerAPI } from '../../src/plugins/core/scroll-controller.js'
 
-
 let frames: FrameRequestCallback[] = []
 const realRaf = globalThis.requestAnimationFrame
 beforeEach(() => {
   frames = []
   vi.spyOn(performance, 'now').mockImplementation(() => 1000)
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
+  globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
+    frames.push(cb)
+    return frames.length
+  }
 })
-afterEach(() => { vi.restoreAllMocks(); globalThis.requestAnimationFrame = realRaf })
+afterEach(() => {
+  vi.restoreAllMocks()
+  globalThis.requestAnimationFrame = realRaf
+})
 
 function container(start: number) {
   let top = start
   const el = document.createElement('div')
-  Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = v }, configurable: true })
+  Object.defineProperty(el, 'scrollTop', {
+    get: () => top,
+    set: (v: number) => {
+      top = v
+    },
+    configurable: true,
+  })
   Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })
   Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
   return { el, top: () => top }
@@ -35,7 +46,11 @@ function firstFrame(via: 'engine' | 'controller', frameTime: number): number {
   } else {
     const plugin = scrollControllerPlugin()
     kernel.register(plugin)
-    ;(plugin.api as ScrollControllerAPI).scrollTo(3000, { behavior: 'smooth', duration: 300, easing: easings.easeOut })
+    ;(plugin.api as ScrollControllerAPI).scrollTo(3000, {
+      behavior: 'smooth',
+      duration: 300,
+      easing: easings.easeOut,
+    })
   }
   const pending = frames.splice(0)
   pending.forEach((cb) => cb(frameTime))
@@ -43,7 +58,6 @@ function firstFrame(via: 'engine' | 'controller', frameTime: number): number {
   kernel.destroy()
   return result
 }
-
 
 describe('smooth scroll first frame', () => {
   it('should move forward when the frame is after the start (control)', () => {

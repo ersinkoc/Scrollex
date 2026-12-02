@@ -18,18 +18,15 @@ function firstKernelHandler(kernel: Kernel): (event: unknown) => void {
 }
 
 // Mock kernel
-function createMockKernel(options: {
-  itemCount?: number
-  scrollTop?: number
-  viewportHeight?: number
-  totalSize?: number
-} = {}): Kernel {
-  const {
-    itemCount = 100,
-    scrollTop = 0,
-    viewportHeight = 400,
-    totalSize = 5000,
-  } = options
+function createMockKernel(
+  options: {
+    itemCount?: number
+    scrollTop?: number
+    viewportHeight?: number
+    totalSize?: number
+  } = {}
+): Kernel {
+  const { itemCount = 100, scrollTop = 0, viewportHeight = 400, totalSize = 5000 } = options
 
   return {
     getItemCount: vi.fn(() => itemCount),
@@ -623,7 +620,16 @@ describe('debugPanel', () => {
 
 describe('debugPanel with a real kernel', () => {
   const kernelEvent = (type: string) => ({ type }) as unknown as KernelEvent
-  const kinds = ['scroll', 'scroll-start', 'scroll-end', 'visible-range-change', 'item-measured', 'resize', 'load-more', 'items-change']
+  const kinds = [
+    'scroll',
+    'scroll-start',
+    'scroll-end',
+    'visible-range-change',
+    'item-measured',
+    'resize',
+    'load-more',
+    'items-change',
+  ]
 
   it('should record every kernel event kind', () => {
     const kernel = createKernel({ itemCount: 10 })
@@ -669,14 +675,24 @@ describe('debugPanel with a real kernel', () => {
 })
 
 describe('debugPanel item counts', () => {
-  beforeEach(() => { vi.useFakeTimers() })
-  afterEach(() => { vi.useRealTimers() })
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   function setup(itemCount: number, scrollTop: number) {
     const el = document.createElement('div')
     Object.defineProperty(el, 'clientHeight', { get: () => 500, configurable: true })
     Object.defineProperty(el, 'clientWidth', { get: () => 400, configurable: true })
-    Object.defineProperty(el, 'scrollTop', { get: () => scrollTop, set: (v: number) => { scrollTop = v }, configurable: true })
+    Object.defineProperty(el, 'scrollTop', {
+      get: () => scrollTop,
+      set: (v: number) => {
+        scrollTop = v
+      },
+      configurable: true,
+    })
     const kernel = createKernel({ itemCount, estimatedItemHeight: 50, overscan: 2 })
     const renderer = listRendererPlugin()
     kernel.register(renderer)
@@ -712,17 +728,37 @@ describe('debugPanel item counts', () => {
 })
 
 describe('debugPanel scroll position stats', () => {
-  beforeEach(() => { vi.useFakeTimers() })
-  afterEach(() => { vi.useRealTimers() })
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
-  async function statsAt(scroll: number, options: { horizontal?: boolean; itemCount?: number } = {}) {
+  async function statsAt(
+    scroll: number,
+    options: { horizontal?: boolean; itemCount?: number } = {}
+  ) {
     const { horizontal = false, itemCount = 100 } = options
     const el = document.createElement('div')
     let offset = scroll
     Object.defineProperty(el, 'clientHeight', { get: () => 500, configurable: true })
-    Object.defineProperty(el, 'clientWidth', { get: () => (horizontal ? 500 : 400), configurable: true })
-    Object.defineProperty(el, horizontal ? 'scrollLeft' : 'scrollTop', { get: () => offset, set: (v: number) => { offset = v }, configurable: true })
-    const kernel = createKernel({ itemCount, estimatedItemHeight: 50, direction: horizontal ? 'horizontal' : 'vertical' })
+    Object.defineProperty(el, 'clientWidth', {
+      get: () => (horizontal ? 500 : 400),
+      configurable: true,
+    })
+    Object.defineProperty(el, horizontal ? 'scrollLeft' : 'scrollTop', {
+      get: () => offset,
+      set: (v: number) => {
+        offset = v
+      },
+      configurable: true,
+    })
+    const kernel = createKernel({
+      itemCount,
+      estimatedItemHeight: 50,
+      direction: horizontal ? 'horizontal' : 'vertical',
+    })
     const plugin = debugPanel({ enabled: true, statsUpdateInterval: 10 })
     kernel.register(plugin)
     kernel.attach(el)

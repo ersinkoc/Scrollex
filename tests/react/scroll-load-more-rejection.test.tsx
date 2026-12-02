@@ -12,23 +12,77 @@ import { VirtualMasonry } from '../../src/react/components/virtual-masonry.js'
 const proto = Element.prototype
 const names = ['clientWidth', 'clientHeight', 'scrollWidth', 'scrollHeight', 'scrollTop'] as const
 const saved: Record<string, PropertyDescriptor | undefined> = {}
-const dims: Record<string, number> = { clientWidth: 400, clientHeight: 600, scrollWidth: 400, scrollHeight: 5000, scrollTop: 0 }
+const dims: Record<string, number> = {
+  clientWidth: 400,
+  clientHeight: 600,
+  scrollWidth: 400,
+  scrollHeight: 5000,
+  scrollTop: 0,
+}
 beforeEach(() => {
-  Object.assign(dims, { clientWidth: 400, clientHeight: 600, scrollWidth: 400, scrollHeight: 5000, scrollTop: 0 })
+  Object.assign(dims, {
+    clientWidth: 400,
+    clientHeight: 600,
+    scrollWidth: 400,
+    scrollHeight: 5000,
+    scrollTop: 0,
+  })
   for (const k of names) {
     saved[k] = Object.getOwnPropertyDescriptor(proto, k)
-    Object.defineProperty(proto, k, { get: () => dims[k], set: (v: number) => { dims[k] = v }, configurable: true })
+    Object.defineProperty(proto, k, {
+      get: () => dims[k],
+      set: (v: number) => {
+        dims[k] = v
+      },
+      configurable: true,
+    })
   }
 })
-afterEach(() => { for (const k of names) { if (saved[k]) Object.defineProperty(proto, k, saved[k]); else delete (proto as any)[k] } })
+afterEach(() => {
+  for (const k of names) {
+    if (saved[k]) Object.defineProperty(proto, k, saved[k])
+    else delete (proto as any)[k]
+  }
+})
 
 const data = Array.from({ length: 200 }, (_, i) => i)
-const row = ({ item, style }: { item: number; style: React.CSSProperties }) => <div style={style}>{item}</div>
+const row = ({ item, style }: { item: number; style: React.CSSProperties }) => (
+  <div style={style}>{item}</div>
+)
 
 const cases = {
-  VirtualList: (onLoadMore: () => Promise<void>) => <VirtualList data={data} itemHeight={50} height={600} hasMore onLoadMore={onLoadMore} renderItem={row} />,
-  VirtualGrid: (onLoadMore: () => Promise<void>) => <VirtualGrid data={data} columns={2} itemHeight={50} height={600} hasMore onLoadMore={onLoadMore} renderItem={row} />,
-  VirtualMasonry: (onLoadMore: () => Promise<void>) => <VirtualMasonry data={data} columns={2} getItemHeight={() => 50} height={600} hasMore onLoadMore={onLoadMore} renderItem={row} />,
+  VirtualList: (onLoadMore: () => Promise<void>) => (
+    <VirtualList
+      data={data}
+      itemHeight={50}
+      height={600}
+      hasMore
+      onLoadMore={onLoadMore}
+      renderItem={row}
+    />
+  ),
+  VirtualGrid: (onLoadMore: () => Promise<void>) => (
+    <VirtualGrid
+      data={data}
+      columns={2}
+      itemHeight={50}
+      height={600}
+      hasMore
+      onLoadMore={onLoadMore}
+      renderItem={row}
+    />
+  ),
+  VirtualMasonry: (onLoadMore: () => Promise<void>) => (
+    <VirtualMasonry
+      data={data}
+      columns={2}
+      getItemHeight={() => 50}
+      height={600}
+      hasMore
+      onLoadMore={onLoadMore}
+      renderItem={row}
+    />
+  ),
 }
 
 for (const [name, make] of Object.entries(cases)) {
@@ -42,11 +96,16 @@ for (const [name, make] of Object.entries(cases)) {
     })
 
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(make(onLoadMore)) })
+    await act(async () => {
+      view = render(make(onLoadMore))
+    })
     expect(onLoadMore).not.toHaveBeenCalled() // the content overflows: no short-list load
 
     const scroller = view.container.firstElementChild as HTMLElement
-    await act(async () => { dims.scrollTop = 4500; fireEvent.scroll(scroller) })
+    await act(async () => {
+      dims.scrollTop = 4500
+      fireEvent.scroll(scroller)
+    })
     await act(async () => {})
 
     expect(onLoadMore).toHaveBeenCalled()

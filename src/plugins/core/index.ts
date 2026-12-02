@@ -9,12 +9,5 @@ export { scrollControllerPlugin, easings } from './scroll-controller.js'
 export type { ListRendererOptions, ListRendererAPI } from './list-renderer.js'
 export type { GridRendererOptions, GridRendererAPI } from './grid-renderer.js'
 export type { AutoMeasurerOptions, AutoMeasurerAPI } from './auto-measurer.js'
-export type {
-  InfiniteLoaderOptions,
-  InfiniteLoaderAPI,
-  LoadDirection,
-} from './infinite-loader.js'
-export type {
-  ScrollControllerOptions,
-  ScrollControllerAPI,
-} from './scroll-controller.js'
+export type { InfiniteLoaderOptions, InfiniteLoaderAPI, LoadDirection } from './infinite-loader.js'
+export type { ScrollControllerOptions, ScrollControllerAPI } from './scroll-controller.js'

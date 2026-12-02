@@ -29,10 +29,27 @@ function createMockKernel(): Kernel {
     attach: vi.fn(),
     detach: vi.fn(),
     destroy: vi.fn(),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     getTotalSize: vi.fn(() => 5000),
-    getViewport: vi.fn(() => ({ top: 0, left: 0, width: 300, height: 400, bottom: 400, right: 300 })),
+    getViewport: vi.fn(() => ({
+      top: 0,
+      left: 0,
+      width: 300,
+      height: 400,
+      bottom: 400,
+      right: 300,
+    })),
     scrollToIndex: vi.fn(),
     measureItem: vi.fn(),
     getCachedHeight: vi.fn(() => 50),
@@ -88,11 +105,14 @@ describe('scrollRestoration', () => {
 
     it('should restore position on mount by default', async () => {
       // Save a position first
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({
-        scrollTop: 200,
-        scrollLeft: 0,
-        timestamp: Date.now(),
-      }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({
+          scrollTop: 200,
+          scrollLeft: 0,
+          timestamp: Date.now(),
+        })
+      )
 
       const plugin = scrollRestoration({
         key: 'test-list',
@@ -108,11 +128,14 @@ describe('scrollRestoration', () => {
     })
 
     it('should not restore on mount if disabled', async () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({
-        scrollTop: 200,
-        scrollLeft: 0,
-        timestamp: Date.now(),
-      }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({
+          scrollTop: 200,
+          scrollLeft: 0,
+          timestamp: Date.now(),
+        })
+      )
 
       const plugin = scrollRestoration({
         key: 'test-list',
@@ -155,7 +178,10 @@ describe('scrollRestoration', () => {
     })
 
     it('should restore the saved position after an install, uninstall, install cycle', async () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({ scrollTop: 200, scrollLeft: 0, timestamp: Date.now() }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({ scrollTop: 200, scrollLeft: 0, timestamp: Date.now() })
+      )
 
       const plugin = scrollRestoration({ key: 'test-list' })
       plugin.install?.(kernel)
@@ -168,7 +194,10 @@ describe('scrollRestoration', () => {
     })
 
     it('should restore only once per kernel when the plugin is re-registered', async () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({ scrollTop: 200, scrollLeft: 0, timestamp: Date.now() }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({ scrollTop: 200, scrollLeft: 0, timestamp: Date.now() })
+      )
 
       const first = scrollRestoration({ key: 'test-list', saveOnUnmount: false })
       first.install?.(kernel)
@@ -183,8 +212,13 @@ describe('scrollRestoration', () => {
     })
 
     it('should restore scrollLeft for a horizontal kernel', async () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({ scrollTop: 0, scrollLeft: 300, timestamp: Date.now() }))
-      vi.mocked(kernel.getOptions).mockReturnValue({ direction: 'horizontal' } as ReturnType<Kernel['getOptions']>)
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({ scrollTop: 0, scrollLeft: 300, timestamp: Date.now() })
+      )
+      vi.mocked(kernel.getOptions).mockReturnValue({ direction: 'horizontal' } as ReturnType<
+        Kernel['getOptions']
+      >)
 
       const plugin = scrollRestoration({ key: 'test-list' })
       plugin.install?.(kernel)
@@ -204,10 +238,7 @@ describe('scrollRestoration', () => {
       plugin.install?.(kernel)
       plugin.api?.save()
 
-      expect(mockStorage.setItem).toHaveBeenCalledWith(
-        'scrollex:test-list',
-        expect.any(String)
-      )
+      expect(mockStorage.setItem).toHaveBeenCalledWith('scrollex:test-list', expect.any(String))
 
       const saved = JSON.parse(mockStorage.getItem('scrollex:test-list')!)
       expect(saved.scrollTop).toBe(500)
@@ -292,11 +323,14 @@ describe('scrollRestoration', () => {
 
   describe('restore', () => {
     it('should restore saved position', () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({
-        scrollTop: 300,
-        scrollLeft: 0,
-        timestamp: Date.now(),
-      }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({
+          scrollTop: 300,
+          scrollLeft: 0,
+          timestamp: Date.now(),
+        })
+      )
 
       const plugin = scrollRestoration({
         key: 'test-list',
@@ -323,12 +357,15 @@ describe('scrollRestoration', () => {
     })
 
     it('should restore focused index if available', () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({
-        scrollTop: 300,
-        scrollLeft: 0,
-        focusedIndex: 15,
-        timestamp: Date.now(),
-      }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({
+          scrollTop: 300,
+          scrollLeft: 0,
+          focusedIndex: 15,
+          timestamp: Date.now(),
+        })
+      )
 
       const keyboardNavPlugin = {
         api: {
@@ -350,11 +387,14 @@ describe('scrollRestoration', () => {
     })
 
     it('should not restore expired state', () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({
-        scrollTop: 300,
-        scrollLeft: 0,
-        timestamp: Date.now() - 10000, // 10 seconds ago
-      }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({
+          scrollTop: 300,
+          scrollLeft: 0,
+          timestamp: Date.now() - 10000, // 10 seconds ago
+        })
+      )
 
       const plugin = scrollRestoration({
         key: 'test-list',
@@ -371,11 +411,14 @@ describe('scrollRestoration', () => {
 
   describe('clear', () => {
     it('should clear saved position', () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({
-        scrollTop: 300,
-        scrollLeft: 0,
-        timestamp: Date.now(),
-      }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({
+          scrollTop: 300,
+          scrollLeft: 0,
+          timestamp: Date.now(),
+        })
+      )
 
       const plugin = scrollRestoration({
         key: 'test-list',
@@ -457,11 +500,14 @@ describe('scrollRestoration', () => {
 
   describe('hasSavedPosition', () => {
     it('should return true if position is saved', () => {
-      mockStorage.setItem('scrollex:test-list', JSON.stringify({
-        scrollTop: 300,
-        scrollLeft: 0,
-        timestamp: Date.now(),
-      }))
+      mockStorage.setItem(
+        'scrollex:test-list',
+        JSON.stringify({
+          scrollTop: 300,
+          scrollLeft: 0,
+          timestamp: Date.now(),
+        })
+      )
 
       const plugin = scrollRestoration({
         key: 'test-list',
@@ -521,8 +567,14 @@ describe('scrollRestoration key change on the same kernel', () => {
     vi.useFakeTimers()
     const storage = createMockStorage()
     vi.stubGlobal('sessionStorage', storage)
-    storage.setItem('scrollex:A', JSON.stringify({ scrollTop: 120, scrollLeft: 0, timestamp: Date.now() }))
-    storage.setItem('scrollex:B', JSON.stringify({ scrollTop: 300, scrollLeft: 0, timestamp: Date.now() }))
+    storage.setItem(
+      'scrollex:A',
+      JSON.stringify({ scrollTop: 120, scrollLeft: 0, timestamp: Date.now() })
+    )
+    storage.setItem(
+      'scrollex:B',
+      JSON.stringify({ scrollTop: 300, scrollLeft: 0, timestamp: Date.now() })
+    )
     const kernel = createMockKernel()
     const restored = () => (kernel.scrollTo as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])
 
@@ -552,19 +604,42 @@ describe('scrollRestoration when the data arrives after mount', () => {
   const realCancel = globalThis.cancelAnimationFrame
   beforeEach(() => {
     frames = []
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
-    globalThis.cancelAnimationFrame = ((id: number) => { frames[id - 1] = (() => {}) })
+    globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      frames.push(cb)
+      return frames.length
+    }
+    globalThis.cancelAnimationFrame = (id: number) => {
+      frames[id - 1] = () => {}
+    }
   })
-  afterEach(() => { globalThis.requestAnimationFrame = realRaf; globalThis.cancelAnimationFrame = realCancel })
-  const flush = () => { const f = frames.splice(0); f.forEach((cb) => cb(0)) }
+  afterEach(() => {
+    globalThis.requestAnimationFrame = realRaf
+    globalThis.cancelAnimationFrame = realCancel
+  })
+  const flush = () => {
+    const f = frames.splice(0)
+    f.forEach((cb) => cb(0))
+  }
 
   function scenario(itemsAtMount: number) {
-    const store = new Map<string, string>([['scrollex:k', JSON.stringify({ scrollTop: 1000, scrollLeft: 0, timestamp: Date.now() })]])
-    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
+    const store = new Map<string, string>([
+      ['scrollex:k', JSON.stringify({ scrollTop: 1000, scrollLeft: 0, timestamp: Date.now() })],
+    ])
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    }
     let top = 0
     const kernel = createKernel({ itemCount: itemsAtMount, estimatedItemHeight: 50, overscan: 0 })
     const el = document.createElement('div')
-    Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = Math.max(0, Math.min(v, Math.max(0, kernel.getTotalSize() - 400))) }, configurable: true })
+    Object.defineProperty(el, 'scrollTop', {
+      get: () => top,
+      set: (v: number) => {
+        top = Math.max(0, Math.min(v, Math.max(0, kernel.getTotalSize() - 400)))
+      },
+      configurable: true,
+    })
     Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })
     Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
     kernel.attach(el)
@@ -589,8 +664,14 @@ describe('scrollRestoration when the data arrives after mount', () => {
   })
 
   it('should not overwrite the saved position when the list is unmounted before its data arrived', () => {
-    const store = new Map<string, string>([['scrollex:k', JSON.stringify({ scrollTop: 1000, scrollLeft: 0, timestamp: Date.now() })]])
-    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
+    const store = new Map<string, string>([
+      ['scrollex:k', JSON.stringify({ scrollTop: 1000, scrollLeft: 0, timestamp: Date.now() })],
+    ])
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    }
     const kernel = createKernel({ itemCount: 0, estimatedItemHeight: 50, overscan: 0 })
     const el = document.createElement('div')
     Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })

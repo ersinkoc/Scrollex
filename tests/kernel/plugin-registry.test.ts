@@ -30,9 +30,26 @@ function createMockKernel(): Kernel {
     destroy: vi.fn(),
     getScrollPosition: vi.fn(() => ({ scrollTop: 0, scrollLeft: 0 })),
     setScrollPosition: vi.fn(),
-    getViewport: vi.fn(() => ({ top: 0, left: 0, width: 400, height: 600, bottom: 600, right: 400 })),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getViewport: vi.fn(() => ({
+      top: 0,
+      left: 0,
+      width: 400,
+      height: 600,
+      bottom: 600,
+      right: 400,
+    })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     getTotalSize: vi.fn(() => 5000),
     scrollTo: vi.fn(),
     scrollToIndex: vi.fn(),
@@ -103,25 +120,55 @@ describe('PluginRegistry', () => {
     })
 
     it('should throw when plugin name is not a string', () => {
-      const plugin = { name: 123, version: '1.0.0', type: 'core', install: vi.fn(), uninstall: vi.fn() }
+      const plugin = {
+        name: 123,
+        version: '1.0.0',
+        type: 'core',
+        install: vi.fn(),
+        uninstall: vi.fn(),
+      }
 
-      expect(() => registry.register(plugin as unknown as Plugin)).toThrow('[Scrollex] Plugin must have a name')
+      expect(() => registry.register(plugin as unknown as Plugin)).toThrow(
+        '[Scrollex] Plugin must have a name'
+      )
     })
 
     it('should throw when plugin has no version', () => {
-      const plugin = { name: 'test', version: '', type: 'core', install: vi.fn(), uninstall: vi.fn() }
+      const plugin = {
+        name: 'test',
+        version: '',
+        type: 'core',
+        install: vi.fn(),
+        uninstall: vi.fn(),
+      }
 
-      expect(() => registry.register(plugin as Plugin)).toThrow('[Scrollex] Plugin "test" must have a version')
+      expect(() => registry.register(plugin as Plugin)).toThrow(
+        '[Scrollex] Plugin "test" must have a version'
+      )
     })
 
     it('should throw when plugin version is not a string', () => {
-      const plugin = { name: 'test', version: 123, type: 'core', install: vi.fn(), uninstall: vi.fn() }
+      const plugin = {
+        name: 'test',
+        version: 123,
+        type: 'core',
+        install: vi.fn(),
+        uninstall: vi.fn(),
+      }
 
-      expect(() => registry.register(plugin as unknown as Plugin)).toThrow('[Scrollex] Plugin "test" must have a version')
+      expect(() => registry.register(plugin as unknown as Plugin)).toThrow(
+        '[Scrollex] Plugin "test" must have a version'
+      )
     })
 
     it('should throw when plugin has invalid type', () => {
-      const plugin = { name: 'test', version: '1.0.0', type: 'invalid', install: vi.fn(), uninstall: vi.fn() }
+      const plugin = {
+        name: 'test',
+        version: '1.0.0',
+        type: 'invalid',
+        install: vi.fn(),
+        uninstall: vi.fn(),
+      }
 
       expect(() => registry.register(plugin as unknown as Plugin)).toThrow(
         '[Scrollex] Plugin "test" type must be "core" or "optional"'
@@ -290,7 +337,15 @@ describe('PluginRegistry', () => {
       expect(kernel.on).toHaveBeenCalledWith('scroll', expect.any(Function))
 
       // Emit scroll event
-      const scrollEvent = { type: 'scroll', scrollTop: 100, scrollLeft: 0, deltaY: 10, deltaX: 0, direction: 'down', timestamp: Date.now() }
+      const scrollEvent = {
+        type: 'scroll',
+        scrollTop: 100,
+        scrollLeft: 0,
+        deltaY: 10,
+        deltaX: 0,
+        direction: 'down',
+        timestamp: Date.now(),
+      }
       ;(kernel.emit as unknown as (event: unknown) => void)(scrollEvent)
 
       expect(onScroll).toHaveBeenCalledWith(scrollEvent)
@@ -435,7 +490,15 @@ describe('PluginRegistry', () => {
       registry.register(createPlugin('plugin1', { hooks: { onScroll: onScroll1 } }))
       registry.register(createPlugin('plugin2', { hooks: { onScroll: onScroll2 } }))
 
-      const scrollEvent = { type: 'scroll', scrollTop: 100, scrollLeft: 0, deltaY: 10, deltaX: 0, direction: 'down', timestamp: Date.now() }
+      const scrollEvent = {
+        type: 'scroll',
+        scrollTop: 100,
+        scrollLeft: 0,
+        deltaY: 10,
+        deltaX: 0,
+        direction: 'down',
+        timestamp: Date.now(),
+      }
 
       registry.dispatchHook('onScroll', scrollEvent as any)
 
@@ -447,12 +510,22 @@ describe('PluginRegistry', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
       const error = new Error('Hook error')
-      const onScroll = vi.fn(() => { throw error })
+      const onScroll = vi.fn(() => {
+        throw error
+      })
       const plugin = createPlugin('test', { hooks: { onScroll } })
 
       registry.register(plugin)
 
-      const scrollEvent = { type: 'scroll', scrollTop: 100, scrollLeft: 0, deltaY: 10, deltaX: 0, direction: 'down', timestamp: Date.now() }
+      const scrollEvent = {
+        type: 'scroll',
+        scrollTop: 100,
+        scrollLeft: 0,
+        deltaY: 10,
+        deltaX: 0,
+        direction: 'down',
+        timestamp: Date.now(),
+      }
 
       registry.dispatchHook('onScroll', scrollEvent as any)
 
@@ -469,7 +542,15 @@ describe('PluginRegistry', () => {
       registry.register(createPlugin('plugin1'))
       registry.register(createPlugin('plugin2', { hooks: { onScroll } }))
 
-      const scrollEvent = { type: 'scroll', scrollTop: 100, scrollLeft: 0, deltaY: 10, deltaX: 0, direction: 'down', timestamp: Date.now() }
+      const scrollEvent = {
+        type: 'scroll',
+        scrollTop: 100,
+        scrollLeft: 0,
+        deltaY: 10,
+        deltaX: 0,
+        direction: 'down',
+        timestamp: Date.now(),
+      }
 
       registry.dispatchHook('onScroll', scrollEvent as any)
 
@@ -551,7 +632,11 @@ describe('PluginRegistry teardown with a throwing uninstall', () => {
     const kernel = createKernel()
     const firstUninstall = vi.fn()
     kernel.register(plugin('first', firstUninstall))
-    kernel.register(plugin('bad', () => { throw new Error('boom') }))
+    kernel.register(
+      plugin('bad', () => {
+        throw new Error('boom')
+      })
+    )
     const handler = vi.fn()
     kernel.on('scroll', handler)
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -567,7 +652,11 @@ describe('PluginRegistry teardown with a throwing uninstall', () => {
 
   it('should remove a plugin whose uninstall throws on direct unregister', () => {
     const registry = new PluginRegistry()
-    registry.register(plugin('bad', () => { throw new Error('boom') }))
+    registry.register(
+      plugin('bad', () => {
+        throw new Error('boom')
+      })
+    )
 
     expect(() => registry.unregister('bad')).toThrow('boom')
     expect(registry.has('bad')).toBe(false)

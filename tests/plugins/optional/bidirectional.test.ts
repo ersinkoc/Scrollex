@@ -5,18 +5,15 @@ import type { Kernel, ScrollEvent } from '../../../src/types.js'
 import type { BidirectionalAPI } from '../../../src/plugins/optional/bidirectional.js'
 
 // Mock kernel
-function createMockKernel(options: {
-  itemCount?: number
-  totalSize?: number
-  scrollTop?: number
-  viewportHeight?: number
-} = {}): Kernel {
-  const {
-    itemCount = 100,
-    totalSize = 5000,
-    scrollTop = 0,
-    viewportHeight = 400,
-  } = options
+function createMockKernel(
+  options: {
+    itemCount?: number
+    totalSize?: number
+    scrollTop?: number
+    viewportHeight?: number
+  } = {}
+): Kernel {
+  const { itemCount = 100, totalSize = 5000, scrollTop = 0, viewportHeight = 400 } = options
 
   let currentScrollTop = scrollTop
 
@@ -42,8 +39,18 @@ function createMockKernel(options: {
     attach: vi.fn(),
     detach: vi.fn(),
     destroy: vi.fn(),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     scrollToIndex: vi.fn(),
     measureItem: vi.fn(),
     getCachedHeight: vi.fn(() => 50),
@@ -464,8 +471,13 @@ describe('bidirectional sticking with a real kernel', () => {
 
   beforeEach(() => {
     queue = []
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
-    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
+    globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      queue.push(cb)
+      return queue.length
+    }
+    globalThis.cancelAnimationFrame = (id: number) => {
+      queue[id - 1] = null
+    }
   })
 
   afterEach(() => {
@@ -473,17 +485,37 @@ describe('bidirectional sticking with a real kernel', () => {
     globalThis.cancelAnimationFrame = realCancel
   })
 
-  const flush = () => { for (let i = 0; i < 4; i++) { const q = queue; queue = []; q.forEach((cb) => cb?.(0)) } }
+  const flush = () => {
+    for (let i = 0; i < 4; i++) {
+      const q = queue
+      queue = []
+      q.forEach((cb) => cb?.(0))
+    }
+  }
 
   function setup() {
     let top = 0
     const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50 })
     const el = document.createElement('div')
-    Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = Math.max(0, Math.min(Math.max(0, kernel.getTotalSize() - 200), v)) }, configurable: true })
+    Object.defineProperty(el, 'scrollTop', {
+      get: () => top,
+      set: (v: number) => {
+        top = Math.max(0, Math.min(Math.max(0, kernel.getTotalSize() - 200), v))
+      },
+      configurable: true,
+    })
     Object.defineProperty(el, 'clientHeight', { get: () => 200, configurable: true })
     Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
     kernel.attach(el)
-    return { kernel, scrollTop: () => top, scrollTo: (v: number) => { top = v; el.dispatchEvent(new Event('scroll')); flush() } }
+    return {
+      kernel,
+      scrollTop: () => top,
+      scrollTo: (v: number) => {
+        top = v
+        el.dispatchEvent(new Event('scroll'))
+        flush()
+      },
+    }
   }
 
   it('should stay at the top when items are appended to a list that starts at the top', () => {
@@ -532,28 +564,63 @@ describe('bidirectional on a horizontal list', () => {
   function setup(horizontal: boolean) {
     const tops = { top: 0, left: 0 }
     const el = document.createElement('div')
-    Object.defineProperty(el, 'scrollTop', { get: () => tops.top, set: (v: number) => { tops.top = v }, configurable: true })
-    Object.defineProperty(el, 'scrollLeft', { get: () => tops.left, set: (v: number) => { tops.left = v }, configurable: true })
+    Object.defineProperty(el, 'scrollTop', {
+      get: () => tops.top,
+      set: (v: number) => {
+        tops.top = v
+      },
+      configurable: true,
+    })
+    Object.defineProperty(el, 'scrollLeft', {
+      get: () => tops.left,
+      set: (v: number) => {
+        tops.left = v
+      },
+      configurable: true,
+    })
     Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
     Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })
     const loads: string[] = []
-    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 100, overscan: 0, direction: horizontal ? 'horizontal' : 'vertical' })
-    const plugin = bidirectional({ loadMoreThreshold: 200, onLoadMore: (d: string) => { loads.push(d) } })
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 100,
+      overscan: 0,
+      direction: horizontal ? 'horizontal' : 'vertical',
+    })
+    const plugin = bidirectional({
+      loadMoreThreshold: 200,
+      onLoadMore: (d: string) => {
+        loads.push(d)
+      },
+    })
     kernel.register(plugin)
     kernel.attach(el)
     return { kernel, el, tops, loads, api: plugin.api as BidirectionalAPI }
   }
-  const scrollEvent = (offset: number, horizontal: boolean) => ({ type: 'scroll', scrollTop: horizontal ? 0 : offset, scrollLeft: horizontal ? offset : 0, deltaY: 0, deltaX: 0, direction: 'none', timestamp: 0 }) as never
-  
+  const scrollEvent = (offset: number, horizontal: boolean) =>
+    ({
+      type: 'scroll',
+      scrollTop: horizontal ? 0 : offset,
+      scrollLeft: horizontal ? offset : 0,
+      deltaY: 0,
+      deltaX: 0,
+      direction: 'none',
+      timestamp: 0,
+    }) as never
+
   function run(horizontal: boolean) {
     const s = setup(horizontal)
     s.kernel.emit(scrollEvent(5000, horizontal))
     const middleLoads = [...s.loads]
     // at the end: total 10000, viewport 300 (horizontal) / 400 (vertical)
-    if (horizontal) s.tops.left = 9700; else s.tops.top = 9600
-    s.kernel.setScrollPosition(horizontal ? { scrollLeft: horizontal ? 9700 : 0 } : { scrollTop: 9600 })
+    if (horizontal) s.tops.left = 9700
+    else s.tops.top = 9600
+    s.kernel.setScrollPosition(
+      horizontal ? { scrollLeft: horizontal ? 9700 : 0 } : { scrollTop: 9600 }
+    )
     const atEnd = s.api.isAtBottom()
-    s.tops.top = 0; s.tops.left = 0
+    s.tops.top = 0
+    s.tops.left = 0
     s.kernel.setScrollPosition({ scrollTop: 0, scrollLeft: 0 })
     s.api.adjustForPrepend(200)
     const moved = horizontal ? s.tops.left : s.tops.top

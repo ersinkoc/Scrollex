@@ -134,7 +134,9 @@ export function masonryRenderer(options: MasonryRendererOptions): Plugin {
     }
 
     // A column's height ends with its last item: the gap added after every item is not part of it (an empty column is 0)
-    columnHeights = columnHeights.map((height, column) => ((itemsInColumn[column] ?? 0) > 0 ? height - gap : 0))
+    columnHeights = columnHeights.map((height, column) =>
+      (itemsInColumn[column] ?? 0) > 0 ? height - gap : 0
+    )
     totalHeight = Math.max(...columnHeights, 0)
   }
 

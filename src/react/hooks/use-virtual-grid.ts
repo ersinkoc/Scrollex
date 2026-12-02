@@ -104,7 +104,9 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
     overscanStartIndex: 0,
     overscanEndIndex: 0,
   })
-  const [columnCount, setColumnCount] = useState(typeof columns === 'number' ? normalizeColumnCount(columns) : 1)
+  const [columnCount, setColumnCount] = useState(
+    typeof columns === 'number' ? normalizeColumnCount(columns) : 1
+  )
   const [columnWidth, setColumnWidth] = useState(0)
 
   // Grid renderer plugin ref
@@ -117,16 +119,22 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
    * Publish items and the range they cover. The kernel's own range counts items as rows, so it is
    * not used for grids.
    */
-  const publishItems = useCallback((items: VirtualItem[]) => {
-    setVirtualItems(items)
-    setRange(getItemsRange(items, kernel.getScrollPosition().scrollTop, kernel.getViewport().height))
+  const publishItems = useCallback(
+    (items: VirtualItem[]) => {
+      setVirtualItems(items)
+      setRange(
+        getItemsRange(items, kernel.getScrollPosition().scrollTop, kernel.getViewport().height)
+      )
 
-    // Plugins run on this kernel: let its total size be the grid's (its items are cells, not rows)
-    // (the kernel's own count: this callback is also held by listeners that were subscribed once, with an old `count`)
-    const api = gridRendererRef.current
-    const itemCount = kernel.getItemCount()
-    if (api && itemCount > 0) kernel.configure({ estimatedItemHeight: api.getTotalHeight() / itemCount })
-  }, [kernel])
+      // Plugins run on this kernel: let its total size be the grid's (its items are cells, not rows)
+      // (the kernel's own count: this callback is also held by listeners that were subscribed once, with an old `count`)
+      const api = gridRendererRef.current
+      const itemCount = kernel.getItemCount()
+      if (api && itemCount > 0)
+        kernel.configure({ estimatedItemHeight: api.getTotalHeight() / itemCount })
+    },
+    [kernel]
+  )
 
   // Register grid renderer plugin; re-register when layout options change
   useEffect(() => {
@@ -136,7 +144,8 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
       rowHeight,
       gap: { x: gapX, y: gapY },
       getItemKey: (index) => getItemKeyRef.current(index),
-      getContainerWidth: () => (containerRef.current ? getContentWidth(containerRef.current) : undefined),
+      getContainerWidth: () =>
+        containerRef.current ? getContentWidth(containerRef.current) : undefined,
     })
     kernel.register(plugin)
     const api = plugin.api as GridRendererAPI
@@ -290,24 +299,15 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
   )
 
   // Measurement methods (not typically used for fixed grid)
-  const measureElement = useCallback(
-    (_index: number, _element: HTMLElement | null) => {
-      // Grid uses fixed heights, no measurement needed
-    },
-    []
-  )
+  const measureElement = useCallback((_index: number, _element: HTMLElement | null) => {
+    // Grid uses fixed heights, no measurement needed
+  }, [])
 
-  const getMeasurement = useCallback(
-    (_index: number) => rowHeight,
-    [rowHeight]
-  )
+  const getMeasurement = useCallback((_index: number) => rowHeight, [rowHeight])
 
-  const invalidateMeasurement = useCallback(
-    (_index: number) => {
-      // No-op for fixed grid
-    },
-    []
-  )
+  const invalidateMeasurement = useCallback((_index: number) => {
+    // No-op for fixed grid
+  }, [])
 
   const invalidateAllMeasurements = useCallback(() => {
     // No-op for fixed grid
@@ -322,7 +322,12 @@ export function useVirtualGrid(options: UseVirtualGridOptions): UseVirtualGridRe
   // scrollable range, so applying it before the layout ran would lose it). The first mount only: a later change
   // of the value must not move the reader; a value that only becomes known after mount (a restored one) counts.
   useEffect(() => {
-    if (initialOffset > 0 && totalSize > 0 && !initialOffsetAppliedRef.current && containerRef.current) {
+    if (
+      initialOffset > 0 &&
+      totalSize > 0 &&
+      !initialOffsetAppliedRef.current &&
+      containerRef.current
+    ) {
       initialOffsetAppliedRef.current = true
       kernel.scrollTo(initialOffset)
     }

@@ -27,10 +27,27 @@ function createMockKernel(items = testItems): Kernel {
     detach: vi.fn(),
     destroy: vi.fn(),
     getScrollPosition: vi.fn(() => ({ scrollTop: 0, scrollLeft: 0 })),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     getTotalSize: vi.fn(() => items.length * 50),
-    getViewport: vi.fn(() => ({ top: 0, left: 0, width: 300, height: 400, bottom: 400, right: 300 })),
+    getViewport: vi.fn(() => ({
+      top: 0,
+      left: 0,
+      width: 300,
+      height: 400,
+      bottom: 400,
+      right: 300,
+    })),
     scrollTo: vi.fn(),
     measureItem: vi.fn(),
     getCachedHeight: vi.fn(() => 50),
@@ -351,11 +368,7 @@ describe('stickyHeaders', () => {
       expect(plugin.api?.getHeaderIndices()).toEqual([0, 3, 6])
 
       // Simulate items change - add more items
-      items = [
-        ...testItems,
-        { type: 'header', groupId: 'D' },
-        { type: 'item', groupId: 'D' },
-      ]
+      items = [...testItems, { type: 'header', groupId: 'D' }, { type: 'item', groupId: 'D' }]
       ;(kernel.getItemCount as ReturnType<typeof vi.fn>).mockReturnValue(items.length)
 
       plugin.hooks?.onItemsChange?.(items.length, testItems.length)
@@ -401,20 +414,43 @@ describe('stickyHeaders', () => {
 
 describe('stickyHeaders on a horizontal list', () => {
   function currentAt(horizontal: boolean, offset: number): number | null {
-  const el = document.createElement('div')
-  let pos = 0
-  Object.defineProperty(el, horizontal ? 'scrollLeft' : 'scrollTop', { get: () => pos, set: (v: number) => { pos = v }, configurable: true })
-  Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
-  Object.defineProperty(el, 'clientHeight', { get: () => 300, configurable: true })
-  const kernel = createKernel({ itemCount: 20, estimatedItemHeight: 40, overscan: 0, direction: horizontal ? 'horizontal' : 'vertical' })
-  const plugin = stickyHeaders({ headerHeight: 40, isHeader: (i) => i % 5 === 0, getGroupId: (i) => String(Math.floor(i / 5)) })
-  kernel.register(plugin)
-  kernel.attach(el)
-  kernel.emit({ type: 'scroll', scrollTop: horizontal ? 0 : offset, scrollLeft: horizontal ? offset : 0, deltaY: 0, deltaX: 0, direction: 'none', timestamp: 0 } as never)
-  const current = (plugin.api as StickyHeadersAPI).getCurrentStickyHeader()
-  kernel.destroy()
-  return current
-}
+    const el = document.createElement('div')
+    let pos = 0
+    Object.defineProperty(el, horizontal ? 'scrollLeft' : 'scrollTop', {
+      get: () => pos,
+      set: (v: number) => {
+        pos = v
+      },
+      configurable: true,
+    })
+    Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
+    Object.defineProperty(el, 'clientHeight', { get: () => 300, configurable: true })
+    const kernel = createKernel({
+      itemCount: 20,
+      estimatedItemHeight: 40,
+      overscan: 0,
+      direction: horizontal ? 'horizontal' : 'vertical',
+    })
+    const plugin = stickyHeaders({
+      headerHeight: 40,
+      isHeader: (i) => i % 5 === 0,
+      getGroupId: (i) => String(Math.floor(i / 5)),
+    })
+    kernel.register(plugin)
+    kernel.attach(el)
+    kernel.emit({
+      type: 'scroll',
+      scrollTop: horizontal ? 0 : offset,
+      scrollLeft: horizontal ? offset : 0,
+      deltaY: 0,
+      deltaX: 0,
+      direction: 'none',
+      timestamp: 0,
+    } as never)
+    const current = (plugin.api as StickyHeadersAPI).getCurrentStickyHeader()
+    kernel.destroy()
+    return current
+  }
 
   it('should track the headers by scrollTop in a vertical list (control)', () => {
     expect([currentAt(false, 0), currentAt(false, 300), currentAt(false, 450)]).toEqual([0, 5, 10])

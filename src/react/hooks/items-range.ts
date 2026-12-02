@@ -4,7 +4,11 @@ import type { VirtualItem, Range } from '../../types.js'
  * Derive the range covered by rendered items (overscan) and by the viewport (visible).
  * Items must be in ascending index order.
  */
-export function getItemsRange(items: VirtualItem[], scrollTop: number, viewportHeight: number): Range {
+export function getItemsRange(
+  items: VirtualItem[],
+  scrollTop: number,
+  viewportHeight: number
+): Range {
   if (items.length === 0) {
     return { startIndex: 0, endIndex: 0, overscanStartIndex: 0, overscanEndIndex: 0 }
   }
@@ -23,7 +27,12 @@ export function getItemsRange(items: VirtualItem[], scrollTop: number, viewportH
   }
 
   return startIndex === -1
-    ? { startIndex: overscanStartIndex, endIndex: overscanEndIndex, overscanStartIndex, overscanEndIndex }
+    ? {
+        startIndex: overscanStartIndex,
+        endIndex: overscanEndIndex,
+        overscanStartIndex,
+        overscanEndIndex,
+      }
     : { startIndex, endIndex, overscanStartIndex, overscanEndIndex }
 }
 

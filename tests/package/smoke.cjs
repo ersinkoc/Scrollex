@@ -21,11 +21,19 @@ const html = renderToString(
     height: 200,
     getItemHeight: () => 40,
     renderItem: ({ item, style }) => createElement('div', { style }, String(item)),
-  }),
+  })
 )
 assert.ok(html.length > 0)
 
-for (const name of ['keyboardNav', 'stickyHeaders', 'scrollRestoration', 'bidirectional', 'dragToReorder', 'debugPanel', 'masonryRenderer']) {
+for (const name of [
+  'keyboardNav',
+  'stickyHeaders',
+  'scrollRestoration',
+  'bidirectional',
+  'dragToReorder',
+  'debugPanel',
+  'masonryRenderer',
+]) {
   assert.equal(typeof plugins[name], 'function', name)
 }
 

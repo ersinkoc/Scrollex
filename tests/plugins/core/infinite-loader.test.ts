@@ -1,19 +1,21 @@
 import { vi } from 'vitest'
-import { infiniteLoaderPlugin, type LoadDirection, type InfiniteLoaderAPI } from '../../../src/plugins/core/infinite-loader.js'
+import {
+  infiniteLoaderPlugin,
+  type LoadDirection,
+  type InfiniteLoaderAPI,
+} from '../../../src/plugins/core/infinite-loader.js'
 import { createKernel } from '../../../src/kernel/kernel.js'
 import type { Kernel, ScrollEvent, Range } from '../../../src/types.js'
 
 // Mock kernel
-function createMockKernel(options: {
-  itemCount?: number
-  viewportHeight?: number
-  totalSize?: number
-} = {}): Kernel {
-  const {
-    itemCount = 100,
-    viewportHeight = 400,
-    totalSize = 5000,
-  } = options
+function createMockKernel(
+  options: {
+    itemCount?: number
+    viewportHeight?: number
+    totalSize?: number
+  } = {}
+): Kernel {
+  const { itemCount = 100, viewportHeight = 400, totalSize = 5000 } = options
 
   return {
     getItemCount: vi.fn(() => itemCount),
@@ -32,8 +34,18 @@ function createMockKernel(options: {
     detach: vi.fn(),
     destroy: vi.fn(),
     getScrollPosition: vi.fn(() => ({ scrollTop: 0, scrollLeft: 0 })),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     scrollTo: vi.fn(),
     scrollToIndex: vi.fn(),
     measureItem: vi.fn(),
@@ -508,8 +520,18 @@ describe('infiniteLoaderPlugin', () => {
 describe('infiniteLoaderPlugin superseded loads', () => {
   function setup() {
     const resolvers: Array<() => void> = []
-    const onLoadMore = vi.fn(() => new Promise<void>((resolve) => { resolvers.push(resolve) }))
-    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50, overscan: 0, direction: 'vertical' })
+    const onLoadMore = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolvers.push(resolve)
+        })
+    )
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 50,
+      overscan: 0,
+      direction: 'vertical',
+    })
     const plugin = infiniteLoaderPlugin({ onLoadMore })
     kernel.register(plugin)
     return { kernel, plugin, api: plugin.api as InfiniteLoaderAPI, onLoadMore, resolvers }
@@ -559,8 +581,18 @@ describe('infiniteLoaderPlugin created again for the same kernel', () => {
 
   function setup() {
     const resolvers: Array<() => void> = []
-    const onLoadMore = vi.fn(() => new Promise<void>((resolve) => { resolvers.push(resolve) }))
-    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50, overscan: 0, direction: 'vertical' })
+    const onLoadMore = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolvers.push(resolve)
+        })
+    )
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 50,
+      overscan: 0,
+      direction: 'vertical',
+    })
     return { kernel, resolvers, onLoadMore }
   }
 
@@ -624,8 +656,20 @@ describe('infiniteLoaderPlugin scroll check debounce', () => {
     // thresholdItems -1: the visible-range check can never fire, only the pixel check is under test
     const plugin = infiniteLoaderPlugin({ threshold: 200, thresholdItems: -1, onLoadMore })
     kernel.register(plugin)
-    const scroll = (scrollTop: number) => kernel.emit({ type: 'scroll', scrollTop, scrollLeft: 0, deltaY: 0, deltaX: 0, direction: 'down', timestamp: now })
-    const wait = (ms: number) => { now += ms; vi.advanceTimersByTime(ms) }
+    const scroll = (scrollTop: number) =>
+      kernel.emit({
+        type: 'scroll',
+        scrollTop,
+        scrollLeft: 0,
+        deltaY: 0,
+        deltaX: 0,
+        direction: 'down',
+        timestamp: now,
+      })
+    const wait = (ms: number) => {
+      now += ms
+      vi.advanceTimersByTime(ms)
+    }
     return { kernel, onLoadMore, scroll, wait, api: plugin.api as InfiniteLoaderAPI }
   }
 
@@ -703,11 +747,33 @@ describe('infiniteLoaderPlugin on a horizontal list', () => {
     Object.defineProperty(container, 'clientWidth', { get: () => 300, configurable: true })
     Object.defineProperty(container, 'clientHeight', { get: () => 400, configurable: true })
     const calls: LoadDirection[] = []
-    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 100, overscan: 0, direction: horizontal ? 'horizontal' : 'vertical' })
-    kernel.register(infiniteLoaderPlugin({ direction: 'both', threshold: 200, thresholdItems: -1, onLoadMore: (d) => { calls.push(d) } }))
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 100,
+      overscan: 0,
+      direction: horizontal ? 'horizontal' : 'vertical',
+    })
+    kernel.register(
+      infiniteLoaderPlugin({
+        direction: 'both',
+        threshold: 200,
+        thresholdItems: -1,
+        onLoadMore: (d) => {
+          calls.push(d)
+        },
+      })
+    )
     kernel.attach(container)
     vi.advanceTimersByTime(1000)
-    kernel.emit({ type: 'scroll', scrollTop: horizontal ? 0 : offset, scrollLeft: horizontal ? offset : 0, deltaY: 0, deltaX: 0, direction: 'none', timestamp: 0 })
+    kernel.emit({
+      type: 'scroll',
+      scrollTop: horizontal ? 0 : offset,
+      scrollLeft: horizontal ? offset : 0,
+      deltaY: 0,
+      deltaX: 0,
+      direction: 'none',
+      timestamp: 0,
+    })
     kernel.destroy()
     vi.useRealTimers()
     return calls

@@ -59,7 +59,7 @@ export function useScrollexRequired(): Kernel {
   if (!context) {
     throw new Error(
       '[Scrollex] useScrollexRequired must be used within a Scrollex component. ' +
-      'Make sure you are rendering this component inside VirtualList, VirtualGrid, or VirtualMasonry.'
+        'Make sure you are rendering this component inside VirtualList, VirtualGrid, or VirtualMasonry.'
     )
   }
 

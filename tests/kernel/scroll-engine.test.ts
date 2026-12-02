@@ -481,8 +481,20 @@ describe('ScrollEngine position cache vs the container', () => {
     let top = 0
     let left = 0
     const el = document.createElement('div')
-    Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = Math.max(0, Math.min(maxTop, v)) }, configurable: true })
-    Object.defineProperty(el, 'scrollLeft', { get: () => left, set: (v: number) => { left = Math.max(0, Math.min(maxLeft, v)) }, configurable: true })
+    Object.defineProperty(el, 'scrollTop', {
+      get: () => top,
+      set: (v: number) => {
+        top = Math.max(0, Math.min(maxTop, v))
+      },
+      configurable: true,
+    })
+    Object.defineProperty(el, 'scrollLeft', {
+      get: () => left,
+      set: (v: number) => {
+        left = Math.max(0, Math.min(maxLeft, v))
+      },
+      configurable: true,
+    })
     return el
   }
 

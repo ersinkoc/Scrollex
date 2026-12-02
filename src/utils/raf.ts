@@ -34,10 +34,7 @@ export function cancelRaf(id: number): void {
  * @param options - Options including timeout
  * @returns Request ID for cancellation
  */
-export function idle(
-  callback: IdleRequestCallback,
-  options?: IdleRequestOptions
-): number {
+export function idle(callback: IdleRequestCallback, options?: IdleRequestOptions): number {
   if (typeof requestIdleCallback !== 'undefined') {
     return requestIdleCallback(callback, options)
   }

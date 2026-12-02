@@ -2,7 +2,13 @@
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { VirtualList, VirtualGrid, createKernel, infiniteLoaderPlugin, listRendererPlugin } from '@oxog/scrollex'
+import {
+  VirtualList,
+  VirtualGrid,
+  createKernel,
+  infiniteLoaderPlugin,
+  listRendererPlugin,
+} from '@oxog/scrollex'
 import * as plugins from '@oxog/scrollex/plugins'
 
 // Both entry points hand out the same core plugins (one shared chunk, one copy of their module state)
@@ -15,7 +21,7 @@ assert.equal(kernel.getTotalSize(), 2000)
 assert.equal(kernel.getItemOffset(10), 200)
 assert.deepEqual(
   { offset: kernel.getScrollPosition().offset, percentage: kernel.getScrollPosition().percentage },
-  { offset: 0, percentage: 0 },
+  { offset: 0, percentage: 0 }
 )
 kernel.destroy()
 
@@ -27,7 +33,7 @@ const html = renderToString(
     itemHeight: 30,
     height: 300,
     renderItem: ({ item, style }) => createElement('div', { style }, item),
-  }),
+  })
 )
 assert.match(html, /role="listbox"|<div/)
 const grid = renderToString(
@@ -37,7 +43,7 @@ const grid = renderToString(
     columns: 3,
     height: 300,
     renderItem: ({ item, style }) => createElement('div', { style }, item),
-  }),
+  })
 )
 assert.ok(grid.length > 0)
 

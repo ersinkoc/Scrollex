@@ -84,7 +84,8 @@ export function DebugPanelOverlay({
 
   const themeStyles = useMemo((): React.CSSProperties => {
     // matchMedia is missing when rendering on a server and in some test / legacy environments
-    const prefersDark = typeof window !== 'undefined' &&
+    const prefersDark =
+      typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-color-scheme: dark)').matches
     const isDark = options.theme === 'dark' || (options.theme === 'auto' && prefersDark)
@@ -102,9 +103,12 @@ export function DebugPanelOverlay({
         }
   }, [options.theme])
 
-  const handleTabClick = useCallback((tab: DebugPanelTab) => {
-    api.setActiveTab(tab)
-  }, [api])
+  const handleTabClick = useCallback(
+    (tab: DebugPanelTab) => {
+      api.setActiveTab(tab)
+    },
+    [api]
+  )
 
   const handleToggleCollapse = useCallback(() => {
     api.setCollapsed(!state.collapsed)
@@ -146,12 +150,20 @@ export function DebugPanelOverlay({
         <span style={{ fontWeight: 600 }}>Scrollex Debug</span>
         <div style={{ display: 'flex', gap: '8px' }}>
           {options.showFps && (
-            <span style={{ color: state.stats.fps < 30 ? '#ff6b6b' : state.stats.fps < 50 ? '#ffd93d' : '#6bcb77' }}>
+            <span
+              style={{
+                color:
+                  state.stats.fps < 30 ? '#ff6b6b' : state.stats.fps < 50 ? '#ffd93d' : '#6bcb77',
+              }}
+            >
               {state.stats.fps} FPS
             </span>
           )}
           <button
-            onClick={(e) => { e.stopPropagation(); handleClose() }}
+            onClick={(e) => {
+              e.stopPropagation()
+              handleClose()
+            }}
             style={{
               background: 'none',
               border: 'none',
@@ -221,7 +233,11 @@ function TabBar({ activeTab, onTabClick }: TabBarProps): React.ReactElement {
   return (
     <div style={{ display: 'flex', borderBottom: '1px solid currentColor', opacity: 0.6 }}>
       {tabs.map((tab) => (
-        <button key={tab.id} style={tabStyles(activeTab === tab.id)} onClick={() => onTabClick(tab.id)}>
+        <button
+          key={tab.id}
+          style={tabStyles(activeTab === tab.id)}
+          onClick={() => onTabClick(tab.id)}
+        >
           {tab.label}
         </button>
       ))}
@@ -278,7 +294,9 @@ function StatsPanel({ stats }: StatsPanelProps): React.ReactElement {
       </div>
       <div style={rowStyles}>
         <span style={labelStyles}>Scroll Position</span>
-        <span style={valueStyles}>{Math.round(stats.scrollPosition.offset ?? stats.scrollPosition.scrollTop)}px</span>
+        <span style={valueStyles}>
+          {Math.round(stats.scrollPosition.offset ?? stats.scrollPosition.scrollTop)}px
+        </span>
       </div>
       <div style={rowStyles}>
         <span style={labelStyles}>Scrolling</span>
@@ -329,11 +347,15 @@ function ViewportPanel({
     <div>
       <div style={rowStyles}>
         <span>Visible Range</span>
-        <span>{stats.visibleRange.start} - {stats.visibleRange.end}</span>
+        <span>
+          {stats.visibleRange.start} - {stats.visibleRange.end}
+        </span>
       </div>
       <div style={rowStyles}>
         <span>Render Range</span>
-        <span>{stats.renderRange.start} - {stats.renderRange.end}</span>
+        <span>
+          {stats.renderRange.start} - {stats.renderRange.end}
+        </span>
       </div>
       <div style={rowStyles}>
         <span>Overscan Items</span>
@@ -348,10 +370,16 @@ function ViewportPanel({
         <span>{((stats.scrollPosition.percentage ?? 0) * 100).toFixed(1)}%</span>
       </div>
       <div style={{ marginTop: '12px' }}>
-        <button style={{ ...buttonStyles, opacity: showOverlay ? 1 : 0.5 }} onClick={onToggleOverlay}>
+        <button
+          style={{ ...buttonStyles, opacity: showOverlay ? 1 : 0.5 }}
+          onClick={onToggleOverlay}
+        >
           {showOverlay ? '✓' : ''} Viewport Overlay
         </button>
-        <button style={{ ...buttonStyles, opacity: showBoundaries ? 1 : 0.5 }} onClick={onToggleBoundaries}>
+        <button
+          style={{ ...buttonStyles, opacity: showBoundaries ? 1 : 0.5 }}
+          onClick={onToggleBoundaries}
+        >
           {showBoundaries ? '✓' : ''} Item Boundaries
         </button>
       </div>
@@ -374,9 +402,8 @@ function ItemsPanel({ stats }: ItemsPanelProps): React.ReactElement {
     borderBottom: '1px solid rgba(128, 128, 128, 0.2)',
   }
 
-  const efficiency = stats.totalItems > 0
-    ? ((stats.renderedItems / stats.totalItems) * 100).toFixed(2)
-    : '0'
+  const efficiency =
+    stats.totalItems > 0 ? ((stats.renderedItems / stats.totalItems) * 100).toFixed(2) : '0'
 
   return (
     <div>
@@ -401,7 +428,9 @@ function ItemsPanel({ stats }: ItemsPanelProps): React.ReactElement {
         <span>{efficiency}% rendered</span>
       </div>
       <div style={{ ...rowStyles, marginTop: '8px', fontStyle: 'italic', opacity: 0.7 }}>
-        <span>Only {stats.renderedItems} of {stats.totalItems.toLocaleString()} items in DOM</span>
+        <span>
+          Only {stats.renderedItems} of {stats.totalItems.toLocaleString()} items in DOM
+        </span>
       </div>
     </div>
   )

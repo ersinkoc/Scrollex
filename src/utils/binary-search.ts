@@ -6,10 +6,7 @@
  * @param predicate - Function that returns true when item is at or after target
  * @returns The index of the first item where predicate returns true
  */
-export function binarySearch(
-  length: number,
-  predicate: (index: number) => boolean
-): number {
+export function binarySearch(length: number, predicate: (index: number) => boolean): number {
   let low = 0
   let high = length - 1
 
@@ -66,10 +63,7 @@ export function binarySearchClosest(
  * @param compare - Function that returns negative if item < target, 0 if equal, positive if >
  * @returns The index where the item should be
  */
-export function binarySearchIndex(
-  length: number,
-  compare: (index: number) => number
-): number {
+export function binarySearchIndex(length: number, compare: (index: number) => number): number {
   let low = 0
   let high = length
 

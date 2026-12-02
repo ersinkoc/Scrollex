@@ -21,7 +21,13 @@ function sameItems(a: VirtualItem[], b: VirtualItem[]): boolean {
   for (let i = 0; i < a.length; i++) {
     const x = a[i]!
     const y = b[i]!
-    if (x.index !== y.index || x.key !== y.key || x.start !== y.start || x.size !== y.size || x.lane !== y.lane) {
+    if (
+      x.index !== y.index ||
+      x.key !== y.key ||
+      x.start !== y.start ||
+      x.size !== y.size ||
+      x.lane !== y.lane
+    ) {
       return false
     }
   }
@@ -253,7 +259,8 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
             const box = element.getBoundingClientRect()
             size = horizontalList ? box.width : box.height
           }
-          if (!(size > 0)) size = horizontalList ? entry.contentRect.width : entry.contentRect.height
+          if (!(size > 0))
+            size = horizontalList ? entry.contentRect.width : entry.contentRect.height
 
           if (size > 0) {
             kernel.measureItem(index, size)
@@ -321,20 +328,14 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
   )
 
   // Measurement methods
-  const getMeasurement = useCallback(
-    (index: number) => kernel.getCachedHeight(index),
-    [kernel]
-  )
+  const getMeasurement = useCallback((index: number) => kernel.getCachedHeight(index), [kernel])
 
   const invalidateMeasurement = useCallback(
     (index: number) => kernel.invalidateMeasurement(index),
     [kernel]
   )
 
-  const invalidateAllMeasurements = useCallback(
-    () => kernel.invalidateAllMeasurements(),
-    [kernel]
-  )
+  const invalidateAllMeasurements = useCallback(() => kernel.invalidateAllMeasurements(), [kernel])
 
   // Total size with padding
   const totalSize = kernelTotalSize + paddingEnd

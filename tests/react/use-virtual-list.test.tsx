@@ -11,11 +11,13 @@ describe('useVirtualList', () => {
     vi.useRealTimers()
   })
 
-  function createMockContainer(options: {
-    width?: number
-    height?: number
-    scrollHeight?: number
-  } = {}): HTMLDivElement {
+  function createMockContainer(
+    options: {
+      width?: number
+      height?: number
+      scrollHeight?: number
+    } = {}
+  ): HTMLDivElement {
     const container = document.createElement('div')
 
     Object.defineProperties(container, {
@@ -220,14 +222,23 @@ describe('useVirtualList paddingStart', () => {
   it('should push the items down by the padding and keep the total, range and scrollToIndex consistent', () => {
     const container = paddedContainer()
     const { result } = renderHook(() =>
-      useVirtualList({ count: 100, estimatedItemHeight: 50, overscan: 0, paddingStart: 100, paddingEnd: 20, containerRef: { current: container } })
+      useVirtualList({
+        count: 100,
+        estimatedItemHeight: 50,
+        overscan: 0,
+        paddingStart: 100,
+        paddingEnd: 20,
+        containerRef: { current: container },
+      })
     )
 
     expect(result.current.virtualItems[0]?.start).toBe(100)
     expect(result.current.range.endIndex).toBe(5)
     expect(result.current.totalSize).toBe(5120)
 
-    act(() => { result.current.scrollToIndex(10, { align: 'start' }) })
+    act(() => {
+      result.current.scrollToIndex(10, { align: 'start' })
+    })
     expect(container.scrollTop).toBe(600)
   })
 
@@ -235,12 +246,20 @@ describe('useVirtualList paddingStart', () => {
     const container = paddedContainer()
     let paddingStart = 0
     const { result, rerender } = renderHook(() =>
-      useVirtualList({ count: 100, estimatedItemHeight: 50, overscan: 0, paddingStart, containerRef: { current: container } })
+      useVirtualList({
+        count: 100,
+        estimatedItemHeight: 50,
+        overscan: 0,
+        paddingStart,
+        containerRef: { current: container },
+      })
     )
     expect(result.current.virtualItems[0]?.start).toBe(0)
 
     paddingStart = 100
-    act(() => { rerender() })
+    act(() => {
+      rerender()
+    })
 
     expect(result.current.virtualItems[0]?.start).toBe(100)
     expect(result.current.totalSize).toBe(5100)
@@ -261,7 +280,13 @@ describe('useVirtualList getItemHeight', () => {
   it('should lay out every item at its known height without measureElement', () => {
     const container = sizedContainer()
     const { result } = renderHook(() =>
-      useVirtualList({ count: 100, getItemHeight: () => 100, estimatedItemHeight: 50, overscan: 0, containerRef: { current: container } })
+      useVirtualList({
+        count: 100,
+        getItemHeight: () => 100,
+        estimatedItemHeight: 50,
+        overscan: 0,
+        containerRef: { current: container },
+      })
     )
 
     expect(result.current.totalSize).toBe(10000)
@@ -269,7 +294,9 @@ describe('useVirtualList getItemHeight', () => {
     expect(result.current.virtualItems[3]?.size).toBe(100)
     expect(result.current.range.endIndex).toBe(3)
 
-    act(() => { result.current.scrollToIndex(50, { align: 'start' }) })
+    act(() => {
+      result.current.scrollToIndex(50, { align: 'start' })
+    })
     expect(container.scrollTop).toBe(5000)
   })
 
@@ -277,13 +304,19 @@ describe('useVirtualList getItemHeight', () => {
     const container = sizedContainer()
     let count = 10
     const { result, rerender } = renderHook(() =>
-      useVirtualList({ count, getItemHeight: (index) => (index % 2 === 0 ? 20 : 40), containerRef: { current: container } })
+      useVirtualList({
+        count,
+        getItemHeight: (index) => (index % 2 === 0 ? 20 : 40),
+        containerRef: { current: container },
+      })
     )
     expect(result.current.totalSize).toBe(300)
     expect(result.current.virtualItems[3]?.start).toBe(80)
 
     count = 20
-    act(() => { rerender() })
+    act(() => {
+      rerender()
+    })
     expect(result.current.totalSize).toBe(600)
   })
 
@@ -293,17 +326,25 @@ describe('useVirtualList getItemHeight', () => {
     let renders = 0
     const { result, rerender } = renderHook(() => {
       renders++
-      return useVirtualList({ count: 1000, getItemHeight: () => height, containerRef: { current: container } })
+      return useVirtualList({
+        count: 1000,
+        getItemHeight: () => height,
+        containerRef: { current: container },
+      })
     })
     expect(result.current.totalSize).toBe(50000)
 
     const before = renders
-    act(() => { rerender() })
+    act(() => {
+      rerender()
+    })
     expect(renders - before).toBeLessThan(3)
     expect(result.current.totalSize).toBe(50000)
 
     height = 80
-    act(() => { rerender() })
+    act(() => {
+      rerender()
+    })
     expect(result.current.totalSize).toBe(80000)
     expect(result.current.virtualItems[2]?.start).toBe(160)
   })
@@ -313,10 +354,14 @@ describe('useVirtualList getItemHeight', () => {
     const { result } = renderHook(() =>
       useVirtualList({ count: 10, getItemHeight: () => 30, containerRef: { current: container } })
     )
-    act(() => { result.current.kernel.measureItem(0, 90) })
+    act(() => {
+      result.current.kernel.measureItem(0, 90)
+    })
     expect(result.current.totalSize).toBe(360)
 
-    act(() => { result.current.invalidateMeasurement(0) })
+    act(() => {
+      result.current.invalidateMeasurement(0)
+    })
     expect(result.current.totalSize).toBe(300)
     expect(result.current.getMeasurement(0)).toBe(30)
   })
@@ -336,7 +381,13 @@ describe('useVirtualList scrollMargin', () => {
   it('should account for the space above the list in the range and scrollToIndex', () => {
     const container = marginContainer()
     const { result } = renderHook(() =>
-      useVirtualList({ count: 100, estimatedItemHeight: 50, overscan: 0, scrollMargin: 200, containerRef: { current: container } })
+      useVirtualList({
+        count: 100,
+        estimatedItemHeight: 50,
+        overscan: 0,
+        scrollMargin: 200,
+        containerRef: { current: container },
+      })
     )
 
     // Only 200px of the 400px viewport shows the list: items 0-3
@@ -345,7 +396,9 @@ describe('useVirtualList scrollMargin', () => {
     expect(result.current.virtualItems[0]?.start).toBe(0)
     expect(result.current.totalSize).toBe(5000)
 
-    act(() => { result.current.scrollToIndex(10, { align: 'start' }) })
+    act(() => {
+      result.current.scrollToIndex(10, { align: 'start' })
+    })
     expect(container.scrollTop).toBe(700)
   })
 
@@ -353,12 +406,20 @@ describe('useVirtualList scrollMargin', () => {
     const container = marginContainer()
     let scrollMargin = 0
     const { result, rerender } = renderHook(() =>
-      useVirtualList({ count: 100, estimatedItemHeight: 50, overscan: 0, scrollMargin, containerRef: { current: container } })
+      useVirtualList({
+        count: 100,
+        estimatedItemHeight: 50,
+        overscan: 0,
+        scrollMargin,
+        containerRef: { current: container },
+      })
     )
     expect(result.current.range.endIndex).toBe(7)
 
     scrollMargin = 300
-    act(() => { rerender() })
+    act(() => {
+      rerender()
+    })
     expect(result.current.range.endIndex).toBe(1)
   })
 })

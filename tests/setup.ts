@@ -128,11 +128,7 @@ export function flushRAF(): void {
 }
 
 // Helper to simulate scroll
-export function simulateScroll(
-  element: HTMLElement,
-  scrollTop: number,
-  scrollLeft = 0
-): void {
+export function simulateScroll(element: HTMLElement, scrollTop: number, scrollLeft = 0): void {
   Object.defineProperty(element, 'scrollTop', {
     value: scrollTop,
     writable: true,

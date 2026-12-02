@@ -14,8 +14,13 @@ describe('scrollRestoration saveOnScroll when the plugin is uninstalled', () => 
       store,
       writes,
       getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => { writes.push(value); store.set(key, value) },
-      removeItem: (key: string) => { store.delete(key) },
+      setItem: (key: string, value: string) => {
+        writes.push(value)
+        store.set(key, value)
+      },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
     }
   }
   const savedTop = (storage: ReturnType<typeof memoryStorage>): number | null => {
@@ -32,13 +37,24 @@ describe('scrollRestoration saveOnScroll when the plugin is uninstalled', () => 
     return { kernel, container }
   }
 
-  beforeEach(() => { vi.useFakeTimers() })
-  afterEach(() => { vi.useRealTimers() })
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   it('should save the last position when the plugin is re-installed right after the scroll', async () => {
     const storage = memoryStorage()
     const { kernel, container } = setup()
-    const options = { key: 'list', storage, restoreOnMount: false, saveOnUnmount: false, saveOnScroll: true, debounceMs: 100 }
+    const options = {
+      key: 'list',
+      storage,
+      restoreOnMount: false,
+      saveOnUnmount: false,
+      saveOnScroll: true,
+      debounceMs: 100,
+    }
     kernel.register(scrollRestoration(options))
 
     simulateScroll(container, 1200)
@@ -55,7 +71,16 @@ describe('scrollRestoration saveOnScroll when the plugin is uninstalled', () => 
   it('should save the last position when the list unmounts right after the scroll', async () => {
     const storage = memoryStorage()
     const { kernel, container } = setup()
-    kernel.register(scrollRestoration({ key: 'list', storage, restoreOnMount: false, saveOnUnmount: false, saveOnScroll: true, debounceMs: 100 }))
+    kernel.register(
+      scrollRestoration({
+        key: 'list',
+        storage,
+        restoreOnMount: false,
+        saveOnUnmount: false,
+        saveOnScroll: true,
+        debounceMs: 100,
+      })
+    )
 
     simulateScroll(container, 800)
     await vi.advanceTimersByTimeAsync(20)
@@ -68,7 +93,16 @@ describe('scrollRestoration saveOnScroll when the plugin is uninstalled', () => 
   it('should write once when saveOnUnmount also saves', async () => {
     const storage = memoryStorage()
     const { kernel, container } = setup()
-    kernel.register(scrollRestoration({ key: 'list', storage, restoreOnMount: false, saveOnUnmount: true, saveOnScroll: true, debounceMs: 100 }))
+    kernel.register(
+      scrollRestoration({
+        key: 'list',
+        storage,
+        restoreOnMount: false,
+        saveOnUnmount: true,
+        saveOnScroll: true,
+        debounceMs: 100,
+      })
+    )
 
     simulateScroll(container, 640)
     await vi.advanceTimersByTimeAsync(20)
@@ -83,10 +117,25 @@ describe('scrollRestoration saveOnScroll when the plugin is uninstalled', () => 
     const saved = JSON.stringify({ scrollTop: 3000, scrollLeft: 0, timestamp: Date.now() })
     const storage = memoryStorage({ 'scrollex:list': saved })
     const { kernel } = setup()
-    const plugin = scrollRestoration({ key: 'list', storage, restoreOnMount: true, saveOnUnmount: false, saveOnScroll: true, debounceMs: 100 })
+    const plugin = scrollRestoration({
+      key: 'list',
+      storage,
+      restoreOnMount: true,
+      saveOnUnmount: false,
+      saveOnScroll: true,
+      debounceMs: 100,
+    })
     plugin.install(kernel)
 
-    const event: ScrollEvent = { type: 'scroll', scrollTop: 10, scrollLeft: 0, deltaX: 0, deltaY: 10, direction: 'down', timestamp: 0 }
+    const event: ScrollEvent = {
+      type: 'scroll',
+      scrollTop: 10,
+      scrollLeft: 0,
+      deltaX: 0,
+      deltaY: 10,
+      direction: 'down',
+      timestamp: 0,
+    }
     plugin.hooks?.onScroll?.(event)
     plugin.uninstall()
     await vi.advanceTimersByTimeAsync(500)

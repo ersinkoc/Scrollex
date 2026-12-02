@@ -1,4 +1,3 @@
-
 import {
   binarySearch,
   binarySearchClosest,
@@ -143,12 +142,22 @@ describe('findStartIndex', () => {
   })
 
   it('should return 0 for empty array', () => {
-    const result = findStartIndex(100, () => 0, () => 100, 0)
+    const result = findStartIndex(
+      100,
+      () => 0,
+      () => 100,
+      0
+    )
     expect(result).toBe(0)
   })
 
   it('should return 0 when scrolled to top', () => {
-    const result = findStartIndex(0, (i) => i * 100, () => 100, 5)
+    const result = findStartIndex(
+      0,
+      (i) => i * 100,
+      () => 100,
+      5
+    )
     expect(result).toBe(0)
   })
 

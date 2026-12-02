@@ -1,12 +1,11 @@
 import { vi } from 'vitest'
-import {
-  scrollControllerPlugin,
-  easings,
-} from '../../../src/plugins/core/scroll-controller.js'
+import { scrollControllerPlugin, easings } from '../../../src/plugins/core/scroll-controller.js'
 import type { Kernel, Plugin } from '../../../src/types.js'
 
 // Mock kernel
-function createMockKernel(options: { scrollTop?: number; viewportHeight?: number; totalSize?: number } = {}): Kernel {
+function createMockKernel(
+  options: { scrollTop?: number; viewportHeight?: number; totalSize?: number } = {}
+): Kernel {
   const { scrollTop = 0, viewportHeight = 400, totalSize = 2000 } = options
 
   let currentScrollTop = scrollTop
@@ -33,8 +32,18 @@ function createMockKernel(options: { scrollTop?: number; viewportHeight?: number
     attach: vi.fn(),
     detach: vi.fn(),
     destroy: vi.fn(),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     scrollTo: vi.fn(),
     scrollToIndex: vi.fn(),
     measureItem: vi.fn(),
@@ -467,7 +476,14 @@ describe('scrollControllerPlugin', () => {
             if (writes.length === 1) plugin.api?.stopAnimation()
           }
         },
-        getViewport: () => ({ top, left: 0, width: 300, height: 400, bottom: top + 400, right: 300 }),
+        getViewport: () => ({
+          top,
+          left: 0,
+          width: 300,
+          height: 400,
+          bottom: top + 400,
+          right: 300,
+        }),
         getOptions: () => ({ direction: 'vertical' }),
         getTotalSize: () => 2000,
         getCachedHeight: () => 100,

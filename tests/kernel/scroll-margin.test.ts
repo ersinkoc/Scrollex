@@ -18,7 +18,12 @@ function container(scrollTop = 0): HTMLElement {
 
 describe('kernel scrollMargin', () => {
   it('should map the scroll container to the list through the margin', () => {
-    const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50, overscan: 0, scrollMargin: 200 })
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: 50,
+      overscan: 0,
+      scrollMargin: 200,
+    })
     const list = listRendererPlugin()
     kernel.register(list)
     kernel.attach(container(300))
@@ -43,7 +48,9 @@ describe('kernel scrollMargin', () => {
     expect(element.scrollTop).toBe(700)
 
     // The last item: the scroll range ends at margin + list size
-    ;(controller.api as { scrollToIndex: (index: number, options?: { align?: 'start' }) => void }).scrollToIndex(99, { align: 'start' })
+    ;(
+      controller.api as { scrollToIndex: (index: number, options?: { align?: 'start' }) => void }
+    ).scrollToIndex(99, { align: 'start' })
     expect(element.scrollTop).toBe(4800)
   })
 

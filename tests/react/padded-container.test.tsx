@@ -13,7 +13,15 @@ describe('columns in a container with padding', () => {
     observe(target: Element) {
       const el = target as HTMLElement
       const pad = (parseFloat(el.style.paddingLeft) || 0) + (parseFloat(el.style.paddingRight) || 0)
-      this.cb([{ target, contentRect: { width: 332 - pad, height: 400 } as DOMRectReadOnly } as ResizeObserverEntry], this)
+      this.cb(
+        [
+          {
+            target,
+            contentRect: { width: 332 - pad, height: 400 } as DOMRectReadOnly,
+          } as ResizeObserverEntry,
+        ],
+        this
+      )
     }
     unobserve() {}
     disconnect() {}
@@ -23,21 +31,36 @@ describe('columns in a container with padding', () => {
     Object.defineProperty(Element.prototype, 'clientWidth', { get: () => 332, configurable: true })
     globalThis.ResizeObserver = DeliveringObserver
   })
-  afterEach(() => { globalThis.ResizeObserver = realRO })
+  afterEach(() => {
+    globalThis.ResizeObserver = realRO
+  })
 
   const data = (n: number) => Array.from({ length: n }, (_, i) => i)
-  const widths = (c: HTMLElement) => [...new Set([...c.querySelectorAll('[data-w]')].map((e) => (e as HTMLElement).style.width))]
+  const widths = (c: HTMLElement) => [
+    ...new Set([...c.querySelectorAll('[data-w]')].map((e) => (e as HTMLElement).style.width)),
+  ]
 
   const masonry = (n: number, padding: number) => (
-    <VirtualMasonry data={data(n)} columns={2} gap={0} height={400} style={{ padding }} getItemHeight={() => 50}
-      renderItem={({ style }) => <div style={style} data-w />} />
+    <VirtualMasonry
+      data={data(n)}
+      columns={2}
+      gap={0}
+      height={400}
+      style={{ padding }}
+      getItemHeight={() => 50}
+      renderItem={({ style }) => <div style={style} data-w />}
+    />
   )
 
   async function mountThenGrow(padding: number) {
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(masonry(10, padding)) })
+    await act(async () => {
+      view = render(masonry(10, padding))
+    })
     const atMount = widths(view.container)
-    await act(async () => { view.rerender(masonry(20, padding)) })
+    await act(async () => {
+      view.rerender(masonry(20, padding))
+    })
     const afterGrow = widths(view.container)
     view.unmount()
     return { atMount, afterGrow }
@@ -46,7 +69,17 @@ describe('columns in a container with padding', () => {
   async function gridWidths(padding: number) {
     let view!: ReturnType<typeof render>
     await act(async () => {
-      view = render(<VirtualGrid data={data(10)} columns={2} gap={0} itemHeight={50} height={400} style={{ padding }} renderItem={({ style }) => <div style={style} data-w />} />)
+      view = render(
+        <VirtualGrid
+          data={data(10)}
+          columns={2}
+          gap={0}
+          itemHeight={50}
+          height={400}
+          style={{ padding }}
+          renderItem={({ style }) => <div style={style} data-w />}
+        />
+      )
     })
     const w = widths(view.container)
     view.unmount()

@@ -86,18 +86,9 @@ export type {
 export type { UseMeasureOptions, UseMeasureReturn } from './react/hooks/use-measure.js'
 
 // Core plugin types
-export type {
-  ListRendererOptions,
-  ListRendererAPI,
-} from './plugins/core/list-renderer.js'
-export type {
-  GridRendererOptions,
-  GridRendererAPI,
-} from './plugins/core/grid-renderer.js'
-export type {
-  AutoMeasurerOptions,
-  AutoMeasurerAPI,
-} from './plugins/core/auto-measurer.js'
+export type { ListRendererOptions, ListRendererAPI } from './plugins/core/list-renderer.js'
+export type { GridRendererOptions, GridRendererAPI } from './plugins/core/grid-renderer.js'
+export type { AutoMeasurerOptions, AutoMeasurerAPI } from './plugins/core/auto-measurer.js'
 export type {
   InfiniteLoaderOptions,
   InfiniteLoaderAPI,

@@ -1,9 +1,17 @@
 import { createKernel } from '../../../src/kernel/kernel.js'
-import { listRendererPlugin, type ListRendererAPI } from '../../../src/plugins/core/list-renderer.js'
+import {
+  listRendererPlugin,
+  type ListRendererAPI,
+} from '../../../src/plugins/core/list-renderer.js'
 import type { Range } from '../../../src/types.js'
 
 function setup() {
-  const kernel = createKernel({ itemCount: 100, estimatedItemHeight: 50, overscan: 0, direction: 'vertical' })
+  const kernel = createKernel({
+    itemCount: 100,
+    estimatedItemHeight: 50,
+    overscan: 0,
+    direction: 'vertical',
+  })
   const plugin = listRendererPlugin()
   kernel.register(plugin)
   return { kernel, plugin, api: plugin.api as ListRendererAPI }
@@ -43,7 +51,12 @@ describe('listRendererPlugin item count', () => {
   it('should build no items and request no keys for an empty list', () => {
     const keys: number[] = []
     const kernel = createKernel({ itemCount: 0, estimatedItemHeight: 50, overscan: 2 })
-    const plugin = listRendererPlugin({ getItemKey: (index) => { keys.push(index); return index } })
+    const plugin = listRendererPlugin({
+      getItemKey: (index) => {
+        keys.push(index)
+        return index
+      },
+    })
     kernel.register(plugin)
     kernel.attach(document.createElement('div'))
 

@@ -8,10 +8,16 @@ import type { Kernel } from '../../../src/types.js'
 const addedDocumentListeners: Array<[string, EventListenerOrEventListenerObject]> = []
 const addDocumentListener = document.addEventListener.bind(document)
 beforeAll(() => {
-  vi.spyOn(document, 'addEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => {
-    addedDocumentListeners.push([type, listener])
-    addDocumentListener(type, listener, options)
-  })
+  vi.spyOn(document, 'addEventListener').mockImplementation(
+    (
+      type: string,
+      listener: EventListenerOrEventListenerObject,
+      options?: boolean | AddEventListenerOptions
+    ) => {
+      addedDocumentListeners.push([type, listener])
+      addDocumentListener(type, listener, options)
+    }
+  )
 })
 afterEach(() => {
   for (const [type, listener] of addedDocumentListeners.splice(0)) {
@@ -34,10 +40,27 @@ function createMockKernel(options: { itemCount?: number } = {}): Kernel {
     detach: vi.fn(),
     destroy: vi.fn(),
     getScrollPosition: vi.fn(() => ({ scrollTop: 0, scrollLeft: 0 })),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     getTotalSize: vi.fn(() => 5000),
-    getViewport: vi.fn(() => ({ top: 0, left: 0, width: 300, height: 400, bottom: 400, right: 300 })),
+    getViewport: vi.fn(() => ({
+      top: 0,
+      left: 0,
+      width: 300,
+      height: 400,
+      bottom: 400,
+      right: 300,
+    })),
     scrollTo: vi.fn(),
     measureItem: vi.fn(),
     getCachedHeight: vi.fn(() => 50),
@@ -601,7 +624,8 @@ describe('keyboardNav typeahead start', () => {
     kernel.register(plugin)
     return { kernel, plugin }
   }
-  const type = (...keys: string[]) => keys.forEach((key) => document.body.dispatchEvent(createKeyboardEvent(key)))
+  const type = (...keys: string[]) =>
+    keys.forEach((key) => document.body.dispatchEvent(createKeyboardEvent(key)))
 
   it('should focus the first match when nothing was focused', () => {
     const { kernel, plugin } = setup()
@@ -741,7 +765,9 @@ describe('keyboardNav page keys with loop', () => {
     const plugin = keyboardNav({ loop, pageSize: 10 })
     kernel.register(plugin)
     plugin.api?.setFocusedIndex(start)
-    document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    )
     const focused = plugin.api?.getFocusedIndex()
     kernel.destroy()
     return focused

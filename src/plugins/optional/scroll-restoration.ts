@@ -143,7 +143,9 @@ export function scrollRestoration(options: ScrollRestorationOptions): Plugin {
 
     // Include focused index if requested
     if (includeIndex) {
-      const keyboardNav = kernel.getPlugin<Plugin & { api: { getFocusedIndex(): number | null } }>('keyboard-nav')
+      const keyboardNav = kernel.getPlugin<Plugin & { api: { getFocusedIndex(): number | null } }>(
+        'keyboard-nav'
+      )
       // Plugin['api'] is `any`; name the method this plugin needs
       const navApi = keyboardNav?.api as { getFocusedIndex?(): number | null } | undefined
       if (navApi?.getFocusedIndex) {
@@ -196,12 +198,17 @@ export function scrollRestoration(options: ScrollRestorationOptions): Plugin {
     if (!state) return false
 
     // Restore scroll position on the axis the kernel scrolls on
-    kernel.scrollTo(kernel.getOptions().direction === 'horizontal' ? state.scrollLeft : state.scrollTop)
+    kernel.scrollTo(
+      kernel.getOptions().direction === 'horizontal' ? state.scrollLeft : state.scrollTop
+    )
 
     // Restore focused index if available
     if (includeIndex && state.focusedIndex !== undefined) {
-      const keyboardNav = kernel.getPlugin<Plugin & { api: { setFocusedIndex(index: number | null): void } }>('keyboard-nav')
-      const navApi = keyboardNav?.api as { setFocusedIndex?(index: number | null): void } | undefined
+      const keyboardNav = kernel.getPlugin<
+        Plugin & { api: { setFocusedIndex(index: number | null): void } }
+      >('keyboard-nav')
+      const navApi = keyboardNav?.api as
+        { setFocusedIndex?(index: number | null): void } | undefined
       if (navApi?.setFocusedIndex) {
         navApi.setFocusedIndex(state.focusedIndex)
       }
@@ -226,7 +233,10 @@ export function scrollRestoration(options: ScrollRestorationOptions): Plugin {
       const horizontal = kernel.getOptions().direction === 'horizontal'
       const viewport = kernel.getViewport()
       const target = horizontal ? state.scrollLeft : state.scrollTop
-      const maxScroll = kernel.getTotalSize() + (kernel.getOptions().scrollMargin ?? 0) - (horizontal ? viewport.width : viewport.height)
+      const maxScroll =
+        kernel.getTotalSize() +
+        (kernel.getOptions().scrollMargin ?? 0) -
+        (horizontal ? viewport.width : viewport.height)
       if (target > maxScroll + 1) {
         awaitingContent = true
         return

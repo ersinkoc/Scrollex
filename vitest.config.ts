@@ -19,11 +19,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: [
-        'src/**/*.d.ts',
-        'src/**/index.ts',
-        'src/types.ts',
-      ],
+      exclude: ['src/**/*.d.ts', 'src/**/index.ts', 'src/types.ts'],
       // Floors set from the measured suite (93.84 / 83.56 / 92.82 / 95.22), not
       // from a goal: raising them is a deliberate act, dropping below is a regression.
       // Lines measured lowest in CI (95.19), so its floor keeps a full point of room.

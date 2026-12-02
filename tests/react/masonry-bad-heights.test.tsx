@@ -17,9 +17,14 @@ describe('masonry layout with unusable item heights', () => {
     let view!: ReturnType<typeof render>
     await act(async () => {
       view = render(
-        <VirtualMasonry data={data} columns={2} gap={0} height={400}
+        <VirtualMasonry
+          data={data}
+          columns={2}
+          gap={0}
+          height={400}
           getItemHeight={(item) => height(item)}
-          renderItem={({ item, style }) => <div style={style}>{item}</div>} />
+          renderItem={({ item, style }) => <div style={style}>{item}</div>}
+        />
       )
     })
     await act(async () => {})

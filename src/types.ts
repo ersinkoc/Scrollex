@@ -395,10 +395,16 @@ export interface Kernel {
   /** Emit an event */
   emit(event: KernelEvent): void
   /** Subscribe to an event type; the handler receives that event's payload */
-  on<K extends KernelEvent['type']>(eventType: K, handler: EventHandler<Extract<KernelEvent, { type: K }>>): Unsubscribe
+  on<K extends KernelEvent['type']>(
+    eventType: K,
+    handler: EventHandler<Extract<KernelEvent, { type: K }>>
+  ): Unsubscribe
   on<T extends KernelEvent>(eventType: T['type'], handler: EventHandler<T>): Unsubscribe
   /** Unsubscribe from an event type */
-  off<K extends KernelEvent['type']>(eventType: K, handler: EventHandler<Extract<KernelEvent, { type: K }>>): void
+  off<K extends KernelEvent['type']>(
+    eventType: K,
+    handler: EventHandler<Extract<KernelEvent, { type: K }>>
+  ): void
   off<T extends KernelEvent>(eventType: T['type'], handler: EventHandler<T>): void
 
   // Configuration
@@ -573,7 +579,10 @@ export interface GridGap {
  * VirtualGrid component props.
  * Vertical only, with a fixed row height: `direction` and `estimatedItemHeight` are not part of the props.
  */
-export interface VirtualGridProps<T> extends Omit<VirtualListProps<T>, 'itemHeight' | 'renderItem' | 'direction' | 'estimatedItemHeight'> {
+export interface VirtualGridProps<T> extends Omit<
+  VirtualListProps<T>,
+  'itemHeight' | 'renderItem' | 'direction' | 'estimatedItemHeight'
+> {
   /** Render function for grid items */
   renderItem: (props: GridRenderItemProps<T>) => ReactNode
   /** Fixed row height */
@@ -589,7 +598,10 @@ export interface VirtualGridProps<T> extends Omit<VirtualListProps<T>, 'itemHeig
 /**
  * VirtualMasonry component props.
  */
-export interface VirtualMasonryProps<T> extends Omit<VirtualGridProps<T>, 'itemHeight' | 'renderItem'> {
+export interface VirtualMasonryProps<T> extends Omit<
+  VirtualGridProps<T>,
+  'itemHeight' | 'renderItem'
+> {
   /** Render function for masonry items */
   renderItem: (props: MasonryRenderItemProps<T>) => ReactNode
   /** Function to calculate item height based on item and column width */
@@ -673,7 +685,15 @@ export interface UseVirtualListReturn {
  * (Not the list hook's `estimatedItemHeight`, `horizontal`, `paddingStart`, `paddingEnd`, `scrollMargin` or
  * `getItemHeight`: the grid hook reads none of them.)
  */
-export interface UseVirtualGridOptions extends Omit<UseVirtualListOptions, 'getItemHeight' | 'estimatedItemHeight' | 'horizontal' | 'paddingStart' | 'paddingEnd' | 'scrollMargin'> {
+export interface UseVirtualGridOptions extends Omit<
+  UseVirtualListOptions,
+  | 'getItemHeight'
+  | 'estimatedItemHeight'
+  | 'horizontal'
+  | 'paddingStart'
+  | 'paddingEnd'
+  | 'scrollMargin'
+> {
   /** Number of columns, or 'auto' to fit as many columns of minColumnWidth as possible */
   columns: number | 'auto'
   /** Minimum column width for auto columns */

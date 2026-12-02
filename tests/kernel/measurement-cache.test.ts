@@ -1,4 +1,3 @@
-
 import { MeasurementCache } from '../../src/kernel/measurement-cache.js'
 
 describe('MeasurementCache', () => {

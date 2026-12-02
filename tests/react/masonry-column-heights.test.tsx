@@ -10,15 +10,26 @@ describe('useVirtualMasonry columnHeights', () => {
   })
 
   async function heightsFor(count: number) {
-    let result: { columnHeights: number[]; totalSize: number } = { columnHeights: [], totalSize: -1 }
+    let result: { columnHeights: number[]; totalSize: number } = {
+      columnHeights: [],
+      totalSize: -1,
+    }
     function Probe() {
       const ref = useRef<HTMLDivElement>(null)
-      const m = useVirtualMasonry({ count, columns: 3, gap: 10, getItemHeight: () => 100, containerRef: ref })
+      const m = useVirtualMasonry({
+        count,
+        columns: 3,
+        gap: 10,
+        getItemHeight: () => 100,
+        containerRef: ref,
+      })
       result = { columnHeights: m.columnHeights, totalSize: m.totalSize }
       return <div ref={ref} style={{ height: 400, overflow: 'auto' }} />
     }
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<Probe />) })
+    await act(async () => {
+      view = render(<Probe />)
+    })
     await act(async () => {})
     view.unmount()
     return result

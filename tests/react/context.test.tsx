@@ -13,9 +13,26 @@ function createMockKernel(): Kernel {
     destroy: vi.fn(),
     getScrollPosition: vi.fn(() => ({ scrollTop: 0, scrollLeft: 0 })),
     setScrollPosition: vi.fn(),
-    getViewport: vi.fn(() => ({ top: 0, left: 0, width: 400, height: 600, bottom: 600, right: 400 })),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getViewport: vi.fn(() => ({
+      top: 0,
+      left: 0,
+      width: 400,
+      height: 600,
+      bottom: 600,
+      right: 400,
+    })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     getTotalSize: vi.fn(() => 5000),
     scrollTo: vi.fn(),
     scrollToIndex: vi.fn(),
@@ -55,9 +72,7 @@ describe('useScrollex', () => {
     const mockKernel = createMockKernel()
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <ScrollexContext.Provider value={{ kernel: mockKernel }}>
-        {children}
-      </ScrollexContext.Provider>
+      <ScrollexContext.Provider value={{ kernel: mockKernel }}>{children}</ScrollexContext.Provider>
     )
 
     const { result } = renderHook(() => useScrollex(), { wrapper })
@@ -68,9 +83,7 @@ describe('useScrollex', () => {
     const mockKernel = createMockKernel()
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <ScrollexContext.Provider value={{ kernel: mockKernel }}>
-        {children}
-      </ScrollexContext.Provider>
+      <ScrollexContext.Provider value={{ kernel: mockKernel }}>{children}</ScrollexContext.Provider>
     )
 
     const { result } = renderHook(() => useScrollex(), { wrapper })
@@ -91,9 +104,7 @@ describe('useScrollexRequired', () => {
     const mockKernel = createMockKernel()
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <ScrollexContext.Provider value={{ kernel: mockKernel }}>
-        {children}
-      </ScrollexContext.Provider>
+      <ScrollexContext.Provider value={{ kernel: mockKernel }}>{children}</ScrollexContext.Provider>
     )
 
     const { result } = renderHook(() => useScrollexRequired(), { wrapper })
@@ -104,14 +115,15 @@ describe('useScrollexRequired', () => {
     const mockKernel = createMockKernel()
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <ScrollexContext.Provider value={{ kernel: mockKernel }}>
-        {children}
-      </ScrollexContext.Provider>
+      <ScrollexContext.Provider value={{ kernel: mockKernel }}>{children}</ScrollexContext.Provider>
     )
 
     const { result } = renderHook(() => useScrollexRequired(), { wrapper })
 
     result.current.scrollToIndex(10, { align: 'center', behavior: 'smooth' })
-    expect(mockKernel.scrollToIndex).toHaveBeenCalledWith(10, { align: 'center', behavior: 'smooth' })
+    expect(mockKernel.scrollToIndex).toHaveBeenCalledWith(10, {
+      align: 'center',
+      behavior: 'smooth',
+    })
   })
 })

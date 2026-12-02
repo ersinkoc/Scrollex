@@ -19,12 +19,25 @@ describe('plugins created inline', () => {
   beforeEach(() => {
     Object.defineProperty(proto, 'clientHeight', { get: () => 400, configurable: true })
     Object.defineProperty(proto, 'clientWidth', { get: () => 300, configurable: true })
-    Object.defineProperty(proto, 'scrollTop', { get() { return tops.get(this) ?? 0 }, set(v: number) { tops.set(this, v) }, configurable: true })
+    Object.defineProperty(proto, 'scrollTop', {
+      get() {
+        return tops.get(this) ?? 0
+      },
+      set(v: number) {
+        tops.set(this, v)
+      },
+      configurable: true,
+    })
     queue = []
     clock = 1000
     vi.spyOn(performance, 'now').mockImplementation(() => clock)
-    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
-    globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
+    globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      queue.push(cb)
+      return queue.length
+    }
+    globalThis.cancelAnimationFrame = (id: number) => {
+      queue[id - 1] = null
+    }
   })
 
   afterEach(() => {
@@ -33,19 +46,35 @@ describe('plugins created inline', () => {
     globalThis.cancelAnimationFrame = realCancel
   })
 
-  const flush = () => { for (let i = 0; i < 3; i++) { const q = queue; queue = []; q.forEach((cb) => cb?.(clock)) } }
+  const flush = () => {
+    for (let i = 0; i < 3; i++) {
+      const q = queue
+      queue = []
+      q.forEach((cb) => cb?.(clock))
+    }
+  }
   const data = Array.from({ length: 100 }, (_, i) => i)
 
   async function loadMoreCalls(inline: boolean) {
     let calls = 0
     let release!: () => void
-    const gate = new Promise<void>((resolve) => { release = resolve })
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const onLoadMoreRef = { current: (() => Promise.resolve()) as () => Promise<void> }
 
     function Page() {
       const [, setBusy] = useState(false)
-      const onLoadMore = async () => { calls++; setBusy(true); await gate; setBusy(false) }
-      const stable = useMemo(() => infiniteLoaderPlugin({ threshold: 200, onLoadMore: () => onLoadMoreRef.current() }), [])
+      const onLoadMore = async () => {
+        calls++
+        setBusy(true)
+        await gate
+        setBusy(false)
+      }
+      const stable = useMemo(
+        () => infiniteLoaderPlugin({ threshold: 200, onLoadMore: () => onLoadMoreRef.current() }),
+        []
+      )
       onLoadMoreRef.current = onLoadMore
       return (
         <VirtualList
@@ -59,19 +88,29 @@ describe('plugins created inline', () => {
     }
 
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<Page />) })
+    await act(async () => {
+      view = render(<Page />)
+    })
     const list = view.container.querySelector('[role="listbox"]') as HTMLElement
     const scrollNearBottom = async (top: number) => {
       clock += 500 // beyond the plugin's check debounce
-      await act(async () => { tops.set(list, top); list.dispatchEvent(new Event('scroll')); flush() })
-      await act(async () => { flush() })
+      await act(async () => {
+        tops.set(list, top)
+        list.dispatchEvent(new Event('scroll'))
+        flush()
+      })
+      await act(async () => {
+        flush()
+      })
     }
     await scrollNearBottom(4500)
     const afterFirst = calls
     await scrollNearBottom(4520) // the first load is still in flight
     const afterSecond = calls
     release()
-    await act(async () => { await Promise.resolve() })
+    await act(async () => {
+      await Promise.resolve()
+    })
     await scrollNearBottom(4540) // the load has finished
     view.unmount()
     return { afterFirst, afterSecond, afterDone: calls }
@@ -90,8 +129,14 @@ describe('plugins created inline', () => {
 
     function Page() {
       const [, setFocused] = useState<number | null>(null)
-      const onFocus = (index: number) => { seen.push(index); setFocused(index) }
-      const stable = useMemo(() => keyboardNav({ onFocus: (index) => onFocusRef.current(index) }), [])
+      const onFocus = (index: number) => {
+        seen.push(index)
+        setFocused(index)
+      }
+      const stable = useMemo(
+        () => keyboardNav({ onFocus: (index) => onFocusRef.current(index) }),
+        []
+      )
       onFocusRef.current = onFocus
       return (
         <VirtualList
@@ -105,9 +150,15 @@ describe('plugins created inline', () => {
     }
 
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<Page />) })
+    await act(async () => {
+      view = render(<Page />)
+    })
     for (let i = 0; i < 3; i++) {
-      await act(async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })) })
+      await act(async () => {
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+        )
+      })
     }
     view.unmount()
     return seen
@@ -125,7 +176,9 @@ describe('plugins created inline', () => {
     function Page() {
       const [, setDragging] = useState(false)
       const options = {
-        onReorder: (from: number, to: number) => { reorders.push([from, to]) },
+        onReorder: (from: number, to: number) => {
+          reorders.push([from, to])
+        },
         onDragStart: () => setDragging(true),
         onDragEnd: () => setDragging(false),
       }
@@ -138,21 +191,42 @@ describe('plugins created inline', () => {
           height={400}
           plugins={[dnd]}
           renderItem={({ item, index, style }) => (
-            <div style={style} data-row={index} {...(dnd.api as DragToReorderAPI).getDragHandleProps(index)}>{item}</div>
+            <div
+              style={style}
+              data-row={index}
+              {...(dnd.api as DragToReorderAPI).getDragHandleProps(index)}
+            >
+              {item}
+            </div>
           )}
         />
       )
     }
 
     let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<Page />) })
+    await act(async () => {
+      view = render(<Page />)
+    })
     const row = (i: number) => view.container.querySelector(`[data-row="${i}"]`) as HTMLElement
-    const dataTransfer = { setData() {}, getData: () => '', effectAllowed: 'uninitialized', dropEffect: 'none' }
+    const dataTransfer = {
+      setData() {},
+      getData: () => '',
+      effectAllowed: 'uninitialized',
+      dropEffect: 'none',
+    }
 
-    await act(async () => { fireEvent.dragStart(row(0), { dataTransfer }) })
-    await act(async () => { dragOverAccepted = !fireEvent.dragOver(row(3), { dataTransfer }) })
-    await act(async () => { fireEvent.drop(row(3), { dataTransfer }) })
-    await act(async () => { fireEvent.dragEnd(row(0), { dataTransfer }) })
+    await act(async () => {
+      fireEvent.dragStart(row(0), { dataTransfer })
+    })
+    await act(async () => {
+      dragOverAccepted = !fireEvent.dragOver(row(3), { dataTransfer })
+    })
+    await act(async () => {
+      fireEvent.drop(row(3), { dataTransfer })
+    })
+    await act(async () => {
+      fireEvent.dragEnd(row(0), { dataTransfer })
+    })
     view.unmount()
     return { reorders, dragOverAccepted }
   }

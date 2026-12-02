@@ -56,12 +56,15 @@ function createMockKernel(options: { itemCount?: number } = {}): Kernel {
   } as unknown as Kernel
 }
 
-function createDragEvent(type: string, options: {
-  clientX?: number
-  clientY?: number
-  dataTransfer?: Partial<DataTransfer>
-  currentTarget?: Partial<HTMLElement>
-} = {}): DragEvent {
+function createDragEvent(
+  type: string,
+  options: {
+    clientX?: number
+    clientY?: number
+    dataTransfer?: Partial<DataTransfer>
+    currentTarget?: Partial<HTMLElement>
+  } = {}
+): DragEvent {
   const { clientX = 0, clientY = 0, dataTransfer, currentTarget } = options
 
   return {
@@ -429,22 +432,24 @@ describe('dragToReorder', () => {
 
       // Drag over index 4 (below midpoint)
       const props4 = plugin.api?.getDragHandleProps(4)
-      props4?.onDragOver(createDragEvent('dragover', {
-        clientY: 225, // Below midpoint of item at y=200-250
-        currentTarget: {
-          getBoundingClientRect: () => ({
-            top: 200,
-            left: 0,
-            right: 100,
-            bottom: 250,
-            width: 100,
-            height: 50,
-            x: 0,
-            y: 200,
-            toJSON: () => {},
-          }),
-        },
-      }))
+      props4?.onDragOver(
+        createDragEvent('dragover', {
+          clientY: 225, // Below midpoint of item at y=200-250
+          currentTarget: {
+            getBoundingClientRect: () => ({
+              top: 200,
+              left: 0,
+              right: 100,
+              bottom: 250,
+              width: 100,
+              height: 50,
+              x: 0,
+              y: 200,
+              toJSON: () => {},
+            }),
+          },
+        })
+      )
 
       // Drop on the target, then the source receives dragend
       props4?.onDrop(createDragEvent('drop'))
@@ -509,22 +514,24 @@ describe('dragToReorder', () => {
 
       // Drag over item at index 2 - above midpoint
       const props2 = plugin.api?.getDragHandleProps(2)
-      props2?.onDragOver(createDragEvent('dragover', {
-        clientY: 110, // Above midpoint (100 + 50/2 = 125)
-        currentTarget: {
-          getBoundingClientRect: () => ({
-            top: 100,
-            bottom: 150,
-            left: 0,
-            right: 100,
-            width: 100,
-            height: 50,
-            x: 0,
-            y: 100,
-            toJSON: () => {},
-          }),
-        },
-      }))
+      props2?.onDragOver(
+        createDragEvent('dragover', {
+          clientY: 110, // Above midpoint (100 + 50/2 = 125)
+          currentTarget: {
+            getBoundingClientRect: () => ({
+              top: 100,
+              bottom: 150,
+              left: 0,
+              right: 100,
+              width: 100,
+              height: 50,
+              x: 0,
+              y: 100,
+              toJSON: () => {},
+            }),
+          },
+        })
+      )
 
       expect(plugin.api?.getDropTargetIndex()).toBe(1) // Adjusted for dragged item
     })
@@ -539,22 +546,24 @@ describe('dragToReorder', () => {
 
       // Drag over item at index 2 - right of midpoint
       const props2 = plugin.api?.getDragHandleProps(2)
-      props2?.onDragOver(createDragEvent('dragover', {
-        clientX: 260, // Right of midpoint (200 + 100/2 = 250)
-        currentTarget: {
-          getBoundingClientRect: () => ({
-            left: 200,
-            right: 300,
-            top: 0,
-            bottom: 50,
-            width: 100,
-            height: 50,
-            x: 200,
-            y: 0,
-            toJSON: () => {},
-          }),
-        },
-      }))
+      props2?.onDragOver(
+        createDragEvent('dragover', {
+          clientX: 260, // Right of midpoint (200 + 100/2 = 250)
+          currentTarget: {
+            getBoundingClientRect: () => ({
+              left: 200,
+              right: 300,
+              top: 0,
+              bottom: 50,
+              width: 100,
+              height: 50,
+              x: 200,
+              y: 0,
+              toJSON: () => {},
+            }),
+          },
+        })
+      )
 
       expect(plugin.api?.getDropTargetIndex()).toBe(2) // Adjusted for dragged item
     })
@@ -646,22 +655,24 @@ describe('dragToReorder', () => {
 
       // Try to drop beyond last item
       const props4 = plugin.api?.getDragHandleProps(4)
-      props4?.onDragOver(createDragEvent('dragover', {
-        clientY: 250, // Way below item
-        currentTarget: {
-          getBoundingClientRect: () => ({
-            top: 200,
-            bottom: 250,
-            left: 0,
-            right: 100,
-            width: 100,
-            height: 50,
-            x: 0,
-            y: 200,
-            toJSON: () => {},
-          }),
-        },
-      }))
+      props4?.onDragOver(
+        createDragEvent('dragover', {
+          clientY: 250, // Way below item
+          currentTarget: {
+            getBoundingClientRect: () => ({
+              top: 200,
+              bottom: 250,
+              left: 0,
+              right: 100,
+              width: 100,
+              height: 50,
+              x: 0,
+              y: 200,
+              toJSON: () => {},
+            }),
+          },
+        })
+      )
 
       // Drop target should be clamped
       expect(plugin.api?.getDropTargetIndex()).toBeLessThanOrEqual(4)
@@ -674,7 +685,17 @@ describe('dragToReorder drop handling', () => {
     return createDragEvent(type, {
       clientY,
       currentTarget: {
-        getBoundingClientRect: () => ({ top, left: 0, right: 100, bottom: top + 50, width: 100, height: 50, x: 0, y: top, toJSON: () => {} }),
+        getBoundingClientRect: () => ({
+          top,
+          left: 0,
+          right: 100,
+          bottom: top + 50,
+          width: 100,
+          height: 50,
+          x: 0,
+          y: top,
+          toJSON: () => {},
+        }),
       },
     })
   }

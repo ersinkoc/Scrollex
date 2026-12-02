@@ -13,31 +13,50 @@ beforeEach(() => {
   clock = 0
   queue = []
   vi.spyOn(performance, 'now').mockImplementation(() => clock)
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { queue.push(cb); return queue.length })
-  globalThis.cancelAnimationFrame = ((id: number) => { queue[id - 1] = null })
+  globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
+    queue.push(cb)
+    return queue.length
+  }
+  globalThis.cancelAnimationFrame = (id: number) => {
+    queue[id - 1] = null
+  }
 })
-afterEach(() => { vi.restoreAllMocks(); globalThis.requestAnimationFrame = realRaf; globalThis.cancelAnimationFrame = realCancel })
-const frame = () => { clock += 17; const q = queue; queue = []; q.forEach((cb) => cb?.(clock)) }
+afterEach(() => {
+  vi.restoreAllMocks()
+  globalThis.requestAnimationFrame = realRaf
+  globalThis.cancelAnimationFrame = realCancel
+})
+const frame = () => {
+  clock += 17
+  const q = queue
+  queue = []
+  q.forEach((cb) => cb?.(clock))
+}
 
 function firstFrames(idleMs: number) {
   const panel = debugPanel({ enabled: idleMs === 0 })
   const kernel = createKernel({ itemCount: 10 })
   kernel.register(panel)
-  const api = panel.api as unknown as { show(): void; hide(): void; getStats(): { fps: number; frameTime: number } }
+  const api = panel.api as unknown as {
+    show(): void
+    hide(): void
+    getStats(): { fps: number; frameTime: number }
+  }
   clock += idleMs
   if (idleMs > 0) api.show()
-  frame(); frame()
+  frame()
+  frame()
   const stats = api.getStats()
   // hide for a long while, show again
   api.hide()
   clock += 60000
   api.show()
-  frame(); frame()
+  frame()
+  frame()
   const again = api.getStats()
   kernel.destroy()
   return { first: stats, again }
 }
-
 
 describe('debugPanel fps counters', () => {
   const sane = (s: { fps: number; frameTime: number }) => s.fps >= 30 && s.frameTime < 100

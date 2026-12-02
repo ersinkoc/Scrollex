@@ -5,13 +5,15 @@ import { createKernel } from '../../../src/kernel/kernel.js'
 import type { MasonryRendererAPI } from '../../../src/plugins/optional/masonry-renderer.js'
 
 // Mock kernel
-function createMockKernel(options: {
-  itemCount?: number
-  viewportWidth?: number
-  viewportHeight?: number
-  scrollTop?: number
-  overscan?: number
-} = {}): Kernel {
+function createMockKernel(
+  options: {
+    itemCount?: number
+    viewportWidth?: number
+    viewportHeight?: number
+    scrollTop?: number
+    overscan?: number
+  } = {}
+): Kernel {
   const {
     itemCount = 20,
     viewportWidth = 600,
@@ -36,8 +38,18 @@ function createMockKernel(options: {
     attach: vi.fn(),
     detach: vi.fn(),
     destroy: vi.fn(),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     getTotalSize: vi.fn(() => 5000),
     scrollTo: vi.fn(),
     scrollToIndex: vi.fn(),

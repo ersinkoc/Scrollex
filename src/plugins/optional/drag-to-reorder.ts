@@ -257,7 +257,11 @@ export function dragToReorder(options: DragToReorderOptions): Plugin {
     const currentDraggedIndex = draggedIndex
     const currentDropTargetIndex = dropTargetIndex
 
-    if (currentDraggedIndex !== null && currentDropTargetIndex !== null && currentDraggedIndex !== currentDropTargetIndex) {
+    if (
+      currentDraggedIndex !== null &&
+      currentDropTargetIndex !== null &&
+      currentDraggedIndex !== currentDropTargetIndex
+    ) {
       if (canDrop(currentDraggedIndex, currentDropTargetIndex)) {
         onReorder(currentDraggedIndex, currentDropTargetIndex)
       }

@@ -53,7 +53,12 @@ interface LoaderState {
 }
 
 function initialLoaderState(direction: LoadDirection | 'both'): LoaderState {
-  return { loading: false, loadGeneration: 0, hasMoreForward: true, hasMoreBackward: direction === 'backward' || direction === 'both' }
+  return {
+    loading: false,
+    loadGeneration: 0,
+    hasMoreForward: true,
+    hasMoreBackward: direction === 'backward' || direction === 'both',
+  }
 }
 
 /** Loader state per kernel, shared by the instances that are created for it one after another. */
@@ -67,12 +72,7 @@ const sharedLoaderStates = new WeakMap<Kernel, LoaderState>()
  * @returns Plugin instance
  */
 export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
-  const {
-    threshold = 200,
-    thresholdItems = 5,
-    direction = 'forward',
-    onLoadMore,
-  } = options
+  const { threshold = 200, thresholdItems = 5, direction = 'forward', onLoadMore } = options
 
   let kernel: Kernel | null = null
   // Shared by every instance created for the same kernel (see sharedLoaderStates)
@@ -96,12 +96,15 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
     if (now - lastCheckTime < checkDebounceMs) {
       pendingEvent = event
       if (trailingTimer === null) {
-        trailingTimer = setTimeout(() => {
-          trailingTimer = null
-          const latest = pendingEvent
-          pendingEvent = null
-          if (latest) runCheck(latest)
-        }, Math.max(0, checkDebounceMs - (now - lastCheckTime)))
+        trailingTimer = setTimeout(
+          () => {
+            trailingTimer = null
+            const latest = pendingEvent
+            pendingEvent = null
+            if (latest) runCheck(latest)
+          },
+          Math.max(0, checkDebounceMs - (now - lastCheckTime))
+        )
       }
       return
     }
@@ -123,10 +126,7 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
     const viewportSize = horizontal ? viewport.width : viewport.height
 
     // Check forward (bottom)
-    if (
-      (direction === 'forward' || direction === 'both') &&
-      state.hasMoreForward
-    ) {
+    if ((direction === 'forward' || direction === 'both') && state.hasMoreForward) {
       const distanceFromBottom = totalSize - scrollTop - viewportSize
       if (distanceFromBottom < threshold) {
         void triggerLoad('forward')
@@ -135,10 +135,7 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
     }
 
     // Check backward (top)
-    if (
-      (direction === 'backward' || direction === 'both') &&
-      state.hasMoreBackward
-    ) {
+    if ((direction === 'backward' || direction === 'both') && state.hasMoreBackward) {
       if (scrollTop < threshold) {
         void triggerLoad('backward')
         return
@@ -155,10 +152,7 @@ export function infiniteLoaderPlugin(options: InfiniteLoaderOptions): Plugin {
     const itemCount = kernel.getItemCount()
 
     // Check forward
-    if (
-      (direction === 'forward' || direction === 'both') &&
-      state.hasMoreForward
-    ) {
+    if ((direction === 'forward' || direction === 'both') && state.hasMoreForward) {
       const itemsFromEnd = itemCount - 1 - range.endIndex
       if (itemsFromEnd <= thresholdItems) {
         void triggerLoad('forward')

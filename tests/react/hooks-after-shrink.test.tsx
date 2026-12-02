@@ -17,44 +17,94 @@ describe('hooks when the data shrinks', () => {
 
   function ListUser({ items }: { items: Item[] }) {
     const containerRef = useRef<HTMLDivElement>(null)
-    const { virtualItems } = useVirtualList({ count: items.length, estimatedItemHeight: 50, containerRef })
-    return <div ref={containerRef}>{virtualItems.map((v) => <div key={v.key}>{items[v.index]!.name}</div>)}</div>
+    const { virtualItems } = useVirtualList({
+      count: items.length,
+      estimatedItemHeight: 50,
+      containerRef,
+    })
+    return (
+      <div ref={containerRef}>
+        {virtualItems.map((v) => (
+          <div key={v.key}>{items[v.index]!.name}</div>
+        ))}
+      </div>
+    )
   }
   function GridUser({ items }: { items: Item[] }) {
     const containerRef = useRef<HTMLDivElement>(null)
-    const { virtualItems } = useVirtualGrid({ count: items.length, columns: 2, rowHeight: 50, containerRef })
-    return <div ref={containerRef}>{virtualItems.map((v) => <div key={v.key}>{items[v.index]!.name}</div>)}</div>
+    const { virtualItems } = useVirtualGrid({
+      count: items.length,
+      columns: 2,
+      rowHeight: 50,
+      containerRef,
+    })
+    return (
+      <div ref={containerRef}>
+        {virtualItems.map((v) => (
+          <div key={v.key}>{items[v.index]!.name}</div>
+        ))}
+      </div>
+    )
   }
   function MasonryUser({ items }: { items: Item[] }) {
     const containerRef = useRef<HTMLDivElement>(null)
-    const { virtualItems } = useVirtualMasonry({ count: items.length, columns: 2, getItemHeight: () => 50, containerRef })
-    return <div ref={containerRef}>{virtualItems.map((v) => <div key={v.key}>{items[v.index]!.name}</div>)}</div>
+    const { virtualItems } = useVirtualMasonry({
+      count: items.length,
+      columns: 2,
+      getItemHeight: () => 50,
+      containerRef,
+    })
+    return (
+      <div ref={containerRef}>
+        {virtualItems.map((v) => (
+          <div key={v.key}>{items[v.index]!.name}</div>
+        ))}
+      </div>
+    )
   }
 
   const users = { list: ListUser, grid: GridUser, masonry: MasonryUser }
 
-  it.each(['list', 'grid', 'masonry'] as const)('should not hand out items beyond the data in the %s hook', async (kind) => {
-    const User = users[kind]
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    let view!: ReturnType<typeof render>
-    await act(async () => { view = render(<User items={make(100)} />) })
+  it.each(['list', 'grid', 'masonry'] as const)(
+    'should not hand out items beyond the data in the %s hook',
+    async (kind) => {
+      const User = users[kind]
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      let view!: ReturnType<typeof render>
+      await act(async () => {
+        view = render(<User items={make(100)} />)
+      })
 
-    await act(async () => { view.rerender(<User items={make(3)} />) })
-    expect(view.container.textContent).toBe('item 0item 1item 2')
+      await act(async () => {
+        view.rerender(<User items={make(3)} />)
+      })
+      expect(view.container.textContent).toBe('item 0item 1item 2')
 
-    await act(async () => { view.rerender(<User items={make(0)} />) })
-    expect(view.container.textContent).toBe('')
+      await act(async () => {
+        view.rerender(<User items={make(0)} />)
+      })
+      expect(view.container.textContent).toBe('')
 
-    await act(async () => { view.rerender(<User items={make(5)} />) })
-    expect(view.container.textContent).toBe('item 0item 1item 2item 3item 4')
+      await act(async () => {
+        view.rerender(<User items={make(5)} />)
+      })
+      expect(view.container.textContent).toBe('item 0item 1item 2item 3item 4')
 
-    expect(errorSpy).not.toHaveBeenCalled()
-    errorSpy.mockRestore()
-    view.unmount()
-  })
+      expect(errorSpy).not.toHaveBeenCalled()
+      errorSpy.mockRestore()
+      view.unmount()
+    }
+  )
 
   it('should drop the items at or past the count in rekeyItems and keep the others', () => {
-    const item = (index: number) => ({ index, key: index, start: index * 10, end: index * 10 + 10, size: 10, lane: 0 })
+    const item = (index: number) => ({
+      index,
+      key: index,
+      start: index * 10,
+      end: index * 10 + 10,
+      size: 10,
+      lane: 0,
+    })
     const items = [item(0), item(1), item(2), item(3)]
 
     expect(rekeyItems(items, 4, (i) => i)).toBe(items)

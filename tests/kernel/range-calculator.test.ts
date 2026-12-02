@@ -1,4 +1,3 @@
-
 import { RangeCalculator } from '../../src/kernel/range-calculator.js'
 
 describe('RangeCalculator', () => {
@@ -281,13 +280,22 @@ describe('RangeCalculator', () => {
     it('should keep offsets contiguous after measurements in any order', () => {
       const calc = new RangeCalculator({ itemCount: 30, estimatedItemHeight: 50, overscan: 0 })
       calc.getTotalSize()
-      for (const [index, height] of [[20, 200], [3, 30], [29, 90], [10, 70], [0, 120]] as const) {
+      for (const [index, height] of [
+        [20, 200],
+        [3, 30],
+        [29, 90],
+        [10, 70],
+        [0, 120],
+      ] as const) {
         calc.setItemHeight(index, height)
       }
       calc.invalidate(20)
 
       for (let i = 1; i < calc.getItemCount(); i++) {
-        expect(calc.getItemOffset(i)).toBeCloseTo(calc.getItemOffset(i - 1) + calc.getItemSize(i - 1), 9)
+        expect(calc.getItemOffset(i)).toBeCloseTo(
+          calc.getItemOffset(i - 1) + calc.getItemSize(i - 1),
+          9
+        )
       }
     })
   })
@@ -583,23 +591,35 @@ describe('RangeCalculator endIndex', () => {
 
   it('should match a brute-force search over mixed heights, offsets and viewport sizes', () => {
     let seed = 7
-    const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
+    const random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0
+      return seed / 4294967296
+    }
 
     for (let round = 0; round < 100; round++) {
       const count = 1 + Math.floor(random() * 80)
       const calc = new RangeCalculator({ itemCount: count, estimatedItemHeight: 30, overscan: 0 })
       const heights: number[] = []
-      for (let i = 0; i < count; i++) { const h = 10 + Math.floor(random() * 90); heights.push(h); calc.setItemHeight(i, h) }
+      for (let i = 0; i < count; i++) {
+        const h = 10 + Math.floor(random() * 90)
+        heights.push(h)
+        calc.setItemHeight(i, h)
+      }
       const starts = heights.map((_, i) => heights.slice(0, i).reduce((a, b) => a + b, 0))
       const total = starts[count - 1]! + heights[count - 1]!
 
       for (let k = 0; k < 10; k++) {
         const offset = Math.floor(random() * total)
         const size = 1 + Math.floor(random() * 300)
-        const visible = heights.map((_, i) => i).filter((i) => starts[i]! + heights[i]! > offset && starts[i]! < offset + size)
+        const visible = heights
+          .map((_, i) => i)
+          .filter((i) => starts[i]! + heights[i]! > offset && starts[i]! < offset + size)
         const range = calc.getVisibleRange(offset, size)
 
-        expect([range.startIndex, range.endIndex]).toEqual([visible[0], visible[visible.length - 1]])
+        expect([range.startIndex, range.endIndex]).toEqual([
+          visible[0],
+          visible[visible.length - 1],
+        ])
       }
     }
   })
@@ -607,7 +627,12 @@ describe('RangeCalculator endIndex', () => {
   it('should put the overscan around the inclusive range', () => {
     const calc = new RangeCalculator({ itemCount: 100, estimatedItemHeight: 50, overscan: 3 })
 
-    expect(calc.getVisibleRange(200, 200)).toEqual({ startIndex: 4, endIndex: 7, overscanStartIndex: 1, overscanEndIndex: 10 })
+    expect(calc.getVisibleRange(200, 200)).toEqual({
+      startIndex: 4,
+      endIndex: 7,
+      overscanStartIndex: 1,
+      overscanEndIndex: 10,
+    })
   })
 })
 
@@ -619,7 +644,10 @@ describe('RangeCalculator measurement cost and consistency', () => {
       const cache = calc.getMeasurementCache()
       const original = cache.getOrEstimate.bind(cache)
       let lookups = 0
-      cache.getOrEstimate = (index: number) => { lookups++; return original(index) }
+      cache.getOrEstimate = (index: number) => {
+        lookups++
+        return original(index)
+      }
       for (let i = 0; i < 20; i++) {
         calc.setItemHeight(i, 40 + i)
         calc.getVisibleRange(0, 600)
@@ -633,55 +661,74 @@ describe('RangeCalculator measurement cost and consistency', () => {
 
   // 2,400 operation rounds with per-index assertions: CPU-bound, and it passed vitest's 5s default only when the file
   // ran alone
-  it('should answer like a plain recomputation after random operations', { timeout: 30_000 }, () => {
-    let seed = 11
-    const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
+  it(
+    'should answer like a plain recomputation after random operations',
+    { timeout: 30_000 },
+    () => {
+      let seed = 11
+      const random = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0
+        return seed / 4294967296
+      }
 
-    for (let round = 0; round < 60; round++) {
-      let count = Math.floor(random() * 120)
-      const base = 20 + Math.floor(random() * 80)
-      const calc = new RangeCalculator({ itemCount: count, estimatedItemHeight: base, overscan: 0 })
-      const measured = new Map<number, number>()
-      let estimate = base
+      for (let round = 0; round < 60; round++) {
+        let count = Math.floor(random() * 120)
+        const base = 20 + Math.floor(random() * 80)
+        const calc = new RangeCalculator({
+          itemCount: count,
+          estimatedItemHeight: base,
+          overscan: 0,
+        })
+        const measured = new Map<number, number>()
+        let estimate = base
 
-      for (let step = 0; step < 40; step++) {
-        const op = random()
-        if (op < 0.5 && count > 0) {
-          const index = Math.floor(random() * count)
-          const height = 5 + Math.floor(random() * 150)
-          calc.setItemHeight(index, height)
-          measured.set(index, height)
-        } else if (op < 0.65 && count > 0) {
-          const index = Math.floor(random() * count)
-          calc.invalidate(index)
-          measured.delete(index)
-        } else if (op < 0.7) {
-          calc.invalidateAll()
-          measured.clear()
-        } else if (op < 0.9) {
-          count = Math.max(0, count + Math.floor((random() - 0.5) * 80))
-          calc.setItemCount(count)
-          for (const index of [...measured.keys()]) if (index >= count) measured.delete(index)
-        } else {
-          estimate = 10 + Math.floor(random() * 90)
-          calc.setEstimatedHeight(estimate)
+        for (let step = 0; step < 40; step++) {
+          const op = random()
+          if (op < 0.5 && count > 0) {
+            const index = Math.floor(random() * count)
+            const height = 5 + Math.floor(random() * 150)
+            calc.setItemHeight(index, height)
+            measured.set(index, height)
+          } else if (op < 0.65 && count > 0) {
+            const index = Math.floor(random() * count)
+            calc.invalidate(index)
+            measured.delete(index)
+          } else if (op < 0.7) {
+            calc.invalidateAll()
+            measured.clear()
+          } else if (op < 0.9) {
+            count = Math.max(0, count + Math.floor((random() - 0.5) * 80))
+            calc.setItemCount(count)
+            for (const index of [...measured.keys()]) if (index >= count) measured.delete(index)
+          } else {
+            estimate = 10 + Math.floor(random() * 90)
+            calc.setEstimatedHeight(estimate)
+          }
+
+          const unmeasured =
+            measured.size > 0
+              ? [...measured.values()].reduce((a, b) => a + b, 0) / measured.size
+              : estimate
+          let offset = 0
+          for (let i = 0; i < count; i++) {
+            expect(calc.getItemOffset(i)).toBeCloseTo(offset, 6)
+            offset += measured.get(i) ?? unmeasured
+          }
+          expect(calc.getTotalSize()).toBeCloseTo(offset, 6)
         }
-
-        const unmeasured = measured.size > 0 ? [...measured.values()].reduce((a, b) => a + b, 0) / measured.size : estimate
-        let offset = 0
-        for (let i = 0; i < count; i++) {
-          expect(calc.getItemOffset(i)).toBeCloseTo(offset, 6)
-          offset += measured.get(i) ?? unmeasured
-        }
-        expect(calc.getTotalSize()).toBeCloseTo(offset, 6)
       }
     }
-  })
+  )
 })
 
 describe('RangeCalculator known item sizes', () => {
   it('should size unmeasured items with getItemSize up front', () => {
-    const calc = new RangeCalculator({ itemCount: 100, estimatedItemHeight: 50, overscan: 0, getItemSize: () => 100 })
+    const calc = new RangeCalculator({
+      itemCount: 100,
+      estimatedItemHeight: 50,
+      overscan: 0,
+      getItemSize: () => 100,
+    })
     expect(calc.getTotalSize()).toBe(10000)
     expect(calc.getItemOffset(3)).toBe(300)
     expect(calc.getItemSize(7)).toBe(100)
@@ -689,13 +736,23 @@ describe('RangeCalculator known item sizes', () => {
   })
 
   it('should ignore sizes that are not finite non-negative numbers', () => {
-    const calc = new RangeCalculator({ itemCount: 4, estimatedItemHeight: 50, overscan: 0, getItemSize: (i) => (i === 1 ? NaN : i === 2 ? -5 : 10) })
+    const calc = new RangeCalculator({
+      itemCount: 4,
+      estimatedItemHeight: 50,
+      overscan: 0,
+      getItemSize: (i) => (i === 1 ? NaN : i === 2 ? -5 : 10),
+    })
     expect(calc.getTotalSize()).toBe(10 + 10 + 10 + 10) // unmeasured items take the average of the known ones
     expect(calc.getCachedHeight(1)).toBeUndefined()
   })
 
   it('should re-size items from a new getter, keep measurements, and report whether anything moved', () => {
-    const calc = new RangeCalculator({ itemCount: 10, estimatedItemHeight: 50, overscan: 0, getItemSize: () => 20 })
+    const calc = new RangeCalculator({
+      itemCount: 10,
+      estimatedItemHeight: 50,
+      overscan: 0,
+      getItemSize: () => 20,
+    })
     expect(calc.getTotalSize()).toBe(200)
     calc.setItemHeight(0, 70)
 
@@ -708,7 +765,12 @@ describe('RangeCalculator known item sizes', () => {
   })
 
   it('should size new items and items whose measurement is invalidated', () => {
-    const calc = new RangeCalculator({ itemCount: 2, estimatedItemHeight: 50, overscan: 0, getItemSize: () => 25 })
+    const calc = new RangeCalculator({
+      itemCount: 2,
+      estimatedItemHeight: 50,
+      overscan: 0,
+      getItemSize: () => 25,
+    })
     calc.setItemHeight(1, 80)
     calc.setItemCount(4)
     expect(calc.getTotalSize()).toBe(25 + 80 + 25 + 25)

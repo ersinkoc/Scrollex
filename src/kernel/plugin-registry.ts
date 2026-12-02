@@ -1,10 +1,4 @@
-import type {
-  Plugin,
-  PluginInfo,
-  PluginHooks,
-  Kernel,
-  KernelEvent,
-} from '../types.js'
+import type { Plugin, PluginInfo, PluginHooks, Kernel, KernelEvent } from '../types.js'
 
 /**
  * Manages plugin registration and lifecycle.
@@ -35,7 +29,7 @@ export class PluginRegistry {
     if (this.plugins.has(plugin.name)) {
       throw new Error(
         `[Scrollex] Plugin "${plugin.name}" is already registered. ` +
-        `Unregister the existing plugin first.`
+          `Unregister the existing plugin first.`
       )
     }
 
@@ -135,9 +129,7 @@ export class PluginRegistry {
     }
 
     if (plugin.type !== 'core' && plugin.type !== 'optional') {
-      throw new Error(
-        `[Scrollex] Plugin "${plugin.name}" type must be "core" or "optional"`
-      )
+      throw new Error(`[Scrollex] Plugin "${plugin.name}" type must be "core" or "optional"`)
     }
 
     if (typeof plugin.install !== 'function') {
@@ -161,80 +153,80 @@ export class PluginRegistry {
 
     if (hooks.onScroll) {
       const handler = hooks.onScroll
-      const unsub = k.on('scroll', ((event: KernelEvent) => {
+      const unsub = k.on('scroll', (event: KernelEvent) => {
         if (event.type === 'scroll') handler(event)
-      }))
+      })
       subscriptions.push(unsub)
     }
 
     if (hooks.onScrollStart) {
       const handler = hooks.onScrollStart
-      const unsub = k.on('scroll-start', ((event: KernelEvent) => {
+      const unsub = k.on('scroll-start', (event: KernelEvent) => {
         if (event.type === 'scroll-start') handler(event)
-      }))
+      })
       subscriptions.push(unsub)
     }
 
     if (hooks.onScrollEnd) {
       const handler = hooks.onScrollEnd
-      const unsub = k.on('scroll-end', ((event: KernelEvent) => {
+      const unsub = k.on('scroll-end', (event: KernelEvent) => {
         if (event.type === 'scroll-end') handler(event)
-      }))
+      })
       subscriptions.push(unsub)
     }
 
     if (hooks.onVisibleRangeChange) {
       const handler = hooks.onVisibleRangeChange
-      const unsub = k.on('visible-range-change', ((event: KernelEvent) => {
+      const unsub = k.on('visible-range-change', (event: KernelEvent) => {
         if (event.type === 'visible-range-change') {
           const e = event
           handler(e.range, e.previousRange)
         }
-      }))
+      })
       subscriptions.push(unsub)
     }
 
     if (hooks.onItemMeasured) {
       const handler = hooks.onItemMeasured
-      const unsub = k.on('item-measured', ((event: KernelEvent) => {
+      const unsub = k.on('item-measured', (event: KernelEvent) => {
         if (event.type === 'item-measured') {
           const e = event
           handler(e.index, e.height)
         }
-      }))
+      })
       subscriptions.push(unsub)
     }
 
     if (hooks.onResize) {
       const handler = hooks.onResize
-      const unsub = k.on('resize', ((event: KernelEvent) => {
+      const unsub = k.on('resize', (event: KernelEvent) => {
         if (event.type === 'resize') {
           const e = event
           handler(e.viewport)
         }
-      }))
+      })
       subscriptions.push(unsub)
     }
 
     if (hooks.onLoadMore) {
       const handler = hooks.onLoadMore
-      const unsub = k.on('load-more', ((event: KernelEvent) => {
+      const unsub = k.on('load-more', (event: KernelEvent) => {
         if (event.type === 'load-more') {
           const e = event
           handler(e.direction)
         }
-      }))
+      })
       subscriptions.push(unsub)
     }
 
     if (hooks.onItemsChange) {
       const handler = hooks.onItemsChange
-      const unsub = k.on('items-change', ((event: KernelEvent) => {
+      const unsub = k.on('items-change', (event: KernelEvent) => {
         if (event.type === 'items-change') {
           const e = event
           handler(e.count, e.previousCount)
         }
-      }))
+      })
       subscriptions.push(unsub)
     }
 

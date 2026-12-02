@@ -11,21 +11,44 @@ const realRaf = globalThis.requestAnimationFrame
 const realCancel = globalThis.cancelAnimationFrame
 beforeEach(() => {
   frames = []
-  globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
-  globalThis.cancelAnimationFrame = ((id: number) => { frames[id - 1] = (() => {}) })
+  globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
+    frames.push(cb)
+    return frames.length
+  }
+  globalThis.cancelAnimationFrame = (id: number) => {
+    frames[id - 1] = () => {}
+  }
 })
-afterEach(() => { globalThis.requestAnimationFrame = realRaf; globalThis.cancelAnimationFrame = realCancel })
-const flush = () => { for (let i = 0; i < 4; i++) { const f = frames.splice(0); f.forEach((cb) => cb(0)) } }
+afterEach(() => {
+  globalThis.requestAnimationFrame = realRaf
+  globalThis.cancelAnimationFrame = realCancel
+})
+const flush = () => {
+  for (let i = 0; i < 4; i++) {
+    const f = frames.splice(0)
+    f.forEach((cb) => cb(0))
+  }
+}
 
 const store = new Map<string, string>()
-const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
+const storage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+}
 
 /** One visit of the page: mount a list of `count` rows (50px, 400px viewport), let the reader scroll, unmount. */
 function visit(count: number, readerScrollsTo?: number) {
   let top = 0
   const kernel = createKernel({ itemCount: count, estimatedItemHeight: 50, overscan: 0 })
   const el = document.createElement('div')
-  Object.defineProperty(el, 'scrollTop', { get: () => top, set: (v: number) => { top = Math.max(0, Math.min(v, Math.max(0, kernel.getTotalSize() - 400))) }, configurable: true })
+  Object.defineProperty(el, 'scrollTop', {
+    get: () => top,
+    set: (v: number) => {
+      top = Math.max(0, Math.min(v, Math.max(0, kernel.getTotalSize() - 400)))
+    },
+    configurable: true,
+  })
   Object.defineProperty(el, 'clientHeight', { get: () => 400, configurable: true })
   Object.defineProperty(el, 'clientWidth', { get: () => 300, configurable: true })
   kernel.attach(el)
@@ -39,7 +62,10 @@ function visit(count: number, readerScrollsTo?: number) {
   }
   kernel.unregister('scroll-restoration') // unmount (saveOnUnmount: true by default)
   kernel.destroy()
-  return { restoredTo, saved: (JSON.parse(store.get('scrollex:k')!) as { scrollTop: number }).scrollTop }
+  return {
+    restoredTo,
+    saved: (JSON.parse(store.get('scrollex:k')!) as { scrollTop: number }).scrollTop,
+  }
 }
 
 it('saves the reader position on unmount even when the old saved position is beyond the (now shorter) list', () => {

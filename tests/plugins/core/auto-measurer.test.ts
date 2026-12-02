@@ -26,8 +26,18 @@ function createMockKernel(): Kernel {
     detach: vi.fn(),
     destroy: vi.fn(),
     getScrollPosition: vi.fn(() => ({ scrollTop: 0, scrollLeft: 0 })),
-    getVisibleRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
-    getRenderRange: vi.fn(() => ({ startIndex: 0, endIndex: 10, overscanStartIndex: 0, overscanEndIndex: 10 })),
+    getVisibleRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
+    getRenderRange: vi.fn(() => ({
+      startIndex: 0,
+      endIndex: 10,
+      overscanStartIndex: 0,
+      overscanEndIndex: 10,
+    })),
     getTotalSize: vi.fn(() => 500),
     scrollTo: vi.fn(),
     scrollToIndex: vi.fn(),
@@ -346,8 +356,12 @@ describe('autoMeasurerPlugin in a browser without WeakRef', () => {
 })
 
 describe('autoMeasurerPlugin with measureOnResize off', () => {
-  beforeEach(() => { vi.useFakeTimers() })
-  afterEach(() => { vi.useRealTimers() })
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   it('should still measure an observed element once', () => {
     const kernel = createMockKernel()
@@ -382,7 +396,17 @@ describe('autoMeasurerPlugin with measureOnResize off', () => {
 })
 
 describe('autoMeasurerPlugin on a horizontal list', () => {
-  const rect = { width: 120, height: 300, top: 0, left: 0, right: 120, bottom: 300, x: 0, y: 0, toJSON() {} } as DOMRect
+  const rect = {
+    width: 120,
+    height: 300,
+    top: 0,
+    left: 0,
+    right: 120,
+    bottom: 300,
+    x: 0,
+    y: 0,
+    toJSON() {},
+  } as DOMRect
   const measuredSizes = (direction: 'vertical' | 'horizontal') => {
     const kernel = createKernel({ itemCount: 10, estimatedItemHeight: 50, direction })
     const plugin = autoMeasurerPlugin()
@@ -405,7 +429,10 @@ describe('autoMeasurerPlugin on a horizontal list', () => {
 
   it('should measure the width of observed elements in a horizontal list', () => {
     const frames: FrameRequestCallback[] = []
-    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => { frames.push(cb); return frames.length })
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb)
+      return frames.length
+    })
     const kernel = createKernel({ itemCount: 10, estimatedItemHeight: 50, direction: 'horizontal' })
     const plugin = autoMeasurerPlugin()
     kernel.register(plugin)

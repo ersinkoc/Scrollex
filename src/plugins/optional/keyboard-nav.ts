@@ -332,9 +332,12 @@ export function keyboardNav(options: KeyboardNavOptions = {}): Plugin {
     const count = getItemCount()
     // A new search starts after the focused item (first item when nothing was focused); a longer
     // prefix keeps the focused item as long as it still matches
-    const startIndex = typeaheadBuffer.length > 1
-      ? (focusedIndex ?? 0)
-      : focusBeforeKey !== null ? focusBeforeKey + 1 : 0
+    const startIndex =
+      typeaheadBuffer.length > 1
+        ? (focusedIndex ?? 0)
+        : focusBeforeKey !== null
+          ? focusBeforeKey + 1
+          : 0
 
     for (let i = 0; i < count; i++) {
       const index = (startIndex + i) % count

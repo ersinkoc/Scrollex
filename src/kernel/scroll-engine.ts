@@ -257,7 +257,9 @@ export class ScrollEngine {
     }
 
     this.animationStartTime = performance.now()
-    this.animationStartOffset = this.horizontal ? this.scrollPosition.scrollLeft : this.scrollPosition.scrollTop
+    this.animationStartOffset = this.horizontal
+      ? this.scrollPosition.scrollLeft
+      : this.scrollPosition.scrollTop
     this.animationTargetOffset = targetOffset
     this.animationDuration = duration
     this.animationEasing = easing
@@ -272,7 +274,9 @@ export class ScrollEngine {
         this.animationStartOffset +
         (this.animationTargetOffset - this.animationStartOffset) * easedProgress
 
-      this.setScrollPosition(this.horizontal ? { scrollLeft: currentOffset } : { scrollTop: currentOffset })
+      this.setScrollPosition(
+        this.horizontal ? { scrollLeft: currentOffset } : { scrollTop: currentOffset }
+      )
 
       if (progress < 1) {
         this.animationId = raf(animate)
