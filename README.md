@@ -153,7 +153,7 @@ For more control, use the hooks directly:
 import { useRef } from 'react'
 import { useVirtualList } from '@oxog/scrollex'
 
-function MyList({ items }) {
+function MyList({ items }: { items: { name: string }[] }) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   const { virtualItems, totalSize, scrollToIndex } = useVirtualList({
@@ -176,7 +176,7 @@ function MyList({ items }) {
               width: '100%',
             }}
           >
-            {items[virtualItem.index].name}
+            {items[virtualItem.index]?.name}
           </div>
         ))}
       </div>

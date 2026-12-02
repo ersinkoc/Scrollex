@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- README "Hooks" example compiles under `strict`: `MyList` types its `items` prop (it was an implicit `any`) and reads the row with `items[virtualItem.index]?.name`, which also compiles with `noUncheckedIndexedAccess`.
+
+### Internal
+- `tests/readme/readme-examples.test.tsx` renders every README example verbatim in jsdom and checks what it shows (visible rows and overscan, grid and masonry layout, the hook's offsets, infinite loading through both plugin examples). A drift guard fails when a README block changes without the test, and checks that every name a README block imports is exported by its entry point.
+
 ## [1.3.1] - 2026-12-02
 
 ### Fixed
