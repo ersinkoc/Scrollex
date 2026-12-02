@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-02
+
 ### Fixed
 - `VirtualList` / `useVirtualList` with measured rows (`itemHeight="auto"` / `measureElement`) no longer locks up the page in a render loop. A row that already had a size was measured again from its on-screen box on every render, which varies by a fraction of a pixel with the row's offset; the new size moved the offsets, which rendered and measured the rows again, without end (React's "Maximum update depth exceeded", thrown inside the kernel's event handler, so the loop never stopped). Such a row now takes its size from the `ResizeObserver` only, which reports its layout size.
 - Scroll anchoring near the end of a list: when rows measured above the viewport move the scroll position past the end of the content rendered so far (the new total size is rendered after the measurement), the browser clamped the position and the reader landed hundreds of rows away; jumping to the end of a list whose rows were not measured yet showed rows from the middle. The position is now kept and written again once the content has grown.
@@ -200,7 +202,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/ersinkoc/Scrollex/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ersinkoc/Scrollex/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/ersinkoc/Scrollex/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ersinkoc/Scrollex/compare/v1.1.1...v1.2.0
