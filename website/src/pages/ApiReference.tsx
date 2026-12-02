@@ -61,7 +61,7 @@ export default function ApiReference() {
               API <span className="text-gradient">Reference</span>
             </h1>
             <p className="text-lg text-muted-foreground">
-              The hooks, components, kernel and plugin API exported by <code className="px-2 py-1 rounded bg-secondary text-sm">@oxog/scrollex</code> 1.1.1.
+              The hooks, components, kernel and plugin API exported by <code className="px-2 py-1 rounded bg-secondary text-sm">@oxog/scrollex</code> 1.2.0.
             </p>
           </div>
 

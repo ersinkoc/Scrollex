@@ -166,7 +166,7 @@ export default function Home() {
             {/* Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-8 animate-fade-in">
               <Sparkles className="w-4 h-4 text-violet-400" />
-              <span className="text-sm font-medium">v1.1.1 — Zero Dependencies</span>
+              <span className="text-sm font-medium">v1.2.0 — Zero Dependencies</span>
             </div>
 
             {/* Headline */}
