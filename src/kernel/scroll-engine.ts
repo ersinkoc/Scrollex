@@ -32,6 +32,9 @@ export const easings = {
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
 } as const
 
+/** Frames a clamped scroll anchoring offset is written again for, waiting for the content to grow */
+const MAX_PENDING_ADJUST_FRAMES = 10
+
 /**
  * Manages scroll position tracking and updates.
  */
@@ -56,6 +59,18 @@ export class ScrollEngine {
   private animationTargetOffset = 0
   private animationDuration = 0
   private animationEasing: EasingFunction = easings.easeInOut
+
+  // Scroll anchoring can move the position past the end of the content the browser has laid out: the measurement
+  // that moves it also grows the content, but the content is rendered after it, and the browser clamps the write.
+  // The position is kept as the one the content is laid out for and written again on the next frames until the
+  // browser takes it (see adjustScrollPosition).
+  private pendingAdjust: {
+    key: 'scrollTop' | 'scrollLeft'
+    offset: number
+    clamped: number
+  } | null = null
+  private pendingAdjustFrame: number | null = null
+  private pendingAdjustFrames = 0
 
   // Callbacks
   private onScrollCallback: ScrollCallback | null = null
@@ -123,6 +138,8 @@ export class ScrollEngine {
       this.animationId = null
     }
 
+    this.clearPendingAdjust()
+
     this.boundHandleScroll = null
     this.container = null
   }
@@ -132,6 +149,14 @@ export class ScrollEngine {
    */
   private processScroll(): void {
     if (!this.container) return
+
+    const pending = this.pendingAdjust
+    if (pending) {
+      // The event of the clamped write: the position stays the one the content is being laid out for
+      if (Math.abs(getScrollPosition(this.container)[pending.key] - pending.clamped) <= 1) return
+      // The reader scrolled
+      this.clearPendingAdjust()
+    }
 
     const now = performance.now()
     this.previousScrollPosition = { ...this.reportedPosition }
@@ -212,6 +237,7 @@ export class ScrollEngine {
       cancelRaf(this.animationId)
       this.animationId = null
     }
+    this.clearPendingAdjust()
 
     setScrollPosition(this.container, position)
 
@@ -227,6 +253,19 @@ export class ScrollEngine {
   }
 
   /**
+   * The offset along the scroll axis the container is at now: the scroll event of a change may not have been
+   * processed yet (it is handled on the next frame). A clamped scroll anchoring offset still waiting to be written
+   * counts as the position.
+   *
+   * @returns Offset (px)
+   */
+  getLiveOffset(): number {
+    const key = this.horizontal ? 'scrollLeft' : 'scrollTop'
+    if (!this.container || this.pendingAdjust) return this.scrollPosition[key]
+    return getScrollPosition(this.container)[key]
+  }
+
+  /**
    * Move the scroll position along the scroll axis by `delta` (scroll anchoring: content above the viewport
    * changed size). Unlike setScrollPosition this keeps a running animation, which writes absolute offsets.
    *
@@ -236,8 +275,55 @@ export class ScrollEngine {
     if (!this.container || delta === 0 || !Number.isFinite(delta)) return
 
     const key = this.horizontal ? 'scrollLeft' : 'scrollTop'
-    setScrollPosition(this.container, { [key]: this.scrollPosition[key] + delta })
-    this.scrollPosition[key] = getScrollPosition(this.container)[key]
+    const offset = this.getLiveOffset() + delta
+    setScrollPosition(this.container, { [key]: offset })
+    const actual = getScrollPosition(this.container)[key]
+
+    if (offset - actual > 1) {
+      // Clamped to the end of the content laid out so far: keep the offset and write it again once the content
+      // has grown (the browser rounds the offset, hence the 1px)
+      this.scrollPosition[key] = offset
+      this.pendingAdjust = { key, offset, clamped: actual }
+      this.pendingAdjustFrames = 0
+      if (this.pendingAdjustFrame === null) {
+        this.pendingAdjustFrame = raf(() => this.applyPendingAdjust())
+      }
+    } else {
+      this.clearPendingAdjust()
+      this.scrollPosition[key] = actual
+    }
+  }
+
+  /** Writes a clamped scroll anchoring offset again (see adjustScrollPosition) */
+  private applyPendingAdjust(): void {
+    this.pendingAdjustFrame = null
+    const pending = this.pendingAdjust
+    if (!pending || !this.container) return
+
+    setScrollPosition(this.container, { [pending.key]: pending.offset })
+    const actual = getScrollPosition(this.container)[pending.key]
+    if (pending.offset - actual <= 1) {
+      this.pendingAdjust = null
+      this.scrollPosition[pending.key] = actual
+      return
+    }
+
+    pending.clamped = actual
+    if (++this.pendingAdjustFrames < MAX_PENDING_ADJUST_FRAMES) {
+      this.pendingAdjustFrame = raf(() => this.applyPendingAdjust())
+      return
+    }
+    // The content did not grow: take the position the browser holds
+    this.pendingAdjust = null
+    this.processScroll()
+  }
+
+  private clearPendingAdjust(): void {
+    this.pendingAdjust = null
+    if (this.pendingAdjustFrame !== null) {
+      cancelRaf(this.pendingAdjustFrame)
+      this.pendingAdjustFrame = null
+    }
   }
 
   /**

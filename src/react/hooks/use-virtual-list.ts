@@ -306,7 +306,11 @@ export function useVirtualList(options: UseVirtualListOptions): UseVirtualListRe
           // The kernel already lays the item out at its known height: only a different value is recorded
           const size = getItemHeight(index)
           if (kernel.getCachedHeight(index) !== size) kernel.measureItem(index, size)
-        } else {
+        } else if (kernel.getCachedHeight(index) === undefined) {
+          // Only a row that has no size yet: the observer reports the layout size of every observed element
+          // (including this one, on observe), while this reading is of the transformed box, whose size varies by
+          // a fraction of a pixel with the row's offset. Taken again on each render it moved the offsets, which
+          // re-rendered the rows and measured them again, without end.
           const rect = element.getBoundingClientRect()
           const size = horizontal ? rect.width : rect.height
           if (size > 0) {

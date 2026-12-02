@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `VirtualList` / `useVirtualList` with measured rows (`itemHeight="auto"` / `measureElement`) no longer locks up the page in a render loop. A row that already had a size was measured again from its on-screen box on every render, which varies by a fraction of a pixel with the row's offset; the new size moved the offsets, which rendered and measured the rows again, without end (React's "Maximum update depth exceeded", thrown inside the kernel's event handler, so the loop never stopped). Such a row now takes its size from the `ResizeObserver` only, which reports its layout size.
+- Scroll anchoring near the end of a list: when rows measured above the viewport move the scroll position past the end of the content rendered so far (the new total size is rendered after the measurement), the browser clamped the position and the reader landed hundreds of rows away; jumping to the end of a list whose rows were not measured yet showed rows from the middle. The position is now kept and written again once the content has grown.
+- Scroll anchoring reads the container's current offset: a scroll the reader made that had not been processed yet (it is handled on the next frame) no longer leaves measurements unanchored.
+- `scrollToIndex` with measured rows stops short of the row less often: the re-targeting after the scroll added up the exact anchoring moves while the browser rounds each one to a whole pixel, took the drift for the reader scrolling and gave up, leaving the row tens of pixels from its alignment.
+
+### Internal
+- Real-browser test suite (`npm run test:browser`, `vitest.config.browser.mts`, `tests/browser`; Vitest browser mode with Playwright's Chromium): scroll anchoring mid-list and at the end of the list, instant and smooth `scrollToIndex` with measured rows, horizontal lists, container and width resizes, and that unmounting releases every animation frame, timer, listener and resize observation. It runs in the `Browser tests` workflow, not in `npm run check`; locally `PW_CHANNEL=chrome npm run test:browser` uses an installed Chrome.
+
 ## [1.3.0] - 2026-12-02
 
 ### Added

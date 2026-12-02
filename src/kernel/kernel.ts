@@ -288,8 +288,9 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
 
       // Scroll anchoring: the first visible item keeps its place on screen when the items above it change size
       // (including unmeasured ones, whose estimate follows the measured average). A smooth scroll in progress
-      // writes absolute offsets; an index scroll is re-targeted after it (correctIndexScroll).
-      const scrollOffset = axisOffset() - listStart()
+      // writes absolute offsets; an index scroll is re-targeted after it (correctIndexScroll). The offset is read
+      // from the container: a scroll the reader just made may not have been processed yet.
+      const scrollOffset = scrollEngine.getLiveOffset() - listStart()
       const anchor =
         config.scrollAnchoring !== false &&
         attached &&
@@ -304,8 +305,12 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
       if (anchor >= 0) {
         const delta = rangeCalculator.getItemOffset(anchor) - anchorOffset
         if (delta !== 0) {
+          // The move the container made, which the browser rounds to whole pixels: adding the exact deltas of
+          // several measurements drifted from the position by more than the pixel the index scroll re-targeting
+          // allows, and it took the difference for the reader scrolling and stopped
+          const before = scrollEngine.getLiveOffset()
           scrollEngine.adjustScrollPosition(delta)
-          correctionExpected += delta
+          correctionExpected += axisOffset() - before
         }
       }
 

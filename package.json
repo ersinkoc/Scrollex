@@ -79,7 +79,8 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
     "prepublishOnly": "npm run check && npm run build && npm run test:package",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:browser": "vitest run --config vitest.config.browser.mts"
   },
   "peerDependencies": {
     "@types/react": ">=17.0.0",
@@ -101,11 +102,13 @@
     "@types/node": "^22.20.7",
     "@types/react": "^18.2.45",
     "@types/react-dom": "^18.2.18",
+    "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.0.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.0.0",
     "jsdom": "^23.2.0",
+    "playwright": "^1.65.2",
     "prettier": "^3.10.1",
     "publint": "^0.3.25",
     "react": "^18.2.0",
