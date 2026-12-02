@@ -211,7 +211,8 @@ export function debugPanel(options: DebugPanelOptions = {}): Plugin {
    * Start monitoring.
    */
   function startMonitoring(): void {
-    if (rafId !== null) return
+    // Not installed (the list unmounted, or not mounted yet): install starts monitoring when the panel is visible
+    if (rafId !== null || !kernel) return
 
     // Count frames from now on: the counters kept the time of the plugin's creation (or of the last hide), and
     // the first readings would span the whole time the panel was not running

@@ -20,6 +20,21 @@ import { PluginRegistry } from './plugin-registry.js'
 import { normalizeOverscan } from '../utils/array.js'
 
 /**
+ * Scroll requests made through each kernel (setScrollPosition, scrollTo, scrollToIndex). Package-internal: a newer
+ * request supersedes the scroll controller plugin's animation, as it already supersedes the kernel's own.
+ */
+const scrollRequestCounts = new WeakMap<Kernel, () => number>()
+
+/**
+ * Number of scroll requests made through a kernel, or undefined for an object that createKernel did not create.
+ *
+ * @internal
+ */
+export function getScrollRequestCount(kernel: Kernel): number | undefined {
+  return scrollRequestCounts.get(kernel)?.()
+}
+
+/**
  * Default kernel options.
  */
 const DEFAULT_OPTIONS: KernelOptions = {
@@ -52,6 +67,7 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
     getItemSize: config.getItemSize,
   })
   const pluginRegistry = new PluginRegistry()
+  let scrollRequests = 0
 
   /** Space before the first item: item offsets and the total size include it */
   const startPadding = (): number => config.paddingStart ?? 0
@@ -106,10 +122,12 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
     },
 
     setScrollPosition(position: Partial<ScrollPosition>): void {
+      scrollRequests++
       scrollEngine.setScrollPosition(position)
     },
 
     scrollTo(offset: number, options?: ScrollOptions): void {
+      scrollRequests++
       scrollEngine.scrollTo(offset, options)
     },
 
@@ -159,6 +177,7 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
       const maxScroll = Math.max(0, rangeCalculator.getTotalSize() + listStart() - viewportSize)
       targetOffset = Math.max(0, Math.min(targetOffset + additionalOffset, maxScroll))
 
+      scrollRequests++
       scrollEngine.scrollTo(targetOffset, scrollOptions)
     },
 
@@ -376,6 +395,7 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
 
   // Set kernel reference in plugin registry
   pluginRegistry.setKernel(kernel)
+  scrollRequestCounts.set(kernel, () => scrollRequests)
 
   /**
    * Update the visible range and emit event if changed.

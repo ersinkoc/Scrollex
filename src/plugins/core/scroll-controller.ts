@@ -7,6 +7,7 @@ import type {
   EasingFunction,
 } from '../../types.js'
 import { raf, cancelRaf } from '../../utils/raf.js'
+import { getScrollRequestCount } from '../../kernel/kernel.js'
 
 /**
  * Built-in easing functions.
@@ -115,6 +116,8 @@ export function scrollControllerPlugin(options: ScrollControllerOptions = {}): P
     }
 
     animating = true
+    // Scroll requests made through the kernel so far (undefined for a kernel that does not count them)
+    let requests = getScrollRequestCount(kernel)
 
     function animate(currentTime: number): void {
       if (!kernel) {
@@ -130,7 +133,15 @@ export function scrollControllerPlugin(options: ScrollControllerOptions = {}): P
       const easedProgress = easing(progress)
       const currentOffset = startOffset + distance * easedProgress
 
+      // A newer request through the kernel (its scrollTo, scrollToIndex or setScrollPosition: a component ref, a
+      // hook, keyboardNav) supersedes this animation, as it supersedes the kernel's own animation
+      if (requests !== getScrollRequestCount(kernel)) {
+        stopAnimation()
+        return
+      }
+
       setOffset(kernel, currentOffset)
+      requests = getScrollRequestCount(kernel)
 
       // Stopped (or superseded) by an observer of that write: do not schedule the next frame, and leave the
       // animation state to whoever stopped or replaced this animation
