@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-03
+
 ### Fixed
 - `throttle` and `throttleRAF` (from `utils`) ran the trailing call with the latest arguments but with the `this` of the call that scheduled it, so a throttled method shared between objects ran on the wrong object. The trailing call now uses the `this` of the latest call, as `debounce` already does.
 
@@ -213,7 +215,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/ersinkoc/Scrollex/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/ersinkoc/Scrollex/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ersinkoc/Scrollex/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ersinkoc/Scrollex/compare/v1.2.1...v1.3.0
