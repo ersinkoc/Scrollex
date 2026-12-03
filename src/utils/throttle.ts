@@ -13,12 +13,14 @@ export function throttle<T extends (...args: Parameters<T>) => ReturnType<T>>(
   let lastTime = 0
   let timeoutId: ReturnType<typeof setTimeout> | null = null
   let lastArgs: Parameters<T> | null = null
+  let lastThis: unknown = null
 
   const throttled = function (this: unknown, ...args: Parameters<T>) {
     const now = Date.now()
     const remaining = wait - (now - lastTime)
 
     lastArgs = args
+    lastThis = this
 
     if (remaining <= 0) {
       if (timeoutId) {
@@ -32,7 +34,7 @@ export function throttle<T extends (...args: Parameters<T>) => ReturnType<T>>(
         lastTime = Date.now()
         timeoutId = null
         if (lastArgs) {
-          fn.apply(this, lastArgs)
+          fn.apply(lastThis, lastArgs)
         }
       }, remaining)
     }
@@ -44,6 +46,7 @@ export function throttle<T extends (...args: Parameters<T>) => ReturnType<T>>(
       timeoutId = null
     }
     lastArgs = null
+    lastThis = null
   }
 
   return throttled
@@ -61,15 +64,17 @@ export function throttleRAF<T extends (...args: Parameters<T>) => ReturnType<T>>
 ): T & { cancel: () => void } {
   let rafId: number | null = null
   let lastArgs: Parameters<T> | null = null
+  let lastThis: unknown = null
 
   const throttled = function (this: unknown, ...args: Parameters<T>) {
     lastArgs = args
+    lastThis = this
 
     if (rafId === null) {
       rafId = requestAnimationFrame(() => {
         rafId = null
         if (lastArgs) {
-          fn.apply(this, lastArgs)
+          fn.apply(lastThis, lastArgs)
         }
       })
     }
@@ -81,6 +86,7 @@ export function throttleRAF<T extends (...args: Parameters<T>) => ReturnType<T>>
       rafId = null
     }
     lastArgs = null
+    lastThis = null
   }
 
   return throttled

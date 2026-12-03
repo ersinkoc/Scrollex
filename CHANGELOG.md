@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `throttle` and `throttleRAF` (from `utils`) ran the trailing call with the latest arguments but with the `this` of the call that scheduled it, so a throttled method shared between objects ran on the wrong object. The trailing call now uses the `this` of the latest call, as `debounce` already does.
+
 ## [1.3.2] - 2026-12-02
 
 ### Documentation

@@ -101,6 +101,22 @@ describe('throttle', () => {
     throttled.cancel() // Should not throw
     expect(fn).not.toHaveBeenCalled()
   })
+
+  it('should run the trailing call with the this of the latest call', () => {
+    const fn = vi.fn()
+    const throttled = throttle(fn, 100)
+    const a = { throttled }
+    const b = { throttled }
+    const c = { throttled }
+
+    a.throttled(1)
+    b.throttled(2) // schedules the trailing call
+    c.throttled(3) // replaces its arguments and this
+    vi.advanceTimersByTime(100)
+
+    expect(fn.mock.calls).toEqual([[1], [3]])
+    expect(fn.mock.contexts[1]).toBe(c)
+  })
 })
 
 describe('throttleRAF', () => {
@@ -177,6 +193,21 @@ describe('throttleRAF', () => {
     await vi.advanceTimersByTimeAsync(16)
 
     expect(fn).toHaveBeenCalledWith('arg1', 123)
+  })
+
+  it('should run with the this of the latest call in the frame', async () => {
+    const fn = vi.fn()
+    const throttled = throttleRAF(fn)
+    const a = { throttled }
+    const b = { throttled }
+
+    a.throttled('first')
+    b.throttled('second')
+    await vi.advanceTimersByTimeAsync(16)
+
+    expect(fn).toHaveBeenCalledTimes(1)
+    expect(fn).toHaveBeenLastCalledWith('second')
+    expect(fn.mock.contexts[0]).toBe(b)
   })
 })
 
