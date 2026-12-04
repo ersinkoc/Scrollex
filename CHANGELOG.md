@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-04
+
 ### Fixed
 - `createKernel()` let an option given as `undefined` replace its default, so `createKernel({ itemCount, estimatedItemHeight: options.rowHeight })` with the setting unset laid the list out with `NaN` offsets and a `NaN` total size (nothing was shown). An `undefined` option now keeps its default. An item count below 0, `NaN` or infinite (for example `count: rows.length - 1` on an empty list, in `createKernel()`, `configure()` or `useVirtualList()`) gave a negative total size or threw `RangeError: Invalid typed array length`; it now counts as an empty list, and a fractional count is rounded down.
 
@@ -218,7 +220,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.3.3...HEAD
+[Unreleased]: https://github.com/ersinkoc/Scrollex/compare/v1.3.4...HEAD
+[1.3.4]: https://github.com/ersinkoc/Scrollex/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/ersinkoc/Scrollex/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/ersinkoc/Scrollex/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ersinkoc/Scrollex/compare/v1.3.0...v1.3.1
