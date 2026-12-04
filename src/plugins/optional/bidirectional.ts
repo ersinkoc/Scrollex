@@ -1,4 +1,5 @@
 import type { Plugin, Kernel, ScrollEvent } from '../../types.js'
+import { observeCallbackResult } from '../../utils/callback.js'
 
 /**
  * Bidirectional scroll plugin options.
@@ -149,7 +150,7 @@ export function bidirectional(options: BidirectionalOptions = {}): Plugin {
       if (offset < loadMoreThreshold) {
         if (!backwardTriggered) {
           backwardTriggered = true
-          onLoadMore('backward')
+          observeCallbackResult(onLoadMore('backward'), 'onLoadMore')
         }
       } else {
         backwardTriggered = false
@@ -160,7 +161,7 @@ export function bidirectional(options: BidirectionalOptions = {}): Plugin {
       if (distanceFromBottom < loadMoreThreshold) {
         if (!forwardTriggered) {
           forwardTriggered = true
-          onLoadMore('forward')
+          observeCallbackResult(onLoadMore('forward'), 'onLoadMore')
         }
       } else {
         forwardTriggered = false

@@ -13,6 +13,7 @@ import { useVirtualList } from '../hooks/use-virtual-list.js'
 import { useKernelPlugins } from '../hooks/use-kernel-plugins.js'
 import { useLoadMoreWhenShort, callLoadMore } from '../hooks/use-load-more-when-short.js'
 import { ScrollexContext } from '../context.js'
+import { reportCallbackError } from '../../utils/callback.js'
 
 /**
  * A virtualized list component that efficiently renders large datasets.
@@ -144,7 +145,12 @@ function VirtualListInner<T>(
   const handleScroll = useCallback(
     (event: React.UIEvent<HTMLDivElement>) => {
       const target = event.currentTarget
-      onScroll?.(target.scrollTop, target.scrollLeft)
+      // Reported, not thrown: a throwing onScroll must not stop the infinite-scroll check that runs after it
+      try {
+        onScroll?.(target.scrollTop, target.scrollLeft)
+      } catch (error) {
+        reportCallbackError('onScroll', error)
+      }
     },
     [onScroll]
   )

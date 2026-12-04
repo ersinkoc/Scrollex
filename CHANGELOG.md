@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- An `async` callback that rejected (a `kernel.on()` listener, a plugin hook, a plugin's `install` / `uninstall`, `bidirectional`'s `onLoadMore`) became an unhandled rejection. The rejection is now reported on `console.error` with the `[Scrollex]` prefix, as a throwing callback already was.
+- `dragToReorder`: a throwing `onReorder` or `onDragEnd` left the drag in progress after the drop (`isDragging()` stayed `true`, the row stayed `aria-grabbed`, the auto-scroll interval kept running) and the error escaped from the drag event handler. The drag now ends; errors of `onReorder`, `onDragEnd` and `onDragStart` are reported on `console.error` with the `[Scrollex]` prefix.
+- `keyboardNav`: a throwing `onFocus` stopped the newly focused item from being scrolled into view, and errors of `onKeyDown`, `onFocus`, `onSelect` and `getItemText` escaped from the document `keydown` listener as uncaught exceptions. The item is now revealed first; errors from keys are reported on `console.error` with the `[Scrollex]` prefix, and API calls such as `setFocusedIndex()` still throw the `onFocus` error to their caller.
+- `VirtualList`, `VirtualGrid` and `VirtualMasonry`: a throwing `onScroll` prop skipped the infinite-scroll check that runs after it, so scrolling to the end never called `onLoadMore`. The error is now reported on `console.error` with the `[Scrollex]` prefix and the check still runs.
+
 ## [1.3.4] - 2026-12-04
 
 ### Fixed

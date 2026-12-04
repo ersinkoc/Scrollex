@@ -1,4 +1,5 @@
 import type { Plugin, PluginInfo, PluginHooks, Kernel, KernelEvent } from '../types.js'
+import { observeCallbackResult } from '../utils/callback.js'
 
 /**
  * Manages plugin registration and lifecycle.
@@ -38,7 +39,8 @@ export class PluginRegistry {
     // Install the plugin
     if (this.kernel && plugin.install) {
       try {
-        plugin.install(this.kernel)
+        // An async install's rejection can't reach register()'s caller: it is reported
+        observeCallbackResult(plugin.install(this.kernel), `plugin "${plugin.name}" install`)
       } catch (error) {
         this.plugins.delete(plugin.name)
         throw error
@@ -65,7 +67,7 @@ export class PluginRegistry {
 
     // Uninstall the plugin; remove it even if uninstall throws
     try {
-      plugin.uninstall?.()
+      observeCallbackResult(plugin.uninstall?.(), `plugin "${plugin.name}" uninstall`)
     } finally {
       this.plugins.delete(name)
     }
@@ -154,7 +156,7 @@ export class PluginRegistry {
     if (hooks.onScroll) {
       const handler = hooks.onScroll
       const unsub = k.on('scroll', (event: KernelEvent) => {
-        if (event.type === 'scroll') handler(event)
+        if (event.type === 'scroll') return handler(event)
       })
       subscriptions.push(unsub)
     }
@@ -162,7 +164,7 @@ export class PluginRegistry {
     if (hooks.onScrollStart) {
       const handler = hooks.onScrollStart
       const unsub = k.on('scroll-start', (event: KernelEvent) => {
-        if (event.type === 'scroll-start') handler(event)
+        if (event.type === 'scroll-start') return handler(event)
       })
       subscriptions.push(unsub)
     }
@@ -170,7 +172,7 @@ export class PluginRegistry {
     if (hooks.onScrollEnd) {
       const handler = hooks.onScrollEnd
       const unsub = k.on('scroll-end', (event: KernelEvent) => {
-        if (event.type === 'scroll-end') handler(event)
+        if (event.type === 'scroll-end') return handler(event)
       })
       subscriptions.push(unsub)
     }
@@ -180,7 +182,7 @@ export class PluginRegistry {
       const unsub = k.on('visible-range-change', (event: KernelEvent) => {
         if (event.type === 'visible-range-change') {
           const e = event
-          handler(e.range, e.previousRange)
+          return handler(e.range, e.previousRange)
         }
       })
       subscriptions.push(unsub)
@@ -191,7 +193,7 @@ export class PluginRegistry {
       const unsub = k.on('item-measured', (event: KernelEvent) => {
         if (event.type === 'item-measured') {
           const e = event
-          handler(e.index, e.height)
+          return handler(e.index, e.height)
         }
       })
       subscriptions.push(unsub)
@@ -202,7 +204,7 @@ export class PluginRegistry {
       const unsub = k.on('resize', (event: KernelEvent) => {
         if (event.type === 'resize') {
           const e = event
-          handler(e.viewport)
+          return handler(e.viewport)
         }
       })
       subscriptions.push(unsub)
@@ -213,7 +215,7 @@ export class PluginRegistry {
       const unsub = k.on('load-more', (event: KernelEvent) => {
         if (event.type === 'load-more') {
           const e = event
-          handler(e.direction)
+          return handler(e.direction)
         }
       })
       subscriptions.push(unsub)
@@ -224,7 +226,7 @@ export class PluginRegistry {
       const unsub = k.on('items-change', (event: KernelEvent) => {
         if (event.type === 'items-change') {
           const e = event
-          handler(e.count, e.previousCount)
+          return handler(e.count, e.previousCount)
         }
       })
       subscriptions.push(unsub)
@@ -263,7 +265,10 @@ export class PluginRegistry {
       const hook = plugin.hooks?.[hookName]
       if (hook) {
         try {
-          ;(hook as (...args: unknown[]) => void)(...args)
+          observeCallbackResult(
+            (hook as (...args: unknown[]) => unknown)(...args),
+            `plugin "${plugin.name}" hook "${String(hookName)}"`
+          )
         } catch (error) {
           console.error(
             `[Scrollex] Error in plugin "${plugin.name}" hook "${String(hookName)}":`,

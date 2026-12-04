@@ -1,4 +1,5 @@
 import type { Plugin, Kernel } from '../../types.js'
+import { reportCallbackError } from '../../utils/callback.js'
 
 /**
  * Drag axis.
@@ -167,7 +168,11 @@ export function dragToReorder(options: DragToReorderOptions): Plugin {
       event.dataTransfer.effectAllowed = 'move'
     }
 
-    onDragStart?.(index)
+    try {
+      onDragStart?.(index)
+    } catch (error) {
+      reportCallbackError('onDragStart', error)
+    }
 
     // Start auto-scroll if enabled
     if (autoScroll) {
@@ -183,13 +188,23 @@ export function dragToReorder(options: DragToReorderOptions): Plugin {
 
     stopAutoScroll()
 
+    // Called from drag events, where nobody can catch the callback's error: it is reported once the drag is over
+    let failed = false
+    let failure: unknown
     if (currentDraggedIndex !== null) {
-      onDragEnd?.(currentDraggedIndex)
+      try {
+        onDragEnd?.(currentDraggedIndex)
+      } catch (error) {
+        failed = true
+        failure = error
+      }
     }
 
     draggedIndex = null
     dropTargetIndex = null
     rememberDrag()
+
+    if (failed) reportCallbackError('onDragEnd', failure)
   }
 
   // dragend fires on the source row, which a virtual list may have unmounted, and also fires for
@@ -263,7 +278,12 @@ export function dragToReorder(options: DragToReorderOptions): Plugin {
       currentDraggedIndex !== currentDropTargetIndex
     ) {
       if (canDrop(currentDraggedIndex, currentDropTargetIndex)) {
-        onReorder(currentDraggedIndex, currentDropTargetIndex)
+        // A throwing onReorder still ends the drag
+        try {
+          onReorder(currentDraggedIndex, currentDropTargetIndex)
+        } catch (error) {
+          reportCallbackError('onReorder', error)
+        }
       }
     }
 

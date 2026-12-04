@@ -1,4 +1,5 @@
 import type { Plugin, Kernel } from '../../types.js'
+import { reportCallbackError } from '../../utils/callback.js'
 
 /**
  * Keyboard navigation orientation.
@@ -203,10 +204,12 @@ export function keyboardNav(options: KeyboardNavOptions = {}): Plugin {
     if (newIndex !== focusedIndex) {
       focusedIndex = newIndex
       rememberFocus()
-      onFocus?.(newIndex)
-
-      // Scroll focused item into view
-      revealIndex(newIndex)
+      // Scroll focused item into view, even if onFocus throws (its error goes to the caller)
+      try {
+        onFocus?.(newIndex)
+      } finally {
+        revealIndex(newIndex)
+      }
     }
   }
 
@@ -311,6 +314,18 @@ export function keyboardNav(options: KeyboardNavOptions = {}): Plugin {
           handleTypeahead(event.key, focusBeforeKey)
         }
         break
+    }
+  }
+
+  /**
+   * The document listener: nobody can catch an error of the callbacks a key runs (onKeyDown, onFocus, onSelect,
+   * getItemText), so it is reported.
+   */
+  function onDocumentKeyDown(event: KeyboardEvent): void {
+    try {
+      handleKeyDown(event)
+    } catch (error) {
+      reportCallbackError('keyboardNav callback', error)
     }
   }
 
@@ -431,11 +446,11 @@ export function keyboardNav(options: KeyboardNavOptions = {}): Plugin {
 
       // Add keyboard listener to document
       // Note: In a real implementation, this should be scoped to the container
-      document.addEventListener('keydown', handleKeyDown)
+      document.addEventListener('keydown', onDocumentKeyDown)
     },
 
     uninstall(): void {
-      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', onDocumentKeyDown)
 
       if (typeaheadTimer) {
         clearTimeout(typeaheadTimer)

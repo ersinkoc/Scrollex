@@ -242,6 +242,8 @@ const debug = debugPanel({ position: 'bottom-right' })
 
 `VirtualList`, `VirtualGrid` and their hooks already register `listRendererPlugin` / `gridRendererPlugin` themselves: passing one in `plugins` throws "already registered". Use them directly only with a kernel.
 
+Errors thrown by your callbacks when the list calls them on its own (plugin options such as `onLoadMore`, `onReorder` or `onFocus`, plugin hooks, `kernel.on()` listeners, the components' `onScroll`, run from a scroll, a key, a drag or a kernel event), and rejections of the promises they return, are logged with `console.error` under a `[Scrollex]` prefix, and the list finishes its own work (the drag ends, infinite loading still triggers). A call you make yourself, such as `kernel.register()` with a throwing `install` or `keyboardNav`'s `setFocusedIndex()`, throws the error back to you; `renderItem`, `onVisibleRangeChange` and `onItemsRendered` run while React renders and their errors reach your error boundary.
+
 ## Infinite Scroll
 
 ```tsx

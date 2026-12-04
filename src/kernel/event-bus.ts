@@ -1,4 +1,5 @@
 import type { EventType, KernelEvent, EventHandler, Unsubscribe } from '../types.js'
+import { observeCallbackResult } from '../utils/callback.js'
 
 /**
  * Central event bus for kernel communication.
@@ -127,7 +128,8 @@ export class EventBus {
       for (const handler of Array.from(handlers)) {
         if (!handlers.has(handler)) continue
         try {
-          handler(event)
+          // An async handler's rejection is reported like a throw
+          observeCallbackResult(handler(event), `event handler for "${eventType}"`)
         } catch (error) {
           console.error(`[Scrollex] Error in event handler for "${eventType}":`, error)
         }
@@ -143,7 +145,7 @@ export class EventBus {
       }
 
       try {
-        handler(event)
+        observeCallbackResult(handler(event), `once handler for "${eventType}"`)
       } catch (error) {
         console.error(`[Scrollex] Error in once handler for "${eventType}":`, error)
       }
