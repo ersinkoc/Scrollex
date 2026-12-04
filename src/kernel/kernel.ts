@@ -17,7 +17,7 @@ import { ScrollEngine } from './scroll-engine.js'
 import { ViewportManager } from './viewport.js'
 import { RangeCalculator } from './range-calculator.js'
 import { PluginRegistry } from './plugin-registry.js'
-import { normalizeOverscan } from '../utils/array.js'
+import { normalizeItemCount, normalizeOverscan } from '../utils/array.js'
 import { getAlignedOffset, resolveAlignment } from '../utils/scroll.js'
 import type { ResolvedAlignment } from '../utils/scroll.js'
 import { raf, cancelRaf } from '../utils/raf.js'
@@ -80,7 +80,12 @@ const DEFAULT_OPTIONS: KernelOptions = {
  * @returns Kernel instance
  */
 export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
-  const config: KernelOptions = { ...DEFAULT_OPTIONS, ...options }
+  const config: KernelOptions = { ...DEFAULT_OPTIONS }
+  // An option given as undefined keeps its default (as when it is left out)
+  for (const [key, value] of Object.entries(options)) {
+    if (value !== undefined) (config as unknown as Record<string, unknown>)[key] = value
+  }
+  config.itemCount = normalizeItemCount(config.itemCount)
   config.overscan = normalizeOverscan(config.overscan)
 
   // Core components
@@ -367,13 +372,14 @@ export function createKernel(options: Partial<KernelOptions> = {}): Kernel {
       const previousCount = config.itemCount
 
       if (newOptions.itemCount !== undefined) {
-        config.itemCount = newOptions.itemCount
-        rangeCalculator.setItemCount(newOptions.itemCount)
+        const itemCount = normalizeItemCount(newOptions.itemCount)
+        config.itemCount = itemCount
+        rangeCalculator.setItemCount(itemCount)
 
-        if (newOptions.itemCount !== previousCount) {
+        if (itemCount !== previousCount) {
           eventBus.emit({
             type: 'items-change',
-            count: newOptions.itemCount,
+            count: itemCount,
             previousCount,
           })
         }

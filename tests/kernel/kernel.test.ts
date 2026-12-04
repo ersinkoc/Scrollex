@@ -866,3 +866,30 @@ describe('kernel scroll position offset and percentage', () => {
     kernel.destroy()
   })
 })
+
+describe('createKernel option values', () => {
+  it('uses the default for an option given as undefined', () => {
+    const kernel = createKernel({
+      itemCount: 100,
+      estimatedItemHeight: undefined,
+      overscan: undefined,
+    })
+    expect(kernel.getTotalSize()).toBe(5000)
+    expect(kernel.getOptions()).toMatchObject({ estimatedItemHeight: 50, overscan: 5 })
+    expect(createKernel({ itemCount: undefined }).getTotalSize()).toBe(0)
+    kernel.destroy()
+  })
+
+  it('treats a negative, NaN or infinite item count as an empty list', () => {
+    for (const count of [-1, -2, NaN, Infinity]) {
+      const kernel = createKernel({ itemCount: count, estimatedItemHeight: 10 })
+      expect(kernel.getTotalSize()).toBe(0)
+      kernel.configure({ itemCount: 3 })
+      expect(kernel.getTotalSize()).toBe(30)
+      kernel.configure({ itemCount: count })
+      expect(kernel.getTotalSize()).toBe(0)
+      expect(kernel.getOptions().itemCount).toBe(0)
+      kernel.destroy()
+    }
+  })
+})

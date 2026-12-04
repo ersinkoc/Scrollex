@@ -262,6 +262,16 @@ export function normalizeOverscan(overscan: number): number {
 }
 
 /**
+ * A usable item count: a whole number of at least 0 (NaN, a negative or an infinite count is an empty list).
+ *
+ * @param count - Requested item count
+ * @returns Whole number of items, at least 0
+ */
+export function normalizeItemCount(count: number): number {
+  return Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0
+}
+
+/**
  * Create an array filled with a value from a factory function.
  *
  * @param length - Array length
